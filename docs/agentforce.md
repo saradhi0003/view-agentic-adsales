@@ -17,7 +17,7 @@ Agent Script -> subagents -> flows / prompt templates (Apex only for pricing and
 
 The agentforce org holds no seed data. Data 360 unifies CPQ and Revenue Cloud data; do not copy records into this org.
 
-The same capabilities are also deployed as classic GenAiPlugins/GenAiFunctions (`View_Proposal`, `View_Negotiation`, `View_CSM_Pacing`, `View_Knowledge`) in `force-app/agentforce`.
+The four classic GenAiPlugin topics (`View_Proposal`, `View_Negotiation`, `View_CSM_Pacing`, `View_Knowledge`) were removed from the org and repo (destructive deploy 0Afg500000HiKm1CAF). The Agent Script agent keeps its own local topics and actions, so it does not depend on them. The GenAiFunctions, flows and prompt templates are kept.
 
 ## Deploy
 
@@ -37,7 +37,16 @@ sf agent activate --api-name View_Sales_Assistant -o view-af
 
 ## TODO
 
-- Pacing: `View_Get_Pacing` still uses Apex `ViewPacingService`. Once the Calculated Insight **View Flight Pacing** exists, swap the action to a flow that queries it.
+- Pacing: `View_Get_Pacing` still uses Apex `ViewPacingService`. The CI **View Flight Pacing** now exists (`View_Flight_Pacing__cio`: `flight_id__c`, `delivered_impressions__c`, `pacing_pct__c` = delivered / goal), but `__cio` objects do not support SOQL (`entity type View_Flight_Pacing__cio does not support query`), so a flow Get Records cannot read it. Options: keep Apex, or build a flow that computes pacing from the DMOs (`Flight_c_devsaradhi__dlm`, `Delivery_Daily_c_devsaradhi__dlm`, which are SOQL-queryable) instead of the CI.
 - Prompt templates ground on Quote/Account fields and lookups only. Add related lists (quote line items, account opportunities) in Prompt Builder.
 - Rate-card flow returns found=false until rate-card data is available through Data 360 (the pricebook was removed from this org).
 - Coworker enablement and CRM / Data Cloud sources are enabled by clicks in the org.
+
+## Pacing alert (Data 360-triggered flow)
+
+`View_Flight_Pacing_Alert` (deployed active, 0Afg500000HiKm1CAF), source `force-app/agentforce/default/flows/`.
+- Start: Data Cloud data change on `View_Flight_Pacing__cio`, created or updated, when `pacing_pct__c` < 0.9 (the CI stores a ratio, so 90% = 0.9).
+- Creates a Case: Subject "Make-good: flight under-pacing", record type Make-Good Request, priority High, description with flight id, pacing % and delivered impressions.
+- Creates a Task for the CSM, related to that Case.
+- The task is owned by the default user (no CSM mapping yet). Assign the CSM in Flow Builder if needed.
+- It only fires when a CI run produces a changed row. The CI is on manual runs; run it after Delivery Daily has data.
