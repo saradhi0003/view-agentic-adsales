@@ -287,6 +287,6 @@ col={"info":{"name":"View Simulated External Systems (fictional)","schema":"http
       {"name":"Clean room","item":[
         req("Audience overlap","POST","/cleanroom/v1/overlap",{"advertiserSegmentId":"seg-abc","publisherSegmentId":"view-sports-fans"},{"overlapPct":0.18,"matchedHouseholdsBand":"100k-250k"})]}]}
 json.dump(col, open(GEN_DIR / "postman_collection.json", "w"), indent=2)
-counts["postman/view_external_systems.postman_collection.json"] = "generated separately; see external/postman/"
+counts["postman/View_External_Systems.postman_collection.json"] = "generated separately; see postman/"
 json.dump(counts, open(CSV_DIR / "_counts.json", "w"), indent=1)
 print(json.dumps(counts, indent=1))

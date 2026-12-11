@@ -2,8 +2,16 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "additionalProperties": false,
-  "description": "Carried from the starter collection. Example measurement, not a study result.",
+  "description": "Audience reach for a campaign. Example measurement, not a study result.",
   "properties": {
+    "campaignId": {
+      "type": "string",
+      "description": "View insertion order key."
+    },
+    "adServerOrderId": {
+      "type": "string",
+      "description": "Ad server order id."
+    },
     "reach": {
       "type": "integer",
       "description": "Example reach."
