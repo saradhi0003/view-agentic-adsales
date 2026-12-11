@@ -1,4 +1,6 @@
 {
+  "campaignId": "IO010",
+  "adServerOrderId": "ADSRV-70010",
   "reach": 420000,
   "frequency": 3.1,
   "onTargetPct": 0.71,
