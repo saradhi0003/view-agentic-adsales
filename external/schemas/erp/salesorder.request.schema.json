@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "description": "Create a sales order. The body is NetSuite-like (entity, tranDate, item.items).",
+  "properties": {
+    "externalId": {
+      "type": "string",
+      "description": "View insertion order key."
+    },
+    "entity": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "additionalProperties": false,
+      "description": "NetSuite-style entity.",
+      "properties": {
+        "externalId": {
+          "type": "string",
+          "description": "Bill-to account key."
+        },
+        "type": {
+          "type": "string",
+          "description": "customer."
+        }
+      },
+      "required": [
+        "externalId"
+      ]
+    },
+    "tranDate": {
+      "type": "string",
+      "description": "Transaction date.",
+      "format": "date"
+    },
+    "currency": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Currency.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Currency id."
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "memo": {
+      "type": "string",
+      "description": "Memo."
+    },
+    "item": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "externalId",
+    "entity",
+    "item"
+  ]
+}

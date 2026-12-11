@@ -1,0 +1,17 @@
+{
+  "event": "bid.won",
+  "sentAt": "2026-12-06T06:00:00Z",
+  "source": "view-dsp-mock",
+  "data": {
+    "bid_id": "BID00001",
+    "deal_id": "VIEW-PM-1005",
+    "timestamp": "2026-11-10T04:38:00Z",
+    "dsp": "Bidwise DSP",
+    "ssp": "Pixel Exchange",
+    "bid_cpm": 23.05,
+    "floor_cpm": 18.0,
+    "won": true,
+    "clearing_cpm": 22.1,
+    "placement": "article_inline"
+  }
+}

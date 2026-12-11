@@ -1,0 +1,10 @@
+{
+  "proposalId": "PROP-1001",
+  "decision": "reject",
+  "counterCpm": "33.60",
+  "floorCpm": "33.60",
+  "listCpm": "42.00",
+  "bookable": false,
+  "humanRequired": false,
+  "message": "Proposed CPM is below the floor."
+}

@@ -1,0 +1,21 @@
+{
+  "event": "payment.applied",
+  "sentAt": "2026-12-06T06:00:00Z",
+  "source": "view-erp-mock",
+  "data": {
+    "externalId": "PAY0001",
+    "tranDate": "2026-04-06",
+    "payment": 112316.15,
+    "method": "ACH",
+    "apply": {
+      "items": [
+        {
+          "doc": {
+            "externalId": "INV0001"
+          },
+          "amount": 112316.15
+        }
+      ]
+    }
+  }
+}

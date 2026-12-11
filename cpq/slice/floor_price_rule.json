@@ -1,0 +1,34 @@
+{
+  "viewKey": "PR-FLOOR-CTV",
+  "name": "Floor CPM CTV",
+  "active": true,
+  "evaluationEvent": "On Calculate",
+  "conditionsMet": "All",
+  "explanation": "List is 42.00 and the floor is 33.60, which is a 20 percent discount. The rule caps the discount at 20 so the calculated net stays at the floor. Apex and the MCP server enforce the same cap even if this rule is not installed.",
+  "conditions": [
+    {
+      "viewKey": "PR-FLOOR-CTV-C1",
+      "object": "Quote Line",
+      "field": "SBQQ__ProductCode__c",
+      "operator": "equals",
+      "filterType": "Value",
+      "value": "ADS_CTV_Impressions"
+    },
+    {
+      "viewKey": "PR-FLOOR-CTV-C2",
+      "object": "Quote Line",
+      "field": "SBQQ__Discount__c",
+      "operator": "greater than",
+      "filterType": "Value",
+      "value": "20"
+    }
+  ],
+  "actions": [
+    {
+      "viewKey": "PR-FLOOR-CTV-A1",
+      "targetObject": "Quote Line",
+      "field": "SBQQ__Discount__c",
+      "value": "20"
+    }
+  ]
+}

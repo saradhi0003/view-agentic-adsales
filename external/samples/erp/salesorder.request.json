@@ -1,0 +1,24 @@
+{
+  "externalId": "IO010",
+  "entity": {
+    "externalId": "A022",
+    "type": "customer"
+  },
+  "tranDate": "2026-02-01",
+  "currency": {
+    "id": "USD"
+  },
+  "memo": "View insertion order IO010",
+  "item": {
+    "items": [
+      {
+        "item": {
+          "externalId": "ADS_CTV_Impressions"
+        },
+        "quantity": 1,
+        "rate": 367200.0,
+        "description": "Insertion order total"
+      }
+    ]
+  }
+}

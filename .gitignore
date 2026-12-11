@@ -1,0 +1,14 @@
+.sf/
+.sfdx/
+.localdevserver/
+.env
+*.pyc
+__pycache__/
+.pytest_cache/
+.venv/
+mcp/.venv/
+build/
+data/generated/
+data/logs/
+evals/junit.xml
+.DS_Store

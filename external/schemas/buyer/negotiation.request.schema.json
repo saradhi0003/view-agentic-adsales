@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "description": "Outside buyer offer. The live path is the MCP tool negotiate_deal; this is the HTTP shape.",
+  "properties": {
+    "proposalId": {
+      "type": "string",
+      "description": "Proposal id."
+    },
+    "buyerName": {
+      "type": "string",
+      "description": "Buyer name."
+    },
+    "productCode": {
+      "type": "string",
+      "description": "Product code."
+    },
+    "impressions": {
+      "type": "integer",
+      "description": "Raw impressions."
+    },
+    "proposedCpm": {
+      "type": "string",
+      "description": "Decimal string with two places, such as 35.70."
+    },
+    "currencyCode": {
+      "type": "string",
+      "description": "ISO currency."
+    },
+    "round": {
+      "type": "integer",
+      "description": "Round number, starting at 1."
+    },
+    "flightStart": {
+      "type": "string",
+      "description": "Flight start.",
+      "format": "date"
+    },
+    "flightEnd": {
+      "type": "string",
+      "description": "Flight end.",
+      "format": "date"
+    }
+  },
+  "required": [
+    "proposalId",
+    "productCode",
+    "proposedCpm",
+    "impressions",
+    "round"
+  ]
+}

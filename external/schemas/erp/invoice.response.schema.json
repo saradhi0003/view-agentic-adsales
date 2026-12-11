@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "description": "Invoice status. NetSuite-like tranId and entity.",
+  "properties": {
+    "erpInvoiceId": {
+      "type": "string",
+      "description": "ERP invoice id."
+    },
+    "externalId": {
+      "type": "string",
+      "description": "View invoice key."
+    },
+    "tranId": {
+      "type": "string",
+      "description": "NetSuite tranId."
+    },
+    "tranDate": {
+      "type": "string",
+      "description": "Invoice date.",
+      "format": "date"
+    },
+    "dueDate": {
+      "type": "string",
+      "description": "Due date.",
+      "format": "date"
+    },
+    "amount": {
+      "type": "number",
+      "description": "Amount."
+    },
+    "amountRemaining": {
+      "type": "number",
+      "description": "Open amount."
+    },
+    "status": {
+      "type": "string",
+      "description": "Paid, Open, or Overdue."
+    },
+    "entity": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "erpInvoiceId",
+    "amount",
+    "status"
+  ]
+}

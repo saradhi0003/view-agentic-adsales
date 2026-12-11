@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "description": "Create a line item. costPerUnit.microAmount mirrors Google Ad Manager; netCpm is the View field.",
+  "properties": {
+    "externalLineId": {
+      "type": "string",
+      "description": "View flight key."
+    },
+    "name": {
+      "type": "string",
+      "description": "Line name."
+    },
+    "productCode": {
+      "type": "string",
+      "description": "View product code."
+    },
+    "lineItemType": {
+      "type": "string",
+      "description": "STANDARD, like a GAM line item type."
+    },
+    "costType": {
+      "type": "string",
+      "description": "CPM."
+    },
+    "costPerUnit": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "additionalProperties": false,
+      "description": "GAM-style cost per unit.",
+      "properties": {
+        "currencyCode": {
+          "type": "string",
+          "description": "ISO currency."
+        },
+        "microAmount": {
+          "type": "integer",
+          "description": "Price in millionths of the currency unit, the GAM costPerUnit convention."
+        }
+      },
+      "required": [
+        "currencyCode",
+        "microAmount"
+      ]
+    },
+    "primaryGoal": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "additionalProperties": false,
+      "description": "GAM-style primary goal.",
+      "properties": {
+        "goalType": {
+          "type": "string",
+          "description": "LIFETIME."
+        },
+        "unitType": {
+          "type": "string",
+          "description": "IMPRESSIONS."
+        },
+        "units": {
+          "type": "integer",
+          "description": "Goal impressions."
+        }
+      },
+      "required": [
+        "goalType",
+        "unitType",
+        "units"
+      ]
+    },
+    "startDateTime": {
+      "type": "string",
+      "description": "Start.",
+      "format": "date-time"
+    },
+    "endDateTime": {
+      "type": "string",
+      "description": "End.",
+      "format": "date-time"
+    },
+    "netCpm": {
+      "type": "string",
+      "description": "Decimal string with two places, such as 35.70."
+    }
+  },
+  "required": [
+    "externalLineId",
+    "productCode",
+    "costType",
+    "netCpm",
+    "primaryGoal"
+  ]
+}

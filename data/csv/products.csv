@@ -1,0 +1,23 @@
+ProductCode,Name,Family,PricingNotes,ChargeType,Status,SBQQ__SubscriptionPricing__c,SBQQ__SubscriptionTerm__c,SBQQ__BillingFrequency__c,Unit
+ADS_CTV_Impressions,CTV Impressions (CPM),CTV,Block/List per 1k,One-time,Confirmed in CPQ org (Dec 2026 read),,,,"1,000 impressions"
+ADS_Display_Impressions,Display Impressions (CPM),Display,List per 1k,One-time,Confirmed in CPQ org (Dec 2026 read),,,,"1,000 impressions"
+ADS_Video_Impressions,Online Video Impressions (CPM),Video,List per 1k,One-time,Assumed - map to one of the 18 ADS_ codes in the org,,,,"1,000 impressions"
+ADS_Native_Impressions,Native Article Impressions (CPM),Native,List per 1k,One-time,Assumed - map to one of the 18 ADS_ codes in the org,,,,"1,000 impressions"
+ADS_Linear_Spots,Linear :30 Spots,Linear,List per spot,One-time,Confirmed in CPQ org (Dec 2026 read),,,,each
+ADS_Tentpole_Sponsorship_MDQ,Tentpole Sponsorship (MDQ by month),Sponsorship,"List, MDQ Month",Subscription (Fixed),Confirmed in CPQ org (Dec 2026 read),Fixed Price,12,Monthly,each
+ADS_Streaming_Minutes_Overage,Streaming Minutes Overage (Usage),Usage,Usage per 1k minutes,Usage,Confirmed in CPQ org (Dec 2026 read),,,Monthly,"1,000 minutes"
+ADS_Attribution_Dashboard_License,Attribution Dashboard License,Data Product,List per month,Subscription (Renewable),Confirmed in CPQ org (Dec 2026 read),Fixed Price,12,Monthly,each
+ADS_Audience_Data_Segment,First-Party Audience Segment Fee (CPM),Data Product,List per 1k,One-time,Assumed - map to one of the 18 ADS_ codes in the org,,,,"1,000 impressions"
+ADS_Brand_Lift_Study,Brand Lift Study,Services,Block (by impressions band),One-time,Assumed - map to one of the 18 ADS_ codes in the org,,,,each
+ADS_Creative_Production,Creative Production Package,Services,List,One-time,Assumed - map to one of the 18 ADS_ codes in the org,,,,each
+ADS_PMP_Deal_Access,Private Marketplace Deal Access (floor CPM),Programmatic,List per 1k,One-time,Assumed - map to one of the 18 ADS_ codes in the org,,,,"1,000 impressions"
+ADS_PG_Deal,Programmatic Guaranteed Deal (CPM),Programmatic,List per 1k,One-time,Assumed - map to one of the 18 ADS_ codes in the org,,,,"1,000 impressions"
+ADS_Homepage_Takeover,Homepage Takeover (per day),Sponsorship,Block (days),One-time,Assumed - map to one of the 18 ADS_ codes in the org,,,,each
+ADS_Newsletter_Sponsorship,Newsletter Sponsorship (per send),Sponsorship,List per send,One-time,Assumed - map to one of the 18 ADS_ codes in the org,,,,each
+ADS_Podcast_Audio_Impressions,Podcast Audio Impressions (CPM),Audio,List per 1k,One-time,Assumed - map to one of the 18 ADS_ codes in the org,,,,"1,000 impressions"
+ADS_Measurement_Addon,Third-Party Measurement Add-on (CPM),Data Product,List per 1k,One-time,Assumed - map to one of the 18 ADS_ codes in the org,,,,"1,000 impressions"
+ADS_Brand_Safety_Addon,Brand Safety Add-on (CPM),Data Product,List per 1k,One-time,Assumed - map to one of the 18 ADS_ codes in the org,,,,"1,000 impressions"
+ADS_CTV_ALWAYS_ON_BUNDLE,CTV Always-On Bundle,Bundle,Bundle (sum of options),Subscription (Renewable),Confirmed in CPQ org (Dec 2026 read),Fixed Price,12,Monthly,each
+ADS_Omnichannel_Campaign_Bundle,Omnichannel Campaign Bundle (10 options),Bundle,Bundle (sum of options),One-time,Confirmed in CPQ org (Dec 2026 read),,,,each
+ADS_Election_Season_Package_NEW,Election Season Package (nested: contains Omnichannel bundle),Bundle,Bundle (nested),One-time,NEW - nested bundle,,,,each
+ADS_Data_Insights_Bundle_NEW,Data and Insights Bundle (Dashboard + Audience + Measurement),Bundle,Bundle,Subscription (Renewable),NEW - nested child bundle,Fixed Price,12,Monthly,each

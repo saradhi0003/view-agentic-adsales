@@ -1,0 +1,19 @@
+{
+  "externalLineId": "FL0001",
+  "name": "CTV flight FL0001",
+  "productCode": "ADS_CTV_Impressions",
+  "lineItemType": "STANDARD",
+  "costType": "CPM",
+  "costPerUnit": {
+    "currencyCode": "USD",
+    "microAmount": 35700000
+  },
+  "primaryGoal": {
+    "goalType": "LIFETIME",
+    "unitType": "IMPRESSIONS",
+    "units": 10000000
+  },
+  "startDateTime": "2026-02-01T00:00:00Z",
+  "endDateTime": "2026-05-02T23:59:59Z",
+  "netCpm": "35.70"
+}

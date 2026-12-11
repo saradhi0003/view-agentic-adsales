@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "description": "Lead score update from the starter collection.",
+  "properties": {
+    "email": {
+      "type": "string",
+      "description": "Lead email."
+    },
+    "score": {
+      "type": "integer",
+      "description": "Score."
+    }
+  },
+  "required": [
+    "email",
+    "score"
+  ]
+}

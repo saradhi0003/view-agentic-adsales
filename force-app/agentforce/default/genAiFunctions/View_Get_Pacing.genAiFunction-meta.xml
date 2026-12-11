@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenAiFunction xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Compares delivered impressions on a flight with the straight-line goal through an as-of date.</description>
+    <developerName>View_Get_Pacing</developerName>
+    <invocationTarget>ViewPacingService</invocationTarget>
+    <invocationTargetType>apex</invocationTargetType>
+    <isConfirmationRequired>false</isConfirmationRequired>
+    <masterLabel>View Get Pacing</masterLabel>
+</GenAiFunction>

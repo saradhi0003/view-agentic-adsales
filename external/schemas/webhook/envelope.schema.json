@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "description": "Webhook envelope used by every external system in this repo.",
+  "properties": {
+    "event": {
+      "type": "string",
+      "description": "Event name."
+    },
+    "sentAt": {
+      "type": "string",
+      "description": "When the mock sent it.",
+      "format": "date-time"
+    },
+    "source": {
+      "type": "string",
+      "description": "Mock system name."
+    },
+    "data": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "event",
+    "sentAt",
+    "source",
+    "data"
+  ]
+}

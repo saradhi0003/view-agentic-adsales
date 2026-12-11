@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <description>One delivery goal for an impression product on an insertion order.</description>
+    <enableActivities>true</enableActivities>
+    <enableHistory>false</enableHistory>
+    <enableReports>true</enableReports>
+    <enableSearch>true</enableSearch>
+    <externalSharingModel>Private</externalSharingModel>
+    <label>Flight</label>
+    <nameField>
+        <displayFormat>FL-{0000}</displayFormat>
+        <label>Flight Number</label>
+        <type>AutoNumber</type>
+    </nameField>
+    <pluralLabel>Flights</pluralLabel>
+    <sharingModel>ReadWrite</sharingModel>
+</CustomObject>
