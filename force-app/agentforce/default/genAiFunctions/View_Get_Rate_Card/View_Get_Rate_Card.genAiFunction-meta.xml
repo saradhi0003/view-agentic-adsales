@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <GenAiFunction xmlns="http://soap.sforce.com/2006/04/metadata">
     <description>Reads list and floor unit price for one product code on the AdSales rate card.</description>
-    <developerName>View_Get_Rate_Card</developerName>
     <invocationTarget>ViewRateCardLookup</invocationTarget>
     <invocationTargetType>apex</invocationTargetType>
     <isConfirmationRequired>false</isConfirmationRequired>

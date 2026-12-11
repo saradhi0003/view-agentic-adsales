@@ -1,0 +1,16 @@
+{
+  "required": [
+    "productCode"
+  ],
+  "unevaluatedProperties": false,
+  "properties": {
+    "productCode": {
+      "title": "productCode",
+      "description": "Product code on the AdSales rate card, for example ADS_CTV_Impressions.",
+      "lightning:type": "lightning__textType",
+      "lightning:isPII": false,
+      "copilotAction:isUserInput": true
+    }
+  },
+  "lightning:type": "lightning__objectType"
+}
