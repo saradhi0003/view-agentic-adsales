@@ -29,11 +29,6 @@
     <label>View Ad Sales</label>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Insertion_Order__c.View_Key__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>Insertion_Order__c.Account__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -89,11 +84,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Flight__c.View_Key__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>Flight__c.Insertion_Order__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -144,11 +134,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Delivery_Daily__c.View_Key__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>Delivery_Daily__c.Flight__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -195,16 +180,6 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Delivery_Daily__c.Spend__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Programmatic_Deal__c.View_Key__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Programmatic_Deal__c.Deal_Id__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -264,11 +239,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Agent_Run_Log__c.View_Key__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>Agent_Run_Log__c.Agent__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -324,11 +294,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Agency_Relationship__c.View_Key__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>Agency_Relationship__c.Agency__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -355,11 +320,6 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Agency_Relationship__c.Billing_Party__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Invoice__c.View_Key__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -405,11 +365,6 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Invoice__c.Rev_Rec_Method__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Payment__c.View_Key__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
