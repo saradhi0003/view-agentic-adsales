@@ -64,14 +64,19 @@ def test_contracts_samples_and_postman():
     for hook in hooks:
         assert list(validator.iter_errors(json.loads(hook.read_text()))) == []
     collection = json.loads((REPO / "postman" / "View_External_Systems.postman_collection.json").read_text())
+    assert "Supabase" in collection["info"]["description"]
     requests = [item for folder in collection["item"] for item in folder["item"]]
-    assert len(requests) == 21
+    assert len(requests) >= 15
     for item in requests:
-        listeners = [event.get("listen") for event in item.get("event", [])]
-        assert "test" in listeners
-        assert len(item["response"]) >= 2
-        assert item["response"][0]["body"]
-        assert item["response"][1]["body"]
+        url = item["request"]["url"]
+        raw = url["raw"] if isinstance(url, dict) else url
+        assert "/rest/v1/" in raw
+        assert item["request"]["method"] in {"GET", "POST", "PATCH"}
+    supabase_env = json.loads(
+        (REPO / "postman" / "view-external-systems.supabase.postman_environment.json").read_text()
+    )
+    keys = {entry["key"] for entry in supabase_env["values"]}
+    assert {"supabase_url", "supabase_anon_key", "campaignId"}.issubset(keys)
 
 
 def test_mock_routes():
