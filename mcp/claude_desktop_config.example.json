@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "view": {
+      "command": "uv",
+      "args": [
+        "--directory",
+        "/ABSOLUTE/PATH/TO/view-agentic-adsales/mcp",
+        "run",
+        "view-mcp"
+      ],
+      "env": {
+        "VIEW_BACKEND": "local",
+        "VIEW_DATA_DIR": "/ABSOLUTE/PATH/TO/view-agentic-adsales/data/csv",
+        "VIEW_AS_OF": "2026-12-06"
+      }
+    }
+  }
+}

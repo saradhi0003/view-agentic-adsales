@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <description>CRM mirror of one day of ad delivery. The full stream is meant for Data 360; this object is the Phase 1 slice the agent can query.</description>
+    <enableActivities>true</enableActivities>
+    <enableHistory>false</enableHistory>
+    <enableReports>true</enableReports>
+    <enableSearch>true</enableSearch>
+    <externalSharingModel>Private</externalSharingModel>
+    <label>Delivery Daily</label>
+    <nameField>
+        <displayFormat>DLV-{000000}</displayFormat>
+        <label>Delivery Number</label>
+        <type>AutoNumber</type>
+    </nameField>
+    <pluralLabel>Delivery Daily</pluralLabel>
+    <sharingModel>ReadWrite</sharingModel>
+</CustomObject>

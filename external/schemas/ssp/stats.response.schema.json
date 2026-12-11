@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "description": "Deal performance.",
+  "properties": {
+    "dealId": {
+      "type": "string",
+      "description": "Deal id."
+    },
+    "bids": {
+      "type": "integer",
+      "description": "Bid count."
+    },
+    "wins": {
+      "type": "integer",
+      "description": "Win count."
+    },
+    "avgClearingCpm": {
+      "type": "number",
+      "description": "Average clearing CPM."
+    },
+    "currencyCode": {
+      "type": "string",
+      "description": "ISO currency."
+    }
+  },
+  "required": [
+    "dealId",
+    "bids",
+    "wins"
+  ]
+}

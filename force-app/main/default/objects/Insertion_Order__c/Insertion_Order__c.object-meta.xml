@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <description>Fictional View insertion order. Kept off the standard Order so a CPQ org can still own Order.</description>
+    <enableActivities>true</enableActivities>
+    <enableHistory>false</enableHistory>
+    <enableReports>true</enableReports>
+    <enableSearch>true</enableSearch>
+    <externalSharingModel>Private</externalSharingModel>
+    <label>Insertion Order</label>
+    <nameField>
+        <displayFormat>IO-{0000}</displayFormat>
+        <label>Insertion Order Number</label>
+        <type>AutoNumber</type>
+    </nameField>
+    <pluralLabel>Insertion Orders</pluralLabel>
+    <sharingModel>ReadWrite</sharingModel>
+</CustomObject>

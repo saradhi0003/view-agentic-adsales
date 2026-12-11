@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "description": "Carried from the starter collection. Example measurement, not a study result.",
+  "properties": {
+    "reach": {
+      "type": "integer",
+      "description": "Example reach."
+    },
+    "frequency": {
+      "type": "number",
+      "description": "Example frequency."
+    },
+    "onTargetPct": {
+      "type": "number",
+      "description": "Example on-target share."
+    },
+    "note": {
+      "type": "string",
+      "description": "Marks the body as example data."
+    }
+  },
+  "required": [
+    "reach",
+    "note"
+  ]
+}

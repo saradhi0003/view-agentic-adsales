@@ -1,0 +1,16 @@
+{
+  "event": "negotiation.round",
+  "sentAt": "2026-12-06T06:00:00Z",
+  "source": "view-buyer-mock",
+  "data": {
+    "proposalId": "PROP-1001",
+    "buyerName": "Harbor & Pine Agency",
+    "productCode": "ADS_CTV_Impressions",
+    "impressions": 2000000,
+    "proposedCpm": "20.00",
+    "currencyCode": "USD",
+    "round": 1,
+    "flightStart": "2027-01-01",
+    "flightEnd": "2027-01-31"
+  }
+}

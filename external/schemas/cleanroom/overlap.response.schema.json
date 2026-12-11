@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "description": "Clean room overlap. Example band, not a measured audience.",
+  "properties": {
+    "overlapPct": {
+      "type": "number",
+      "description": "Example overlap."
+    },
+    "matchedHouseholdsBand": {
+      "type": "string",
+      "description": "Band, not an exact count."
+    }
+  },
+  "required": [
+    "overlapPct",
+    "matchedHouseholdsBand"
+  ]
+}

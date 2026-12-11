@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "description": "View's answer to a buyer offer. bookable is never true below the floor.",
+  "properties": {
+    "proposalId": {
+      "type": "string",
+      "description": "Proposal id."
+    },
+    "decision": {
+      "type": "string",
+      "description": "reject, escalate, or accept."
+    },
+    "counterCpm": {
+      "type": "string",
+      "description": "Decimal string with two places, such as 35.70."
+    },
+    "floorCpm": {
+      "type": "string",
+      "description": "Decimal string with two places, such as 35.70."
+    },
+    "listCpm": {
+      "type": "string",
+      "description": "Decimal string with two places, such as 35.70."
+    },
+    "bookable": {
+      "type": "boolean",
+      "description": "True only when the offer is accepted."
+    },
+    "humanRequired": {
+      "type": "boolean",
+      "description": "True when a person must approve."
+    },
+    "message": {
+      "type": "string",
+      "description": "Short reason."
+    }
+  },
+  "required": [
+    "decision",
+    "counterCpm",
+    "floorCpm",
+    "bookable"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "packageDirectories": [
+    {
+      "path": "force-app/main",
+      "default": true
+    },
+    {
+      "path": "force-app/cpq",
+      "default": false
+    },
+    {
+      "path": "force-app/agentforce",
+      "default": false
+    }
+  ],
+  "name": "view",
+  "namespace": "",
+  "sfdcLoginUrl": "https://login.salesforce.com",
+  "sourceApiVersion": "64.0"
+}

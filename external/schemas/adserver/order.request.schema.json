@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "description": "Create an ad server order. Field names follow the Google Ad Manager order shape.",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Order name, shaped like a Google Ad Manager order."
+    },
+    "advertiserId": {
+      "type": "string",
+      "description": "Ad server advertiser id."
+    },
+    "externalOrderId": {
+      "type": "string",
+      "description": "View insertion order key."
+    },
+    "traffickerId": {
+      "type": "string",
+      "description": "Trafficker persona key."
+    },
+    "currencyCode": {
+      "type": "string",
+      "description": "ISO currency."
+    },
+    "startDateTime": {
+      "type": "string",
+      "description": "Inclusive start.",
+      "format": "date-time"
+    },
+    "endDateTime": {
+      "type": "string",
+      "description": "Inclusive end.",
+      "format": "date-time"
+    },
+    "status": {
+      "type": "string",
+      "description": "DRAFT or APPROVED."
+    }
+  },
+  "required": [
+    "name",
+    "advertiserId",
+    "externalOrderId",
+    "currencyCode",
+    "startDateTime",
+    "endDateTime"
+  ]
+}

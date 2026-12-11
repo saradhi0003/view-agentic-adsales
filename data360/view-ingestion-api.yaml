@@ -1,0 +1,79 @@
+openapi: 3.0.3
+info:
+  title: ViewAdDelivery
+  version: 1.0.0
+  description: >
+    Ingestion API schema for the fictional View ad business.
+    Upload this file when you create the Ingestion API connector.
+    Primary keys are set in the data stream UI: delivery_id and bid_id.
+    Impression and bid logs stay out of core CRM.
+paths: {}
+components:
+  schemas:
+    delivery_daily:
+      type: object
+      description: One day of delivery for one flight.
+      properties:
+        delivery_id:
+          type: string
+          description: Primary key. Flight key plus the delivery date.
+        flight_id:
+          type: string
+        ad_server_line_item_id:
+          type: string
+        order_id:
+          type: string
+        product_code:
+          type: string
+        delivery_date:
+          type: string
+          format: date-time
+        impressions:
+          type: integer
+        clicks:
+          type: integer
+        completed_views:
+          type: integer
+        viewable_impressions:
+          type: integer
+        spend:
+          type: number
+      required:
+        - delivery_id
+        - flight_id
+        - delivery_date
+        - impressions
+        - spend
+    bid_logs:
+      type: object
+      description: One bid from the DSP mock.
+      properties:
+        bid_id:
+          type: string
+          description: Primary key.
+        deal_id:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        dsp:
+          type: string
+        ssp:
+          type: string
+        bid_cpm:
+          type: number
+        floor_cpm:
+          type: number
+        won:
+          type: string
+        clearing_cpm:
+          type: string
+        placement:
+          type: string
+      required:
+        - bid_id
+        - deal_id
+        - timestamp
+        - bid_cpm
+        - floor_cpm
+        - won

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "description": "Bid log extract. Row shape matches data/csv/bid_logs.csv.",
+  "properties": {
+    "dealId": {
+      "type": "string",
+      "description": "Deal id."
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "required": [
+    "rows"
+  ]
+}

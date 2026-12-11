@@ -1,0 +1,40 @@
+name: evals
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Run pytest
+        working-directory: mcp
+        run: |
+          uv sync --extra dev
+          uv run pytest -q --junitxml=../evals/junit.xml
+      - name: Write the pass rate
+        run: uv run --project mcp python evals/write_results.py --junit evals/junit.xml
+      - name: Committed results match this run
+        run: git diff --exit-code -- README.md evals/results.md
+
+  metadata:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check metadata XML
+        run: python3 scripts/validate_metadata.py
+      - name: Regenerated CSVs match the commit
+        run: |
+          python3 data/generate.py
+          git diff --exit-code -- data/csv

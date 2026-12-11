@@ -1,0 +1,61 @@
+OpportunityKey,Name,AccountKey,AgencyKey,OwnerKey,StageName,Type,CloseDate,Amount,FlightStart,FlightEnd,LeadSourceKey
+O001,Halo Health Clinics - Aug 2026 New Business,A022,,U003,Negotiation,New Business,2026-07-18,276500.0,2026-08-01,2026-09-30,L025
+O002,Quill Education - Aug 2026 New Business,A021,,U003,Proposal,New Business,2026-07-18,23800.0,2026-08-01,2026-11-29,L037
+O003,Acme Motors - Jul 2026 New Business,A009,A003,U001,Discovery,New Business,2026-06-17,150500.0,2026-07-01,2026-09-29,L025
+O004,Verde Beverages - Jun 2026 Renewal,A015,A005,U002,Closed Lost,Renewal,2026-05-18,141800.0,2026-06-01,2026-08-30,
+O005,Lumen Telecom - Jan 2026 New Business,A011,A004,U004,Closed Lost,New Business,2025-12-18,132500.0,2026-01-01,2026-05-01,L003
+O006,Acme Motors - Apr 2026 New Business,A009,A003,U001,Negotiation,New Business,2026-03-18,66500.0,2026-04-01,2026-05-31,L031
+O007,Orbit Airlines - Aug 2026 Renewal,A012,A006,U003,Negotiation,Renewal,2026-07-18,77490.0,2026-08-01,2026-11-29,
+O008,Orbit Airlines - May 2026 New Business,A012,A006,U003,Proposal,New Business,2026-04-17,25200.0,2026-05-01,2026-08-29,L025
+O009,Verde Beverages - Oct 2026 New Business,A015,A005,U002,Discovery,New Business,2026-09-17,173160.0,2026-10-01,2026-11-30,L023
+O010,Halo Health Clinics - Feb 2026 Renewal,A022,,U003,Closed Won,Renewal,2026-01-18,367200.0,2026-02-01,2026-05-02,
+O011,Kestrel Electronics - Jul 2026 New Business,A023,,U003,Proposal,New Business,2026-06-17,146500.0,2026-07-01,2026-10-29,L031
+O012,Halo Health Clinics - Jun 2026 New Business,A022,,U003,Closed Won,New Business,2026-05-18,20300.0,2026-06-01,2026-07-31,L030
+O013,Kestrel Audio - Jun 2026 New Business,A027,,U003,Closed Won,New Business,2026-05-18,123003.5,2026-06-01,2026-07-31,L032
+O014,Verde Beverages - May 2026 Renewal,A015,A005,U002,Closed Won,Renewal,2026-04-17,166100.0,2026-05-01,2026-06-30,
+O015,Acme EV - Feb 2026 New Business,A025,A003,U001,Negotiation,New Business,2026-01-18,94750.0,2026-02-01,2026-06-01,L031
+O016,Juniper Cosmetics - Jan 2026 New Business,A024,,U003,Closed Lost,New Business,2025-12-18,123500.0,2026-01-01,2026-05-01,L016
+O017,Sparrow Streaming - Aug 2026 Renewal,A018,A003,U003,Closed Won,Renewal,2026-07-18,228003.5,2026-08-01,2026-11-29,
+O018,Atlas Home Improvement - Aug 2026 Renewal,A019,A007,U003,Closed Won,Renewal,2026-07-18,186500.0,2026-08-01,2026-09-30,
+O019,Verde Beverages - Feb 2026 New Business,A015,A005,U002,Closed Won,New Business,2026-01-18,102000.0,2026-02-01,2026-05-02,L018
+O020,Kestrel Audio - Feb 2026 New Business,A027,,U003,Closed Won,New Business,2026-01-18,126500.0,2026-02-01,2026-04-02,L020
+O021,Acme Motors - May 2026 New Business,A009,A003,U001,Proposal,New Business,2026-04-17,319500.0,2026-05-01,2026-06-30,L037
+O022,Juniper Cosmetics - Aug 2026 Renewal,A024,,U003,Closed Lost,Renewal,2026-07-18,72000.0,2026-08-01,2026-10-30,
+O023,Orbit Airlines - Jul 2026 Upsell/Amendment,A012,A006,U003,Discovery,Upsell/Amendment,2026-06-17,63300.0,2026-07-01,2026-09-29,
+O024,Polar Outdoor Gear - Sep 2026 Upsell/Amendment,A016,,U003,Discovery,Upsell/Amendment,2026-08-18,54600.0,2026-09-01,2026-11-30,
+O025,Kestrel Electronics - Oct 2026 Upsell/Amendment,A023,,U003,Closed Won,Upsell/Amendment,2026-09-17,91220.0,2026-10-01,2027-01-29,
+O026,Orbit Airlines - Apr 2026 Renewal,A012,A006,U003,Negotiation,Renewal,2026-03-18,63250.0,2026-04-01,2026-07-30,
+O027,Nimbus Software - Jul 2026 Upsell/Amendment,A014,A008,U004,Prospecting,Upsell/Amendment,2026-06-17,133750.0,2026-07-01,2026-08-30,
+O028,Sparrow Streaming - Feb 2026 New Business,A018,A003,U003,Closed Lost,New Business,2026-01-18,123500.0,2026-02-01,2026-04-02,L035
+O029,Polar Outdoor Gear - May 2026 New Business,A016,,U003,Proposal,New Business,2026-04-17,86700.0,2026-05-01,2026-08-29,L037
+O030,Kestrel Electronics - Aug 2026 Renewal,A023,,U003,Discovery,Renewal,2026-07-18,95500.0,2026-08-01,2026-10-30,
+O031,Lumen Telecom - Jul 2026 Renewal,A011,A004,U004,Prospecting,Renewal,2026-06-17,140000.0,2026-07-01,2026-08-30,
+O032,Kestrel Audio - May 2026 New Business,A027,,U003,Prospecting,New Business,2026-04-17,38115.0,2026-05-01,2026-08-29,L029
+O033,Nimbus Software - Aug 2026 New Business,A014,A008,U004,Closed Won,New Business,2026-07-18,123003.5,2026-08-01,2026-10-30,L022
+O034,Atlas Home Improvement - Mar 2026 Renewal,A019,A007,U003,Discovery,Renewal,2026-02-15,228003.5,2026-03-01,2026-05-30,
+O035,Quill Education - Aug 2026 New Business,A021,,U003,Prospecting,New Business,2026-07-18,180500.0,2026-08-01,2026-09-30,L026
+O036,Acme Motors - Jul 2026 New Business,A009,A003,U001,Closed Lost,New Business,2026-06-17,240000.0,2026-07-01,2026-10-29,L032
+O037,Kestrel Electronics - Apr 2026 Renewal,A023,,U003,Prospecting,Renewal,2026-03-18,63000.0,2026-04-01,2026-06-30,
+O038,Juniper Cosmetics - Jan 2026 New Business,A024,,U003,Discovery,New Business,2025-12-18,73750.0,2026-01-01,2026-05-01,L027
+O039,Polar Outdoor Gear - Aug 2026 New Business,A016,,U003,Discovery,New Business,2026-07-18,74000.0,2026-08-01,2026-11-29,L018
+O040,Juniper Cosmetics - Apr 2026 Upsell/Amendment,A024,,U003,Closed Lost,Upsell/Amendment,2026-03-18,59500.0,2026-04-01,2026-05-31,
+O041,Juniper Skin - Feb 2026 Renewal,A028,,U003,Proposal,Renewal,2026-01-18,141240.0,2026-02-01,2026-05-02,
+O042,Sparrow Streaming - Oct 2026 Upsell/Amendment,A018,A003,U003,Closed Won,Upsell/Amendment,2026-09-17,38115.0,2026-10-01,2026-12-30,
+O043,Tidewater Cruises - Sep 2026 Upsell/Amendment,A020,A008,U004,Closed Won,Upsell/Amendment,2026-08-18,123003.5,2026-09-01,2026-10-31,
+O044,Polar Outdoor Gear - Apr 2026 Upsell/Amendment,A016,,U003,Closed Won,Upsell/Amendment,2026-03-18,280500.0,2026-04-01,2026-07-30,
+O045,Crestline Bank - Jan 2026 New Business,A013,,U003,Closed Lost,New Business,2025-12-18,140000.0,2026-01-01,2026-04-01,L007
+O046,Acme EV - Jan 2026 New Business,A025,A003,U001,Closed Lost,New Business,2025-12-18,228003.5,2026-01-01,2026-03-02,L005
+O047,Juniper Cosmetics - Jun 2026 Upsell/Amendment,A024,,U003,Closed Won,Upsell/Amendment,2026-05-18,74500.0,2026-06-01,2026-08-30,
+O048,Atlas Home Improvement - Sep 2026 New Business,A019,A007,U003,Closed Lost,New Business,2026-08-18,26600.0,2026-09-01,2026-12-30,L019
+O049,Polar Outdoor Gear - Jul 2026 New Business,A016,,U003,Discovery,New Business,2026-06-17,20350.0,2026-07-01,2026-10-29,L020
+O050,Fresh Basket Grocers - Jan 2026 Renewal,A010,A004,U001,Closed Won,Renewal,2025-12-18,174500.0,2026-01-01,2026-03-02,
+O051,Polar Outdoor Gear - Oct 2026 New Business,A016,,U003,Closed Won,New Business,2026-09-17,54000.0,2026-10-01,2027-01-29,L025
+O052,Juniper Skin - Aug 2026 New Business,A028,,U003,Negotiation,New Business,2026-07-18,165000.0,2026-08-01,2026-10-30,L030
+O053,Acme Motors - May 2026 New Business,A009,A003,U001,Closed Lost,New Business,2026-04-17,429000.0,2026-05-01,2026-08-29,L017
+O054,Kestrel Electronics - Apr 2026 Upsell/Amendment,A023,,U003,Closed Won,Upsell/Amendment,2026-03-18,157600.0,2026-04-01,2026-06-30,
+O055,Kestrel Audio - Oct 2026 Renewal,A027,,U003,Closed Won,Renewal,2026-09-17,89000.0,2026-10-01,2026-12-30,
+O056,Acme Motors - Oct 2026 Upsell/Amendment,A009,A003,U001,Prospecting,Upsell/Amendment,2026-09-17,77490.0,2026-10-01,2026-12-30,
+O057,Verde Beverages - Mar 2026 New Business,A015,A005,U002,Closed Won,New Business,2026-02-15,128000.0,2026-03-01,2026-04-30,L038
+O058,Tidewater Cruises - Feb 2026 Renewal,A020,A008,U004,Proposal,Renewal,2026-01-18,300500.0,2026-02-01,2026-04-02,
+O059,Verde Sparkling - Sep 2026 Renewal,A026,A005,U002,Closed Won,Renewal,2026-08-18,40550.0,2026-09-01,2026-11-30,
+O060,Atlas Home Improvement - Aug 2026 New Business,A019,A007,U003,Discovery,New Business,2026-07-18,102000.0,2026-08-01,2026-11-29,L026
