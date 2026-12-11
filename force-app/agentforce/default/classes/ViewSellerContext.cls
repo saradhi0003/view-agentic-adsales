@@ -38,17 +38,28 @@ public with sharing class ViewSellerContext {
     static Decimal d(SObject o, String f) { try { Object v = o.get(f); return v == null ? null : Decimal.valueOf(String.valueOf(v)); } catch (Exception e) { return null; } }
 
     public static Res one(String key) {
+        return one(key, ViewAccessScope.resolve(ViewAccessScope.MODE_SELLER, null));
+    }
+
+    public static Res one(String key, ViewAccessScope.Scope scope) {
         Res res = new Res();
         res.found = false;
         String k = String.escapeSingleQuotes(key == null ? '' : key.trim());
         List<SObject> accts = q('SELECT Id__c, Name__c, OwnerId__c FROM Account_ViewRC__dll WHERE Id__c = \'' + k + '\' OR Name__c LIKE \'%' + k + '%\' LIMIT 1');
         if (accts.isEmpty()) { res.summary = 'No account matching "' + key + '" in Data 360.'; return res; }
         SObject a = accts[0];
-        res.found = true;
-        res.accountName = s(a, 'Name__c');
         String ownerId = s(a, 'OwnerId__c');
         String csmId = null;
         for (SObject x : q('SELECT CSM_c__c FROM Account_ViewRC__dll WHERE Id__c = \'' + s(a, 'Id__c') + '\' LIMIT 1')) { csmId = s(x, 'CSM_c__c'); }
+        if (scope != null && !scope.buyerSafe) {
+            ViewAccessScope.AccountCheck chk = ViewAccessScope.canAccessAccount(scope, s(a, 'Id__c'), ownerId, csmId);
+            if (!chk.allowed) {
+                res.summary = 'Access denied: ' + chk.reason;
+                return res;
+            }
+        }
+        res.found = true;
+        res.accountName = s(a, 'Name__c');
         Map<String, SObject> users = new Map<String, SObject>();
         for (SObject u : q('SELECT Id__c, Name__c, Email__c FROM User_ViewRC__dll WHERE Id__c IN (\'' + ownerId + '\', \'' + csmId + '\')')) { users.put(s(u, 'Id__c'), u); }
         if (users.containsKey(ownerId)) { res.ownerName = s(users.get(ownerId), 'Name__c'); res.ownerEmail = s(users.get(ownerId), 'Email__c'); }

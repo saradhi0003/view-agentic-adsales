@@ -1,0 +1,35 @@
+{
+  "required": ["question"],
+  "unevaluatedProperties": false,
+  "properties": {
+    "question": {
+      "title": "question",
+      "description": "Natural language question.",
+      "lightning:type": "lightning__textType",
+      "lightning:isPII": false,
+      "copilotAction:isUserInput": true
+    },
+    "scopeMode": {
+      "title": "scopeMode",
+      "description": "seller, csm, manager, or buyer",
+      "lightning:type": "lightning__textType",
+      "lightning:isPII": false,
+      "copilotAction:isUserInput": true
+    },
+    "accountKey": {
+      "title": "accountKey",
+      "description": "Account or buyer key when needed.",
+      "lightning:type": "lightning__textType",
+      "lightning:isPII": false,
+      "copilotAction:isUserInput": true
+    },
+    "flightKey": {
+      "title": "flightKey",
+      "description": "Flight View key when relevant.",
+      "lightning:type": "lightning__textType",
+      "lightning:isPII": false,
+      "copilotAction:isUserInput": true
+    }
+  },
+  "lightning:type": "lightning__objectType"
+}

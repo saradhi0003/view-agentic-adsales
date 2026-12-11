@@ -108,6 +108,7 @@ The same table is in `mcp/tests/test_guardrails.py` and `ViewPricingServiceTest`
 - [docs/revenue-cloud-mapping.md](docs/revenue-cloud-mapping.md) — the same slice on Revenue Cloud
 - [docs/data360-checklist.md](docs/data360-checklist.md) — ingestion, identity, search index
 - [docs/agentforce.md](docs/agentforce.md) — proposal agent
+- [docs/fsd-semantic-agent.md](docs/fsd-semantic-agent.md) — FSD loop, semantic layer, deploy and replay
 - [docs/external-systems.md](docs/external-systems.md) — mocks
 - [docs/mcp-vs-salesforce-hosted-mcp.md](docs/mcp-vs-salesforce-hosted-mcp.md)
 - [docs/field-notes.md](docs/field-notes.md)

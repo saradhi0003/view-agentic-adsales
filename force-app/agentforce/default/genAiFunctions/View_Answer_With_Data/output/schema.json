@@ -1,0 +1,22 @@
+{
+  "unevaluatedProperties": false,
+  "properties": {
+    "answered": {
+      "title": "answered",
+      "lightning:type": "lightning__booleanType"
+    },
+    "answer": {
+      "title": "answer",
+      "lightning:type": "lightning__textType"
+    },
+    "evidence": {
+      "title": "evidence",
+      "lightning:type": "lightning__textType"
+    },
+    "confidence": {
+      "title": "confidence",
+      "lightning:type": "lightning__numberType"
+    }
+  },
+  "lightning:type": "lightning__objectType"
+}
