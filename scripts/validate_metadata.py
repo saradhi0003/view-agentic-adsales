@@ -45,6 +45,12 @@ def main() -> int:
         if kind == "CustomObject":
             api = path.parent.name
             objects[api] = path
+            if api.endswith("__mdt"):
+                # Custom metadata types: the org rejects deploymentStatus, sharingModel and nameField.
+                for required in ("label", "pluralLabel"):
+                    if not text(root, required):
+                        errors.append(f"{relative} missing {required}")
+                continue
             for required in ("deploymentStatus", "label", "pluralLabel", "sharingModel"):
                 if not text(root, required):
                     errors.append(f"{relative} missing {required}")
