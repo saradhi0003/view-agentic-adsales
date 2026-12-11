@@ -162,9 +162,11 @@ def build_csvs(out: Path) -> None:
                 "SBQQ__Active__c": "true" if rule["active"] else "false",
                 "SBQQ__EvaluationEvent__c": rule["evaluationEvent"],
                 "SBQQ__ConditionsMet__c": rule["conditionsMet"],
+                # Calculator scope; blank fails price actions with "does not match Evaluation Scope".
+                "SBQQ__TargetObject__c": "Calculator",
             }
         ],
-        ["View_Key__c", "Name", "SBQQ__Active__c", "SBQQ__EvaluationEvent__c", "SBQQ__ConditionsMet__c"],
+        ["View_Key__c", "Name", "SBQQ__Active__c", "SBQQ__EvaluationEvent__c", "SBQQ__ConditionsMet__c", "SBQQ__TargetObject__c"],
     )
     write_csv(
         out / "slice_price_conditions.csv",
