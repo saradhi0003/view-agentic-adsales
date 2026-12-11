@@ -1,0 +1,861 @@
+{
+  "info": {
+    "name": "View External Systems",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Stateful external-systems backend on Supabase (PostgREST). Import postman/view-external-systems.supabase.postman_environment.json. Keys align with data/csv (IO010, FL0001, LI-80000, VIEW-PR-1001, CTV floor 33.60). Optional fallback: external/mock_server.py + local Postman environment."
+  },
+  "variable": [
+    {
+      "key": "supabase_url",
+      "value": "https://qerrbhluxxnvoywrowfa.supabase.co"
+    },
+    {
+      "key": "supabase_publishable_key",
+      "value": "sb_publishable_yBqzMyoHNwzHuktAQ5VWmw_oYqKpMTt"
+    },
+    {
+      "key": "campaignId",
+      "value": "IO010"
+    },
+    {
+      "key": "flightId",
+      "value": "FL0001"
+    },
+    {
+      "key": "lineItemId",
+      "value": "LI-80000"
+    },
+    {
+      "key": "dealId",
+      "value": "VIEW-PR-1001"
+    },
+    {
+      "key": "pmpDealId",
+      "value": "VIEW-PM-1005"
+    },
+    {
+      "key": "erpInvoiceId",
+      "value": "ERP-INV-20002"
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.request.headers.upsert({ key: 'apikey', value: pm.environment.get('supabase_publishable_key') || pm.collectionVariables.get('supabase_publishable_key') });",
+          "pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + (pm.environment.get('supabase_publishable_key') || pm.collectionVariables.get('supabase_publishable_key')) });"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Ad Server",
+      "description": "Line items and daily delivery in adserver_* tables.",
+      "item": [
+        {
+          "name": "GET line items",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "apikey",
+                "value": "{{supabase_publishable_key}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{supabase_publishable_key}}"
+              }
+            ],
+            "url": {
+              "raw": "{{supabase_url}}/rest/v1/adserver_line_items?order_id=eq.{{campaignId}}&select=*",
+              "host": [
+                "{{supabase_url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "adserver_line_items"
+              ],
+              "query": [
+                {
+                  "key": "order_id",
+                  "value": "eq.{{campaignId}}"
+                },
+                {
+                  "key": "select",
+                  "value": "*"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Has LI-80000', () => {",
+                  "  const rows = pm.response.json();",
+                  "  pm.expect(rows.some(r => r.ad_server_line_item_id === 'LI-80000')).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET daily delivery",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "apikey",
+                "value": "{{supabase_publishable_key}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{supabase_publishable_key}}"
+              }
+            ],
+            "url": {
+              "raw": "{{supabase_url}}/rest/v1/adserver_delivery_daily?order_id=eq.{{campaignId}}&order=delivery_date.asc&limit=10",
+              "host": [
+                "{{supabase_url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "adserver_delivery_daily"
+              ],
+              "query": [
+                {
+                  "key": "order_id",
+                  "value": "eq.{{campaignId}}"
+                },
+                {
+                  "key": "order",
+                  "value": "delivery_date.asc"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST feed delivery row",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "apikey",
+                "value": "{{supabase_publishable_key}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{supabase_publishable_key}}"
+              },
+              {
+                "key": "Prefer",
+                "value": "return=representation"
+              }
+            ],
+            "url": {
+              "raw": "{{supabase_url}}/rest/v1/adserver_delivery_daily",
+              "host": [
+                "{{supabase_url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "adserver_delivery_daily"
+              ]
+            },
+            "description": "Run in Collection Runner with postman/data/delivery_feed.json (one object per iteration).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"delivery_id\": \"{{delivery_id}}\",\n  \"flight_id\": \"{{flight_id}}\",\n  \"ad_server_line_item_id\": \"{{ad_server_line_item_id}}\",\n  \"order_id\": \"{{order_id}}\",\n  \"product_code\": \"{{product_code}}\",\n  \"delivery_date\": \"{{delivery_date}}\",\n  \"impressions\": {{impressions}},\n  \"clicks\": {{clicks}},\n  \"completed_views\": {{completed_views}},\n  \"viewable_impressions\": {{viewable_impressions}},\n  \"spend\": {{spend}}\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.expect([200,201]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST bulk feed delivery",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "apikey",
+                "value": "{{supabase_publishable_key}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{supabase_publishable_key}}"
+              },
+              {
+                "key": "Prefer",
+                "value": "resolution=merge-duplicates,return=representation"
+              }
+            ],
+            "url": {
+              "raw": "{{supabase_url}}/rest/v1/adserver_delivery_daily?on_conflict=delivery_id",
+              "host": [
+                "{{supabase_url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "adserver_delivery_daily?on_conflict=delivery_id"
+              ]
+            },
+            "description": "Paste the JSON array from postman/data/delivery_feed.json into collection/environment variable bulk_delivery_json, or set in pre-request script. Full 50-row array: postman/data/delivery_feed.json. Replace body with that file contents for a true bulk upsert.",
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  {\n    \"delivery_id\": \"FL0001-2026-02-01\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-02-01T00:00:00Z\",\n    \"impressions\": 96383,\n    \"clicks\": 210,\n    \"completed_views\": 65476,\n    \"viewable_impressions\": 55988,\n    \"spend\": 3440.87\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-02-02\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-02-02T00:00:00Z\",\n    \"impressions\": 105557,\n    \"clicks\": 342,\n    \"completed_views\": 71636,\n    \"viewable_impressions\": 68111,\n    \"spend\": 3768.38\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-02-03\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-02-03T00:00:00Z\",\n    \"impressions\": 114457,\n    \"clicks\": 242,\n    \"completed_views\": 91846,\n    \"viewable_impressions\": 76442,\n    \"spend\": 4086.11\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-02-04\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-02-04T00:00:00Z\",\n    \"impressions\": 113831,\n    \"clicks\": 435,\n    \"completed_views\": 79499,\n    \"viewable_impressions\": 79968,\n    \"spend\": 4063.77\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-02-05\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-02-05T00:00:00Z\",\n    \"impressions\": 114757,\n    \"clicks\": 333,\n    \"completed_views\": 84837,\n    \"viewable_impressions\": 83229,\n    \"spend\": 4096.82\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-02-06\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-02-06T00:00:00Z\",\n    \"impressions\": 114810,\n    \"clicks\": 154,\n    \"completed_views\": 70447,\n    \"viewable_impressions\": 64213,\n    \"spend\": 4098.72\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-02-07\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-02-07T00:00:00Z\",\n    \"impressions\": 126239,\n    \"clicks\": 170,\n    \"completed_views\": 84635,\n    \"viewable_impressions\": 86396,\n    \"spend\": 4506.73\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-02-08\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-02-08T00:00:00Z\",\n    \"impressions\": 106219,\n    \"clicks\": 224,\n    \"completed_views\": 93984,\n    \"viewable_impressions\": 76915,\n    \"spend\": 3792.02\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-02-09\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-02-09T00:00:00Z\",\n    \"impressions\": 111215,\n    \"clicks\": 307,\n    \"completed_views\": 90971,\n    \"viewable_impressions\": 85786,\n    \"spend\": 3970.38\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-02-10\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-02-10T00:00:00Z\",\n    \"impressions\": 114997,\n    \"clicks\": 402,\n    \"completed_views\": 90237,\n    \"viewable_impressions\": 90245,\n    \"spend\": 4105.39\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-02-11\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-02-11T00:00:00Z\",\n    \"impressions\": 102628,\n    \"clicks\": 315,\n    \"completed_views\": 68266,\n    \"viewable_impressions\": 67854,\n    \"spend\": 3663.82\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-02-12\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-02-12T00:00:00Z\",\n    \"impressions\": 101190,\n    \"clicks\": 211,\n    \"completed_views\": 90492,\n    \"viewable_impressions\": 64947,\n    \"spend\": 3612.48\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-02-13\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-02-13T00:00:00Z\",\n    \"impressions\": 123132,\n    \"clicks\": 361,\n    \"completed_views\": 76115,\n    \"viewable_impressions\": 76215,\n    \"spend\": 4395.81\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-02-14\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-02-14T00:00:00Z\",\n    \"impressions\": 125325,\n    \"clicks\": 482,\n    \"completed_views\": 106182,\n    \"viewable_impressions\": 71800,\n    \"spend\": 4474.1\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-02-15\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-02-15T00:00:00Z\",\n    \"impressions\": 100399,\n    \"clicks\": 293,\n    \"completed_views\": 89488,\n    \"viewable_impressions\": 56488,\n    \"spend\": 3584.24\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-02-16\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-02-16T00:00:00Z\",\n    \"impressions\": 104401,\n    \"clicks\": 414,\n    \"completed_views\": 87288,\n    \"viewable_impressions\": 62776,\n    \"spend\": 3727.12\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-02-17\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-02-17T00:00:00Z\",\n    \"impressions\": 120763,\n    \"clicks\": 321,\n    \"completed_views\": 93701,\n    \"viewable_impressions\": 90966,\n    \"spend\": 4311.24\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-02-18\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-02-18T00:00:00Z\",\n    \"impressions\": 101087,\n    \"clicks\": 335,\n    \"completed_views\": 84568,\n    \"viewable_impressions\": 70659,\n    \"spend\": 3608.81\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-02-19\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-02-19T00:00:00Z\",\n    \"impressions\": 102547,\n    \"clicks\": 405,\n    \"completed_views\": 91908,\n    \"viewable_impressions\": 70250,\n    \"spend\": 3660.93\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-02-20\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-02-20T00:00:00Z\",\n    \"impressions\": 119731,\n    \"clicks\": 159,\n    \"completed_views\": 102960,\n    \"viewable_impressions\": 69797,\n    \"spend\": 4274.4\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-02-21\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-02-21T00:00:00Z\",\n    \"impressions\": 105216,\n    \"clicks\": 354,\n    \"completed_views\": 81716,\n    \"viewable_impressions\": 58283,\n    \"spend\": 3756.21\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-02-22\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-02-22T00:00:00Z\",\n    \"impressions\": 102154,\n    \"clicks\": 141,\n    \"completed_views\": 74193,\n    \"viewable_impressions\": 59087,\n    \"spend\": 3646.9\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-02-23\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-02-23T00:00:00Z\",\n    \"impressions\": 95501,\n    \"clicks\": 223,\n    \"completed_views\": 67673,\n    \"viewable_impressions\": 66699,\n    \"spend\": 3409.39\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-02-24\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-02-24T00:00:00Z\",\n    \"impressions\": 108307,\n    \"clicks\": 180,\n    \"completed_views\": 84970,\n    \"viewable_impressions\": 79260,\n    \"spend\": 3866.56\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-02-25\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-02-25T00:00:00Z\",\n    \"impressions\": 123365,\n    \"clicks\": 367,\n    \"completed_views\": 85182,\n    \"viewable_impressions\": 87692,\n    \"spend\": 4404.13\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-02-26\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-02-26T00:00:00Z\",\n    \"impressions\": 94433,\n    \"clicks\": 377,\n    \"completed_views\": 80663,\n    \"viewable_impressions\": 62001,\n    \"spend\": 3371.26\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-02-27\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-02-27T00:00:00Z\",\n    \"impressions\": 96965,\n    \"clicks\": 304,\n    \"completed_views\": 71082,\n    \"viewable_impressions\": 75130,\n    \"spend\": 3461.65\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-02-28\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-02-28T00:00:00Z\",\n    \"impressions\": 104025,\n    \"clicks\": 150,\n    \"completed_views\": 66353,\n    \"viewable_impressions\": 73449,\n    \"spend\": 3713.69\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-03-01\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-03-01T00:00:00Z\",\n    \"impressions\": 112704,\n    \"clicks\": 353,\n    \"completed_views\": 80501,\n    \"viewable_impressions\": 78819,\n    \"spend\": 4023.53\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-03-02\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-03-02T00:00:00Z\",\n    \"impressions\": 103128,\n    \"clicks\": 259,\n    \"completed_views\": 75186,\n    \"viewable_impressions\": 77168,\n    \"spend\": 3681.67\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-03-03\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-03-03T00:00:00Z\",\n    \"impressions\": 97178,\n    \"clicks\": 288,\n    \"completed_views\": 83894,\n    \"viewable_impressions\": 66842,\n    \"spend\": 3469.25\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-03-04\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-03-04T00:00:00Z\",\n    \"impressions\": 121939,\n    \"clicks\": 279,\n    \"completed_views\": 105651,\n    \"viewable_impressions\": 79681,\n    \"spend\": 4353.22\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-03-05\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-03-05T00:00:00Z\",\n    \"impressions\": 120684,\n    \"clicks\": 265,\n    \"completed_views\": 98826,\n    \"viewable_impressions\": 75806,\n    \"spend\": 4308.42\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-03-06\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-03-06T00:00:00Z\",\n    \"impressions\": 103709,\n    \"clicks\": 183,\n    \"completed_views\": 91894,\n    \"viewable_impressions\": 74847,\n    \"spend\": 3702.41\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-03-07\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-03-07T00:00:00Z\",\n    \"impressions\": 109041,\n    \"clicks\": 138,\n    \"completed_views\": 68217,\n    \"viewable_impressions\": 71745,\n    \"spend\": 3892.76\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-03-08\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-03-08T00:00:00Z\",\n    \"impressions\": 117953,\n    \"clicks\": 249,\n    \"completed_views\": 75376,\n    \"viewable_impressions\": 66642,\n    \"spend\": 4210.92\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-03-09\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-03-09T00:00:00Z\",\n    \"impressions\": 124943,\n    \"clicks\": 335,\n    \"completed_views\": 100079,\n    \"viewable_impressions\": 81550,\n    \"spend\": 4460.47\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-03-10\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-03-10T00:00:00Z\",\n    \"impressions\": 122206,\n    \"clicks\": 467,\n    \"completed_views\": 88829,\n    \"viewable_impressions\": 95193,\n    \"spend\": 4362.75\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-03-11\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-03-11T00:00:00Z\",\n    \"impressions\": 95102,\n    \"clicks\": 177,\n    \"completed_views\": 65975,\n    \"viewable_impressions\": 54769,\n    \"spend\": 3395.14\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-03-12\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-03-12T00:00:00Z\",\n    \"impressions\": 110134,\n    \"clicks\": 161,\n    \"completed_views\": 82012,\n    \"viewable_impressions\": 83902,\n    \"spend\": 3931.78\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-03-13\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-03-13T00:00:00Z\",\n    \"impressions\": 104948,\n    \"clicks\": 280,\n    \"completed_views\": 66585,\n    \"viewable_impressions\": 65030,\n    \"spend\": 3746.64\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-03-14\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-03-14T00:00:00Z\",\n    \"impressions\": 100862,\n    \"clicks\": 230,\n    \"completed_views\": 77491,\n    \"viewable_impressions\": 74825,\n    \"spend\": 3600.77\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-03-15\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-03-15T00:00:00Z\",\n    \"impressions\": 113902,\n    \"clicks\": 344,\n    \"completed_views\": 87365,\n    \"viewable_impressions\": 79987,\n    \"spend\": 4066.3\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-03-16\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-03-16T00:00:00Z\",\n    \"impressions\": 115093,\n    \"clicks\": 354,\n    \"completed_views\": 70055,\n    \"viewable_impressions\": 71164,\n    \"spend\": 4108.82\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-03-17\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-03-17T00:00:00Z\",\n    \"impressions\": 118540,\n    \"clicks\": 446,\n    \"completed_views\": 83607,\n    \"viewable_impressions\": 70572,\n    \"spend\": 4231.88\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-03-18\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-03-18T00:00:00Z\",\n    \"impressions\": 98129,\n    \"clicks\": 291,\n    \"completed_views\": 60925,\n    \"viewable_impressions\": 72148,\n    \"spend\": 3503.21\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-03-19\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-03-19T00:00:00Z\",\n    \"impressions\": 125444,\n    \"clicks\": 159,\n    \"completed_views\": 95230,\n    \"viewable_impressions\": 80792,\n    \"spend\": 4478.35\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-03-20\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-03-20T00:00:00Z\",\n    \"impressions\": 108361,\n    \"clicks\": 159,\n    \"completed_views\": 75147,\n    \"viewable_impressions\": 68386,\n    \"spend\": 3868.49\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-03-21\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-03-21T00:00:00Z\",\n    \"impressions\": 124442,\n    \"clicks\": 347,\n    \"completed_views\": 107642,\n    \"viewable_impressions\": 73283,\n    \"spend\": 4442.58\n  },\n  {\n    \"delivery_id\": \"FL0001-2026-03-22\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-03-22T00:00:00Z\",\n    \"impressions\": 118278,\n    \"clicks\": 135,\n    \"completed_views\": 73861,\n    \"viewable_impressions\": 78155,\n    \"spend\": 4222.52\n  }\n]"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Optional: set bulk_delivery_json in environment to override body",
+                  "const custom = pm.environment.get('bulk_delivery_json');",
+                  "if (custom) { pm.request.body.raw = custom; }"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SSP",
+      "item": [
+        {
+          "name": "GET SSP deals",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "apikey",
+                "value": "{{supabase_publishable_key}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{supabase_publishable_key}}"
+              }
+            ],
+            "url": {
+              "raw": "{{supabase_url}}/rest/v1/ssp_deals?select=*",
+              "host": [
+                "{{supabase_url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "ssp_deals"
+              ],
+              "query": [
+                {
+                  "key": "select",
+                  "value": "*"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST feed SSP deal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "apikey",
+                "value": "{{supabase_publishable_key}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{supabase_publishable_key}}"
+              },
+              {
+                "key": "Prefer",
+                "value": "return=representation"
+              }
+            ],
+            "url": {
+              "raw": "{{supabase_url}}/rest/v1/ssp_deals",
+              "host": [
+                "{{supabase_url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "ssp_deals"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deal_id\": \"VIEW-PM-1013\",\n  \"deal_type\": \"PMP\",\n  \"ssp_partner_key\": \"A029\",\n  \"floor_cpm\": 18,\n  \"status\": \"Active\",\n  \"start_date\": \"2026-10-01\",\n  \"end_date\": \"2026-12-31\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "DSP",
+      "item": [
+        {
+          "name": "GET DSP deals",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "apikey",
+                "value": "{{supabase_publishable_key}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{supabase_publishable_key}}"
+              }
+            ],
+            "url": {
+              "raw": "{{supabase_url}}/rest/v1/dsp_deals?select=*",
+              "host": [
+                "{{supabase_url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "dsp_deals"
+              ],
+              "query": [
+                {
+                  "key": "select",
+                  "value": "*"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "PATCH accept deal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "apikey",
+                "value": "{{supabase_publishable_key}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{supabase_publishable_key}}"
+              },
+              {
+                "key": "Prefer",
+                "value": "return=representation"
+              }
+            ],
+            "url": {
+              "raw": "{{supabase_url}}/rest/v1/dsp_deals?deal_id=eq.{{pmpDealId}}",
+              "host": [
+                "{{supabase_url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "dsp_deals"
+              ],
+              "query": [
+                {
+                  "key": "deal_id",
+                  "value": "eq.{{pmpDealId}}"
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"accepted\": true, \"accepted_at\": \"2026-10-02T12:00:00Z\"}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "ERP",
+      "item": [
+        {
+          "name": "GET invoices for IO",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "apikey",
+                "value": "{{supabase_publishable_key}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{supabase_publishable_key}}"
+              }
+            ],
+            "url": {
+              "raw": "{{supabase_url}}/rest/v1/erp_invoices?order_id=eq.{{campaignId}}&select=*",
+              "host": [
+                "{{supabase_url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "erp_invoices"
+              ],
+              "query": [
+                {
+                  "key": "order_id",
+                  "value": "eq.{{campaignId}}"
+                },
+                {
+                  "key": "select",
+                  "value": "*"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "GET invoice by ERP id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "apikey",
+                "value": "{{supabase_publishable_key}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{supabase_publishable_key}}"
+              }
+            ],
+            "url": {
+              "raw": "{{supabase_url}}/rest/v1/erp_invoices?erp_invoice_id=eq.{{erpInvoiceId}}&select=*",
+              "host": [
+                "{{supabase_url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "erp_invoices"
+              ],
+              "query": [
+                {
+                  "key": "erp_invoice_id",
+                  "value": "eq.{{erpInvoiceId}}"
+                },
+                {
+                  "key": "select",
+                  "value": "*"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "POST feed invoice",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "apikey",
+                "value": "{{supabase_publishable_key}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{supabase_publishable_key}}"
+              },
+              {
+                "key": "Prefer",
+                "value": "return=representation"
+              }
+            ],
+            "url": {
+              "raw": "{{supabase_url}}/rest/v1/erp_invoices",
+              "host": [
+                "{{supabase_url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "erp_invoices"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"invoice_key\": \"INV0099\",\n  \"order_id\": \"{{campaignId}}\",\n  \"erp_invoice_id\": \"ERP-INV-20999\",\n  \"bill_to_account_key\": \"A022\",\n  \"invoice_date\": \"2026-06-01\",\n  \"due_date\": \"2026-07-01\",\n  \"amount\": 15000.00,\n  \"amount_paid\": 0,\n  \"billing_basis\": \"Delivered (broadcast month)\",\n  \"status\": \"Open\",\n  \"payment_terms\": \"Net 30\"\n}"
+            }
+          }
+        },
+        {
+          "name": "PATCH record payment",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "apikey",
+                "value": "{{supabase_publishable_key}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{supabase_publishable_key}}"
+              },
+              {
+                "key": "Prefer",
+                "value": "return=representation"
+              }
+            ],
+            "url": {
+              "raw": "{{supabase_url}}/rest/v1/erp_invoices?invoice_key=eq.{{invoiceKey}}",
+              "host": [
+                "{{supabase_url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "erp_invoices"
+              ],
+              "query": [
+                {
+                  "key": "invoice_key",
+                  "value": "eq.{{invoiceKey}}"
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\": \"Paid\", \"amount_paid\": 112316.15}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Measurement",
+      "item": [
+        {
+          "name": "GET lift for flight",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "apikey",
+                "value": "{{supabase_publishable_key}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{supabase_publishable_key}}"
+              }
+            ],
+            "url": {
+              "raw": "{{supabase_url}}/rest/v1/measurement_results?flight_id=eq.{{flightId}}&metric_type=eq.lift&select=*",
+              "host": [
+                "{{supabase_url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "measurement_results"
+              ],
+              "query": [
+                {
+                  "key": "flight_id",
+                  "value": "eq.{{flightId}}"
+                },
+                {
+                  "key": "metric_type",
+                  "value": "eq.lift"
+                },
+                {
+                  "key": "select",
+                  "value": "*"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "GET attribution for flight",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "apikey",
+                "value": "{{supabase_publishable_key}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{supabase_publishable_key}}"
+              }
+            ],
+            "url": {
+              "raw": "{{supabase_url}}/rest/v1/measurement_results?flight_id=eq.{{flightId}}&metric_type=eq.attribution&select=*",
+              "host": [
+                "{{supabase_url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "measurement_results"
+              ],
+              "query": [
+                {
+                  "key": "flight_id",
+                  "value": "eq.{{flightId}}"
+                },
+                {
+                  "key": "metric_type",
+                  "value": "eq.attribution"
+                },
+                {
+                  "key": "select",
+                  "value": "*"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "POST feed measurement",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "apikey",
+                "value": "{{supabase_publishable_key}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{supabase_publishable_key}}"
+              },
+              {
+                "key": "Prefer",
+                "value": "return=representation"
+              }
+            ],
+            "url": {
+              "raw": "{{supabase_url}}/rest/v1/measurement_results",
+              "host": [
+                "{{supabase_url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "measurement_results"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"flight_id\": \"{{flightId}}\",\n  \"order_id\": \"{{campaignId}}\",\n  \"metric_type\": \"reach\",\n  \"ad_server_order_id\": \"ADSRV-70010\",\n  \"payload\": {\"uniqueReach\": 1250000, \"frequency\": 3.2, \"note\": \"fed via Postman\"}\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Outside buyer",
+      "item": [
+        {
+          "name": "GET buyer requests",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "apikey",
+                "value": "{{supabase_publishable_key}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{supabase_publishable_key}}"
+              }
+            ],
+            "url": {
+              "raw": "{{supabase_url}}/rest/v1/buyer_agent_requests?order=created_at.desc&limit=20",
+              "host": [
+                "{{supabase_url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "buyer_agent_requests"
+              ],
+              "query": [
+                {
+                  "key": "order",
+                  "value": "created_at.desc"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "POST feed buyer RFP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "apikey",
+                "value": "{{supabase_publishable_key}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{supabase_publishable_key}}"
+              },
+              {
+                "key": "Prefer",
+                "value": "return=representation"
+              }
+            ],
+            "url": {
+              "raw": "{{supabase_url}}/rest/v1/buyer_agent_requests",
+              "host": [
+                "{{supabase_url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "buyer_agent_requests"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"proposal_id\": \"PROP-2001\",\n  \"buyer_name\": \"Northwind Media\",\n  \"product_code\": \"ADS_CTV_Impressions\",\n  \"impressions\": 1500000,\n  \"proposed_cpm\": 33.60,\n  \"currency_code\": \"USD\",\n  \"round\": 1,\n  \"flight_start\": \"2027-02-01\",\n  \"flight_end\": \"2027-02-28\",\n  \"status\": \"pending\",\n  \"note\": \"At CTV floor\"\n}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

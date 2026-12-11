@@ -28,4 +28,4 @@ Regenerate with `python3 data/generate.py`. The seed is 42, so the CSVs in `data
 | payments.csv | 29 | Payment__c and the ERP mock | |
 | cases.csv | 30 | Case | Under-delivery, makegood, creative, billing. |
 
-The upgraded Postman collection is `external/postman/view_external_systems.postman_collection.json`. The generator also writes a raw copy under `data/generated/`, which is gitignored.
+The Postman collection is `postman/View_External_Systems.postman_collection.json` (run `python3 external/build_contracts.py`). The data generator also writes a raw copy under `data/generated/`, which is gitignored.

@@ -1,0 +1,13 @@
+{
+  "campaignId": "IO010",
+  "adServerOrderId": "ADSRV-70010",
+  "liftPct": 0.12,
+  "confidenceInterval": [
+    0.08,
+    0.16
+  ],
+  "exposedConversions": 4500,
+  "controlConversions": 4018,
+  "significant": true,
+  "note": "example study"
+}
