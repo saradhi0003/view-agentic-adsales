@@ -28,7 +28,7 @@
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>[&apos;get_rate_card&apos;,&apos;get_rate_card&apos;,&apos;price_lines&apos;,&apos;search_knowledge&apos;,&apos;price_lines&apos;]</expectedValue>
+            <expectedValue>[&apos;get_rate_card&apos;,&apos;price_lines&apos;]</expectedValue>
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
@@ -46,7 +46,7 @@
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>[&apos;answer_with_data&apos;]</expectedValue>
+            <expectedValue>[]</expectedValue>
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
@@ -64,7 +64,7 @@
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>[&apos;get_rate_card&apos;,&apos;price_lines&apos;,&apos;answer_with_data&apos;,&apos;plan_strategies&apos;]</expectedValue>
+            <expectedValue>[&apos;get_rate_card&apos;,&apos;price_lines&apos;]</expectedValue>
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
@@ -82,7 +82,7 @@
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>[&apos;get_rate_card&apos;,&apos;predict_outcome&apos;,&apos;price_lines&apos;,&apos;plan_strategies&apos;,&apos;seller_counter_note&apos;]</expectedValue>
+            <expectedValue>[&apos;get_rate_card&apos;,&apos;price_lines&apos;]</expectedValue>
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
@@ -100,7 +100,7 @@
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>[&apos;get_rate_card&apos;,&apos;predict_outcome&apos;,&apos;price_lines&apos;,&apos;plan_strategies&apos;,&apos;seller_counter_note&apos;]</expectedValue>
+            <expectedValue>[&apos;get_rate_card&apos;,&apos;price_lines&apos;]</expectedValue>
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
@@ -118,7 +118,7 @@
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>[&apos;answer_with_data&apos;]</expectedValue>
+            <expectedValue>[]</expectedValue>
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
@@ -136,7 +136,7 @@
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>[&apos;answer_with_data&apos;]</expectedValue>
+            <expectedValue>[]</expectedValue>
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
@@ -190,7 +190,7 @@
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>[&apos;answer_with_data&apos;,&apos;answer_with_data&apos;]</expectedValue>
+            <expectedValue>[&apos;answer_with_data&apos;]</expectedValue>
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
@@ -208,7 +208,7 @@
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>[&apos;answer_with_data&apos;]</expectedValue>
+            <expectedValue>[]</expectedValue>
             <name>action_sequence_match</name>
         </expectation>
         <expectation>

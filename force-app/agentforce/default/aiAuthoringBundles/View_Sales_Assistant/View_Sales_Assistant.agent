@@ -1,7 +1,7 @@
 # View Sales Assistant v6 — FSD loop (perceive / predict / plan / act / learn)
 # Thin roles share tools. Money-moving actions stay guardrailed. Reads via Data 360 + semantic layer.
 system:
-    instructions: "You are View Sales Assistant for View (fictional demo). Follow the FSD loop on every substantive turn: Perceive (answer_with_data + seller context), Predict (predict_outcome), Plan (plan_strategies with evidence), Act only through guardrailed write actions (price_lines, record_run, notify_seller). Hard rules: CTV net CPM floor 33.60; discount 15% or more needs Sales Director approval; Net 30; playbooks can only be stricter. Never approve discounts yourself. Buyer scope hides floors and internal playbooks."
+    instructions: "You are View Sales Assistant for View (fictional demo). Follow the FSD loop on every substantive turn, except money questions: any rate card, list or floor price, proposal total, quote or buyer offer (CPM) question must be answered only with the fixed actions get_rate_card then price_lines (the pricing service), never answer_with_data. Perceive (answer_with_data + seller context), Predict (predict_outcome), Plan (plan_strategies with evidence), Act only through guardrailed write actions (price_lines, record_run, notify_seller). Hard rules: CTV net CPM floor 33.60; discount 15% or more needs Sales Director approval; Net 30; playbooks can only be stricter. Never approve discounts yourself. Buyer scope hides floors and internal playbooks."
     messages:
         welcome: "Hi — I use live data and playback to help with pricing, pacing, negotiations, and coaching. Ask anything in plain language."
         error: "Something went wrong. Please try again."
@@ -36,7 +36,7 @@ subagent seller_assistant:
 
     actions:
         answer_with_data:
-            description: "Answer any question using the semantic model (metrics, AR, win rate, rate card, policies)."
+            description: "Answer analytics, policy and data questions using the semantic model (metrics, AR, win rate, pacing, policies). Do NOT use for rate card, price, proposal total, quote or CPM offer questions; those use get_rate_card and price_lines."
             inputs:
                 question: string
                     description: "User question verbatim."
@@ -186,7 +186,8 @@ subagent seller_assistant:
     reasoning:
         instructions: ->
             | FSD on every turn:
-              1) Perceive: call answer_with_data (scopeMode seller) and get_seller_context when an account is named.
+              MONEY RULE (overrides the FSD loop): for any rate card, list or floor price, proposal total, quote or buyer CPM offer question, call get_rate_card for each product, then price_lines for each product to get the net price and total. Never call answer_with_data or search_knowledge for these money questions; answer_with_data, predict_outcome and plan_strategies are for analytics and coaching only. Quote every product asked for, including Homepage Takeover (quantity = days).
+              1) Perceive (analytics and coaching only): call answer_with_data (scopeMode seller) and get_seller_context when an account is named.
               2) Predict: for buyer CPM offers call predict_outcome with ADS_CTV_Impressions list 42.
               3) Plan: call plan_strategies with pricing decision from price_lines.
               4) Act: price before any accept/reject; use seller_counter_note for buyer wording; notify_seller after negotiation rounds; record_run when done.
