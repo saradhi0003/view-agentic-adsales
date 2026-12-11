@@ -1,19 +1,18 @@
 # View Sales Assistant (Agentforce org, alias view-af)
 
-One **employee agent**, `View Sales Assistant`, written in Agent Script and published/activated (v1).
-Source: `force-app/agentforce/default/aiAuthoringBundles/View_Sales_Assistant/`.
+One **employee agent**, `View Sales Assistant`, written in Agent Script (v6 FSD). Source: `force-app/agentforce/default/aiAuthoringBundles/View_Sales_Assistant/`. Full architecture: [fsd-semantic-agent.md](fsd-semantic-agent.md).
 
 ## Structure
 
-Agent Script -> subagents -> flows / prompt templates (Apex only for pricing and pacing math) -> Data 360 grounding.
+Agent Script -> thin roles -> shared FSD tools -> Data 360 / semantic layer.
 
-| Subagent | Actions | Rules |
+| Role | Primary tools | Rules |
 |---|---|---|
-| Proposal_Pricing | Flow `View_Get_Rate_Card`, Apex `ViewPricingService`, prompt template `View_Proposal_Summary`, flow `View_Record_Agent_Run` | Price only from the rate card |
-| Negotiation | `ViewPricingService`, prompt template `View_Counter_Offer_Note`, run log | Discount >= 15% needs human approval; CTV net CPM floor 33.60, refuse below it |
-| CSM_Pacing | Apex `ViewPacingService`, prompt template `View_QBR_Summary`, run log | Report the pace label as returned |
-| Knowledge | Retriever `View_Seller_CSM_Knowledge_Retriever_1Cx_gqX9677e06c` (Data Library "View Seller and CSM Knowledge") | Answer only from retrieved passages |
-| Off_Topic | none | Redirect |
+| Seller Assistant | `ViewDataAnswer`, `ViewPredictService`, `ViewPlanService`, `View_Get_Rate_Card`, `ViewPricingService`, prompts, run log | Money moves only via price_lines; floor 33.60; 15%+ escalates |
+| CSM Assistant | `ViewDataAnswer`, `ViewPacingService`, `View_QBR_Summary` | Same scope enforcement (CSM accounts) |
+| Buyer Assistant | `ViewDataAnswer` (buyer scope) | No floors, margins, or playbooks |
+| Coach Assistant | `ViewCoachStart`, `ViewCoachScore`, `ViewPricingService` | Practice stored in `Practice_Session__c` |
+| Off Topic | none | Redirect |
 
 The agentforce org holds no seed data. Data 360 unifies CPQ and Revenue Cloud data; do not copy records into this org.
 
