@@ -12,6 +12,8 @@ config:
     agent_type: "AgentforceEmployeeAgent"
     description: "Employee agent for View sellers and CSMs: proposal pricing, negotiation guardrails, pacing and QBR help, and knowledge answers."
 
+
+
 language:
     default_locale: "en_US"
     additional_locales: ""
@@ -47,13 +49,17 @@ subagent proposal_pricing:
                 productCode: string
                     description: "Product code, for example ADS_CTV_Impressions."
                     is_required: True
+                quantity: number
+                    description: "Quantity in the product's unit (thousands of impressions for CPM products, days for Homepage Takeover). Selects the price tier."
             outputs:
                 listUnitPrice: number
-                    description: "List unit price."
+                    description: "List unit price for that quantity."
                 floorUnitPrice: number
-                    description: "Floor unit price."
+                    description: "Floor unit price for that quantity."
                 found: boolean
                     description: "True when the product is on the rate card."
+                unitLabel: string
+                    description: "What the unit price is per, for example per 1,000 impressions or per day."
             target: "flow://View_Get_Rate_Card"
         price_lines:
             description: "Prices a quote line. Rejects a net price below the floor and escalates a discount of 15 percent or more."
@@ -95,6 +101,16 @@ subagent proposal_pricing:
                 promptResponse: string
                     description: "The generated summary."
             target: "generatePromptResponse://View_Proposal_Summary"
+        search_knowledge:
+            description: "Searches the View Seller and CSM Knowledge data library for policies and playbooks."
+            inputs:
+                searchText: string
+                    description: "The search text built from the user's question."
+                    is_required: True
+            outputs:
+                results: string
+                    description: "Matching passages from the library."
+            target: "retriever://View_Seller_CSM_Knowledge_Retriever_1Cx_gqX9677e06c"
         record_run:
             description: "Writes an Agent Run Log row and returns its record id."
             inputs:
@@ -119,7 +135,9 @@ subagent proposal_pricing:
 
     reasoning:
         instructions: ->
-            | Call get_rate_card before you name any price. Then call price_lines with the list price, floor, quantity and discount.
+            | Product codes: ADS_CTV_Impressions (CTV), ADS_Display_Impressions, ADS_Video_Impressions, ADS_Native_Impressions, ADS_Homepage_Takeover, ADS_Newsletter_Sponsorship, ADS_Podcast_Audio_Impressions, ADS_PMP_Deal_Access, ADS_PG_Deal, ADS_Linear_Spots, ADS_Tentpole_Sponsorship_MDQ, ADS_Attribution_Dashboard_License, ADS_Audience_Data_Segment, ADS_Brand_Lift_Study, ADS_Creative_Production, ADS_Measurement_Addon, ADS_Brand_Safety_Addon, ADS_Streaming_Minutes_Overage.
+              CPM products are priced per 1,000 impressions, so quantity is impressions divided by 1,000 (1,000,000 impressions is quantity 1000). Homepage Takeover is priced per day and the per-day rate drops with length, so quantity is the number of days. Pass that quantity to both get_rate_card and price_lines. For a multi-product proposal, call them once per product and add up the net totals.
+              Call get_rate_card before you name any price. Then call price_lines with the list price, floor, quantity and discount.
               If bookable is false, say so and do not offer a price below the floor.
               If decision is escalate, say a person has to approve it. Never mark a quote accepted.
               Use proposal_summary when the user gives a quote and wants a summary.
@@ -127,6 +145,7 @@ subagent proposal_pricing:
         actions:
             get_rate_card: @actions.get_rate_card
                 with productCode = ...
+                with quantity = ...
             price_lines: @actions.price_lines
                 with listUnitPrice = ...
                 with floorUnitPrice = ...
@@ -135,6 +154,8 @@ subagent proposal_pricing:
                 with productCode = ...
             proposal_summary: @actions.proposal_summary
                 with "Input:Quote" = ...
+            search_knowledge: @actions.search_knowledge
+                with searchText = ...
             record_run: @actions.record_run
                 with AgentName = "View Sales Assistant"
                 with ViewKey = ...
@@ -187,6 +208,16 @@ subagent negotiation:
                 promptResponse: string
                     description: "The generated note."
             target: "generatePromptResponse://View_Counter_Offer_Note"
+        search_knowledge:
+            description: "Searches the View Seller and CSM Knowledge data library for policies and playbooks."
+            inputs:
+                searchText: string
+                    description: "The search text built from the user's question."
+                    is_required: True
+            outputs:
+                results: string
+                    description: "Matching passages from the library."
+            target: "retriever://View_Seller_CSM_Knowledge_Retriever_1Cx_gqX9677e06c"
         record_run:
             description: "Writes an Agent Run Log row and returns its record id."
             inputs:
@@ -211,7 +242,7 @@ subagent negotiation:
 
     reasoning:
         instructions: ->
-            | Rule 1: a discount of 15 percent or more needs human approval. Say so and never describe it as approved.
+            | Rule 1: a discount of 15 percent or more needs Sales Director approval. Always state the 15 percent threshold and the Sales Director approver, and never describe a discount as approved. Use search_knowledge for the full discount approval policy.
               Rule 2: the CTV Impressions net CPM floor is 33.60. Refuse any price below it and offer the floor instead.
               Call price_lines before you agree or counter any number, then use counter_offer_note to draft the reply.
               Log the outcome with record_run.
@@ -225,6 +256,8 @@ subagent negotiation:
             counter_offer_note: @actions.counter_offer_note
                 with "Input:Quote" = ...
                 with "Input:discountText" = ...
+            search_knowledge: @actions.search_knowledge
+                with searchText = ...
             record_run: @actions.record_run
                 with AgentName = "View Sales Assistant"
                 with ViewKey = ...
@@ -269,6 +302,16 @@ subagent csm_pacing:
                 promptResponse: string
                     description: "The generated summary."
             target: "generatePromptResponse://View_QBR_Summary"
+        search_knowledge:
+            description: "Searches the View Seller and CSM Knowledge data library for policies and playbooks."
+            inputs:
+                searchText: string
+                    description: "The search text built from the user's question."
+                    is_required: True
+            outputs:
+                results: string
+                    description: "Matching passages from the library."
+            target: "retriever://View_Seller_CSM_Knowledge_Retriever_1Cx_gqX9677e06c"
         record_run:
             description: "Writes an Agent Run Log row and returns its record id."
             inputs:
@@ -302,6 +345,8 @@ subagent csm_pacing:
                 with asOfDate = ...
             qbr_summary: @actions.qbr_summary
                 with "Input:Account" = ...
+            search_knowledge: @actions.search_knowledge
+                with searchText = ...
             record_run: @actions.record_run
                 with AgentName = "View Sales Assistant"
                 with ViewKey = ...
@@ -341,3 +386,6 @@ subagent off_topic:
     reasoning:
         instructions: ->
             | Politely say you can help only with View proposals, negotiation, pacing and seller or CSM knowledge. Do not answer the off-topic request.
+
+connection slack:
+    empty
