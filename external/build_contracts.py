@@ -15,7 +15,7 @@ SAMPLE_DIR = ROOT / "external" / "samples"
 WEBHOOK_DIR = ROOT / "external" / "webhooks"
 POSTMAN = ROOT / "postman" / "View_External_Systems.postman_collection.json"
 POSTMAN_ENV_LOCAL = ROOT / "postman" / "view-external-systems.local.postman_environment.json"
-POSTMAN_ENV_MOCK = ROOT / "postman" / "view-external-systems.mock.postman_environment.json"
+POSTMAN_ENV_SUPABASE = ROOT / "postman" / "view-external-systems.supabase.postman_environment.json"
 
 SCHEMA = "https://json-schema.org/draft/2020-12/schema"
 
@@ -1124,13 +1124,13 @@ def main() -> None:
         write_json(SAMPLE_DIR / f"{key}.json", payload)
     for name, payload in WEBHOOKS.items():
         write_json(WEBHOOK_DIR / f"{name}.json", payload)
-    document = collection()
-    write_json(POSTMAN, document)
-    local_env, mock_env = environments()
+    local_env, _mock_env = environments()
     write_json(POSTMAN_ENV_LOCAL, local_env)
-    write_json(POSTMAN_ENV_MOCK, mock_env)
-    count = sum(len(folder["item"]) for folder in document["item"])
-    print(f"Wrote schemas, samples, webhooks, environments, and {count} Postman requests.")
+    # Supabase Postman collection + environment are maintained under postman/ (not regenerated here).
+    print(
+        "Wrote schemas, samples, webhooks, and local Postman environment. "
+        f"Collection unchanged: {POSTMAN.relative_to(ROOT)}"
+    )
 
 
 if __name__ == "__main__":
