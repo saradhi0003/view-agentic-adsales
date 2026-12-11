@@ -324,8 +324,8 @@ def map_org(org: str, out: Path, open_stages: bool, load_delivery: bool, load_qu
                 "IsActive": "true",
             }
         )
-    if org == "revenue":
-        bundle.add("marketing_campaigns.csv", "Campaign", campaigns, list(campaigns[0]), "Campaign.csv", False, "Skipped. The Revenue Cloud org has no Campaign object.")
+    if org in {"revenue", "agentforce"}:
+        bundle.add("marketing_campaigns.csv", "Campaign", campaigns, list(campaigns[0]), "Campaign.csv", False, "Skipped. Campaigns are not available in this org.")
     else:
         bundle.add("marketing_campaigns.csv", "Campaign", campaigns, list(campaigns[0]), "Campaign.csv", True, "Campaign Type is mapped onto the standard picklist.")
 
@@ -376,8 +376,8 @@ def map_org(org: str, out: Path, open_stages: bool, load_delivery: bool, load_qu
         members,
         list(members[0]),
         "CampaignMember.csv",
-        org != "revenue",
-        "Skipped. The Revenue Cloud org has no CampaignMember object." if org == "revenue" else "Status is Sent. The sample response (Sent, Responded, Attended) is stored on View_Response__c because Attended is not a default member status.",
+        org not in {"revenue", "agentforce"},
+        "Skipped. Campaigns are not available in this org." if org in {"revenue", "agentforce"} else "Status is Sent. The sample response (Sent, Responded, Attended) is stored on View_Response__c because Attended is not a default member status.",
     )
 
     opportunities = []
