@@ -20,21 +20,18 @@
         <developerName>PriceThroughTheAction</developerName>
         <language>en_US</language>
         <masterLabel>Price through the action</masterLabel>
-        <sortOrder>1</sortOrder>
     </genAiPluginInstructions>
     <genAiPluginInstructions>
         <description>When the decision is escalate, tell the user a person has to approve it. Do not mark the quote accepted.</description>
         <developerName>EscalateDiscounts</developerName>
         <language>en_US</language>
         <masterLabel>Escalate discounts</masterLabel>
-        <sortOrder>2</sortOrder>
     </genAiPluginInstructions>
     <genAiPluginInstructions>
         <description>After a pricing or pacing answer, call View Record Agent Run with the topic, outcome, guardrail hits, and model. Leave model as unspecified if you do not know it.</description>
         <developerName>LogTheRun</developerName>
         <language>en_US</language>
         <masterLabel>Log the run</masterLabel>
-        <sortOrder>3</sortOrder>
     </genAiPluginInstructions>
     <language>en_US</language>
     <masterLabel>View Proposal</masterLabel>
