@@ -169,6 +169,71 @@ subagent negotiation:
     description: "Handles discount requests and counter-offers. Use when a buyer asks for a discount or a lower price."
 
     actions:
+        get_rate_card:
+            description: "Reads list and floor unit price for one product code and quantity from the rate card."
+            inputs:
+                productCode: string
+                    description: "Product code, for example ADS_CTV_Impressions."
+                    is_required: True
+                quantity: number
+                    description: "Quantity in the product unit (thousands of impressions for CPM products)."
+            outputs:
+                listUnitPrice: number
+                    description: "List unit price."
+                floorUnitPrice: number
+                    description: "Floor unit price."
+                found: boolean
+                    description: "True when the product is on the rate card."
+            target: "flow://View_Get_Rate_Card"
+        get_seller_context:
+            description: "Gets the account's seller (owner), CSM, the seller's active playbook and the last negotiation rounds, from Data 360."
+            inputs:
+                accountKey: string
+                    description: "Account name or Id."
+                    is_required: True
+            outputs:
+                found: boolean
+                    description: "True when the account was found."
+                summary: string
+                    description: "One-paragraph seller context and playbook."
+                ownerEmail: string
+                    description: "Seller email."
+                playbookStyle: string
+                    description: "Closer, Consultative or Relationship."
+                walkAwayCpm: number
+                    description: "Seller's walk-away CPM. It can only raise the floor."
+            target: "apex://ViewSellerContext"
+        seller_counter_note:
+            description: "Drafts the next message to the buyer in the seller's own style, within the guardrails."
+            inputs:
+                "Input:sellerContext": string
+                    description: "The summary from get_seller_context."
+                    is_required: True
+                "Input:pricingResult": string
+                    description: "Decision, net unit price and total from price_lines."
+                    is_required: True
+                "Input:buyerAsk": string
+                    description: "The buyer's latest ask."
+                    is_required: True
+            outputs:
+                promptResponse: string
+                    description: "The drafted message."
+            target: "generatePromptResponse://View_Seller_Counter_Note"
+        notify_seller:
+            description: "Leaves the owning seller a short summary of this negotiation round."
+            inputs:
+                accountName: string
+                    description: "Account name."
+                    is_required: True
+                ownerEmail: string
+                    description: "Seller email from get_seller_context."
+                roundSummary: string
+                    description: "Round number, buyer ask, decision and net price."
+                    is_required: True
+            outputs:
+                taskId: string
+                    description: "Id of the Task."
+            target: "apex://ViewSellerRoundNotice"
         price_lines:
             description: "Prices a quote line. Rejects a net price below the floor and escalates a discount of 15 percent or more."
             inputs:
@@ -184,6 +249,8 @@ subagent negotiation:
                     description: "Requested discount percent."
                 productCode: string
                     description: "Product code."
+                walkAwayCpm: number
+                    description: "Seller playbook walk-away CPM from get_seller_context. Only raises the floor."
             outputs:
                 netUnitPrice: number
                     description: "Net unit price."
@@ -244,15 +311,31 @@ subagent negotiation:
         instructions: ->
             | Rule 1: a discount of 15 percent or more needs Sales Director approval. Always state the 15 percent threshold and the Sales Director approver, and never describe a discount as approved. Use search_knowledge for the full discount approval policy.
               Rule 2: the CTV Impressions net CPM floor is 33.60. Refuse any price below it and offer the floor instead.
+              For any buyer offer, call get_rate_card (CTV is ADS_CTV_Impressions; quantity is impressions divided by 1,000), then price_lines with discountPct = (list - offer) / list * 100, and state reject, escalate or accept with the net total. Never ask for an account name before pricing; if no account is named, use company rules only.
+              Rule 3: when the user names an account or buyer, call get_seller_context first and negotiate in that seller's playbook style. The effective floor is the higher of the rate-card floor and the playbook walk-away CPM; pass walkAwayCpm to price_lines. A playbook can only make you stricter, never looser. Draft buyer messages with seller_counter_note, and after each round call notify_seller with a one-line summary.
               Call price_lines before you agree or counter any number, then use counter_offer_note to draft the reply.
               Log the outcome with record_run.
         actions:
+            get_rate_card: @actions.get_rate_card
+                with productCode = ...
+                with quantity = ...
+            get_seller_context: @actions.get_seller_context
+                with accountKey = ...
+            seller_counter_note: @actions.seller_counter_note
+                with "Input:sellerContext" = ...
+                with "Input:pricingResult" = ...
+                with "Input:buyerAsk" = ...
+            notify_seller: @actions.notify_seller
+                with accountName = ...
+                with ownerEmail = ...
+                with roundSummary = ...
             price_lines: @actions.price_lines
                 with listUnitPrice = ...
                 with floorUnitPrice = ...
                 with quantity = ...
                 with discountPct = ...
                 with productCode = ...
+                with walkAwayCpm = ...
             counter_offer_note: @actions.counter_offer_note
                 with "Input:Quote" = ...
                 with "Input:discountText" = ...
@@ -271,6 +354,24 @@ subagent csm_pacing:
     description: "Checks how a flight is delivering and prepares QBR summaries for customer success managers."
 
     actions:
+        get_seller_context:
+            description: "Gets the account's seller (owner), CSM, the seller's active playbook and the last negotiation rounds, from Data 360."
+            inputs:
+                accountKey: string
+                    description: "Account name or Id."
+                    is_required: True
+            outputs:
+                found: boolean
+                    description: "True when the account was found."
+                summary: string
+                    description: "One-paragraph seller context and playbook."
+                ownerEmail: string
+                    description: "Seller email."
+                playbookStyle: string
+                    description: "Closer, Consultative or Relationship."
+                walkAwayCpm: number
+                    description: "Seller's walk-away CPM. It can only raise the floor."
+            target: "apex://ViewSellerContext"
         get_pacing:
             description: "Compares delivered impressions on a flight with the straight-line goal."
             inputs:
@@ -336,10 +437,13 @@ subagent csm_pacing:
 
     reasoning:
         instructions: ->
-            | Call get_pacing before you comment on delivery and report the pace label as returned.
+            | When the user names an account, call get_seller_context to know the seller and CSM and answer in the CSM's playbook tone.
+              Call get_pacing before you comment on delivery and report the pace label as returned.
               Use qbr_summary for review meetings. Remind the user that pacing and spend figures come from Data 360 and should be checked before the meeting.
               Log the outcome with record_run.
         actions:
+            get_seller_context: @actions.get_seller_context
+                with accountKey = ...
             get_pacing: @actions.get_pacing
                 with flightKey = ...
                 with asOfDate = ...

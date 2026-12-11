@@ -18,6 +18,8 @@ public with sharing class ViewPricingService {
         public Decimal discountPct;
         @InvocableVariable(required=false label='Product code')
         public String productCode;
+        @InvocableVariable(required=false label='Playbook walk-away CPM' description='Seller playbook walk-away price. Can only raise the floor, never lower it.')
+        public Decimal walkAwayCpm;
     }
 
     public class LineResult {
@@ -77,6 +79,10 @@ public with sharing class ViewPricingService {
         if (floor == null) {
             floor = (request.listUnitPrice * 0.8).setScale(2, RoundingMode.HALF_UP);
             hits.add('floor_defaulted');
+        }
+        if (request.walkAwayCpm != null && request.walkAwayCpm > floor) {
+            floor = request.walkAwayCpm;
+            hits.add('playbook_floor');
         }
         Decimal factor = (100 - discount) / 100;
         Decimal netUnit = (request.listUnitPrice * factor).setScale(2, RoundingMode.HALF_UP);
