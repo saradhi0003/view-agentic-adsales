@@ -788,6 +788,10 @@ def load_products(target: str, path: Path) -> None:
 
 
 def load_org(org: str, target: str, out: Path, open_stages: bool, load_delivery: bool, load_quote_lines: bool) -> None:
+    if org == "agentforce":
+        # No seed data in the Agentforce org. Data 360 unifies data from the CPQ and Revenue Cloud orgs.
+        print("Skipped: seed data is not loaded into the Agentforce org. Data 360 unifies it from the CPQ and Revenue Cloud orgs.")
+        return
     plan = map_org(org, out, open_stages, load_delivery, load_quote_lines)
     pricebook_id = ensure_pricebooks(target)
     if org == "cpq":
