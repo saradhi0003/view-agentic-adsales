@@ -2,8 +2,8 @@
 
 Produced by `evals/write_results.py` from the pytest junit file. Do not type the counts by hand.
 
-- Tests: 33
-- Passed: 33
+- Tests: 35
+- Passed: 35
 - Failed: 0
 - Errors: 0
 - Skipped: 0
@@ -11,6 +11,8 @@ Produced by `evals/write_results.py` from the pytest junit file. Do not type the
 
 ## Tests
 
+- `tests.test_ask_view::test_ask_view_buyer_safe_list_price`
+- `tests.test_ask_view::test_ask_view_payment_terms`
 - `tests.test_buyer_stdio::test_buyer_demo_accepts_above_the_floor`
 - `tests.test_guardrails::test_custom_floor_beats_a_small_discount`
 - `tests.test_guardrails::test_floor_and_discount_table[0-accept-42.00-None]`
