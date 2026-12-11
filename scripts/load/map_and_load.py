@@ -324,7 +324,10 @@ def map_org(org: str, out: Path, open_stages: bool, load_delivery: bool, load_qu
                 "IsActive": "true",
             }
         )
-    bundle.add("marketing_campaigns.csv", "Campaign", campaigns, list(campaigns[0]), "Campaign.csv", True, "Campaign Type is mapped onto the standard picklist.")
+    if org in {"revenue", "agentforce"}:
+        bundle.add("marketing_campaigns.csv", "Campaign", campaigns, list(campaigns[0]), "Campaign.csv", False, "Skipped. Campaigns are not available in this org.")
+    else:
+        bundle.add("marketing_campaigns.csv", "Campaign", campaigns, list(campaigns[0]), "Campaign.csv", True, "Campaign Type is mapped onto the standard picklist.")
 
     leads = []
     for row in read_csv("leads.csv"):
@@ -373,8 +376,8 @@ def map_org(org: str, out: Path, open_stages: bool, load_delivery: bool, load_qu
         members,
         list(members[0]),
         "CampaignMember.csv",
-        True,
-        "Status is Sent. The sample response (Sent, Responded, Attended) is stored on View_Response__c because Attended is not a default member status.",
+        org not in {"revenue", "agentforce"},
+        "Skipped. Campaigns are not available in this org." if org in {"revenue", "agentforce"} else "Status is Sent. The sample response (Sent, Responded, Attended) is stored on View_Response__c because Attended is not a default member status.",
     )
 
     opportunities = []
@@ -785,6 +788,10 @@ def load_products(target: str, path: Path) -> None:
 
 
 def load_org(org: str, target: str, out: Path, open_stages: bool, load_delivery: bool, load_quote_lines: bool) -> None:
+    if org == "agentforce":
+        # No seed data in the Agentforce org. Data 360 unifies data from the CPQ and Revenue Cloud orgs.
+        print("Skipped: seed data is not loaded into the Agentforce org. Data 360 unifies it from the CPQ and Revenue Cloud orgs.")
+        return
     plan = map_org(org, out, open_stages, load_delivery, load_quote_lines)
     pricebook_id = ensure_pricebooks(target)
     if org == "cpq":

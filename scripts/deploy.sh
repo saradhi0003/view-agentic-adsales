@@ -10,7 +10,14 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 case "$KIND" in
   cpq) DIRS=(-d force-app/main -d force-app/cpq) ;;
-  revenue) DIRS=(-d force-app/main) ;;
+  revenue)
+    # The Revenue Cloud org has no Campaign or CampaignMember object.
+    # Deploy a copy of force-app/main without the Campaign folders and permission-set entries.
+    STAGE="$(mktemp -d)"
+    trap 'rm -rf "$STAGE"' EXIT
+    cp -r force-app/main "$STAGE/main"
+    python3 scripts/strip_campaigns.py "$STAGE"
+    DIRS=(-d "$STAGE/main") ;;
   agentforce) DIRS=(-d force-app/main -d force-app/agentforce) ;;
   *) echo "Unknown org kind: $KIND" >&2; exit 1 ;;
 esac

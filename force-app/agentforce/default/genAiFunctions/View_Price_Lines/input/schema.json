@@ -1,0 +1,45 @@
+{
+  "required": [
+    "listUnitPrice",
+    "quantity"
+  ],
+  "unevaluatedProperties": false,
+  "properties": {
+    "listUnitPrice": {
+      "title": "listUnitPrice",
+      "description": "List unit price.",
+      "lightning:type": "lightning__numberType",
+      "lightning:isPII": false,
+      "copilotAction:isUserInput": true
+    },
+    "floorUnitPrice": {
+      "title": "floorUnitPrice",
+      "description": "Floor unit price. Optional; the default floor applies when blank.",
+      "lightning:type": "lightning__numberType",
+      "lightning:isPII": false,
+      "copilotAction:isUserInput": true
+    },
+    "quantity": {
+      "title": "quantity",
+      "description": "Quantity.",
+      "lightning:type": "lightning__numberType",
+      "lightning:isPII": false,
+      "copilotAction:isUserInput": true
+    },
+    "discountPct": {
+      "title": "discountPct",
+      "description": "Requested discount percent.",
+      "lightning:type": "lightning__numberType",
+      "lightning:isPII": false,
+      "copilotAction:isUserInput": true
+    },
+    "productCode": {
+      "title": "productCode",
+      "description": "Product code.",
+      "lightning:type": "lightning__textType",
+      "lightning:isPII": false,
+      "copilotAction:isUserInput": true
+    }
+  },
+  "lightning:type": "lightning__objectType"
+}
