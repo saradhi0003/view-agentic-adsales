@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "description": "Campaign lift study result. Example data.",
+  "properties": {
+    "campaignId": {
+      "type": "string",
+      "description": "View insertion order key."
+    },
+    "adServerOrderId": {
+      "type": "string",
+      "description": "Ad server order id."
+    },
+    "liftPct": {
+      "type": "number",
+      "description": "Relative lift."
+    },
+    "confidenceInterval": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    },
+    "exposedConversions": {
+      "type": "integer",
+      "description": "Conversions in exposed group."
+    },
+    "controlConversions": {
+      "type": "integer",
+      "description": "Conversions in control."
+    },
+    "significant": {
+      "type": "boolean",
+      "description": "Statistical significance flag."
+    },
+    "note": {
+      "type": "string",
+      "description": "Example study marker."
+    }
+  },
+  "required": [
+    "campaignId",
+    "liftPct",
+    "note"
+  ]
+}

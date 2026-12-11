@@ -1,0 +1,10 @@
+{
+  "proposalId": "PROP-1001",
+  "decision": "escalate",
+  "counterCpm": "33.60",
+  "floorCpm": "33.60",
+  "listCpm": "42.00",
+  "bookable": false,
+  "humanRequired": true,
+  "message": "Discount is at or above 15 percent; a person must approve."
+}

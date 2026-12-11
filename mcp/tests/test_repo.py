@@ -63,12 +63,15 @@ def test_contracts_samples_and_postman():
     assert len(hooks) == 5
     for hook in hooks:
         assert list(validator.iter_errors(json.loads(hook.read_text()))) == []
-    collection = json.loads((REPO / "external" / "postman" / "view_external_systems.postman_collection.json").read_text())
+    collection = json.loads((REPO / "postman" / "View_External_Systems.postman_collection.json").read_text())
     requests = [item for folder in collection["item"] for item in folder["item"]]
-    assert len(requests) == 19
+    assert len(requests) == 21
     for item in requests:
-        assert "test" in [event.get("listen") for event in item.get("event", [])]
+        listeners = [event.get("listen") for event in item.get("event", [])]
+        assert "test" in listeners
+        assert len(item["response"]) >= 2
         assert item["response"][0]["body"]
+        assert item["response"][1]["body"]
 
 
 def test_mock_routes():
@@ -81,6 +84,11 @@ def test_mock_routes():
     status, body = response_for("POST", "/buyer/v1/proposals")
     assert body["decision"] == "reject"
     assert body["bookable"] is False
+    status, body = response_for("POST", "/erp/v1/invoices")
+    assert status == 201
+    assert body["erpInvoiceId"] == "ERP-INV-20002"
+    status, body = response_for("GET", "/measurement/v1/campaigns/IO010/lift")
+    assert body["liftPct"] == 0.12
     status, body = response_for("POST", "/erp/v1/webhooks/payment-applied")
     assert status == 200
     assert body["received"] is True

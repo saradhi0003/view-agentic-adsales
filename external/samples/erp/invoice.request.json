@@ -1,0 +1,15 @@
+{
+  "externalId": "INV0001",
+  "insertionOrderId": "IO010",
+  "entity": {
+    "externalId": "A022",
+    "type": "customer"
+  },
+  "tranDate": "2026-02-28",
+  "dueDate": "2026-04-29",
+  "currency": {
+    "id": "USD"
+  },
+  "amount": 112316.15,
+  "memo": "View invoice for IO010 broadcast month"
+}
