@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<GenAiFunction xmlns="http://soap.sforce.com/2006/04/metadata">
-    <description>Answers a free-form question using the semantic metric catalog with access scope enforced.</description>
-    <invocationTarget>ViewDataAnswer</invocationTarget>
-    <invocationTargetType>apex</invocationTargetType>
-    <isConfirmationRequired>false</isConfirmationRequired>
-    <masterLabel>View Answer With Data</masterLabel>
-</GenAiFunction>
