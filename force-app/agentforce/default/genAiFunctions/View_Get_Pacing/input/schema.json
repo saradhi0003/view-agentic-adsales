@@ -1,0 +1,23 @@
+{
+  "required": [
+    "flightKey"
+  ],
+  "unevaluatedProperties": false,
+  "properties": {
+    "flightKey": {
+      "title": "flightKey",
+      "description": "View key of the flight.",
+      "lightning:type": "lightning__textType",
+      "lightning:isPII": false,
+      "copilotAction:isUserInput": true
+    },
+    "asOfDate": {
+      "title": "asOfDate",
+      "description": "As-of date. Optional; today when blank.",
+      "lightning:type": "lightning__dateType",
+      "lightning:isPII": false,
+      "copilotAction:isUserInput": true
+    }
+  },
+  "lightning:type": "lightning__objectType"
+}

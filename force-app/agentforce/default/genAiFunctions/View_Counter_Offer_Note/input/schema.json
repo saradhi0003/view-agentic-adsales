@@ -1,0 +1,27 @@
+{
+  "required": [
+    "Input:Quote",
+    "Input:discountText"
+  ],
+  "unevaluatedProperties": false,
+  "properties": {
+    "Input:Quote": {
+      "title": "Quote",
+      "description": "The quote under negotiation.",
+      "lightning:isPII": false,
+      "copilotAction:isUserInput": false,
+      "lightning:type": "lightning__recordInfoType",
+      "lightning:sObjectInfo": {
+        "apiName": "Quote"
+      }
+    },
+    "Input:discountText": {
+      "title": "Discount text",
+      "description": "The buyer discount request in words.",
+      "lightning:isPII": false,
+      "copilotAction:isUserInput": false,
+      "lightning:type": "lightning__textType"
+    }
+  },
+  "lightning:type": "lightning__objectType"
+}
