@@ -14,6 +14,8 @@ from pathlib import Path
 BATCH_SIZE = 500
 REPO_ROOT = Path(__file__).resolve().parents[2]
 CSV_PATH = REPO_ROOT / "data" / "csv" / "delivery_daily.csv"
+FLIGHTS_PATH = REPO_ROOT / "data" / "csv" / "flights.csv"
+ORDERS_PATH = REPO_ROOT / "data" / "csv" / "orders_ios.csv"
 
 
 def env_required(name: str) -> str:
@@ -22,6 +24,13 @@ def env_required(name: str) -> str:
         print(f"Missing environment variable: {name}", file=sys.stderr)
         sys.exit(1)
     return value
+
+
+def supabase_api_key() -> str:
+    secret = os.environ.get("SUPABASE_SECRET_KEY", "").strip()
+    if secret:
+        return secret
+    return env_required("SUPABASE_PUBLISHABLE_KEY")
 
 
 def row_to_record(row: dict[str, str]) -> dict:
@@ -40,16 +49,50 @@ def row_to_record(row: dict[str, str]) -> dict:
     }
 
 
-def post_batch(url: str, anon_key: str, batch: list[dict]) -> None:
+def line_items_from_csv() -> list[dict]:
+    ios = {row["OrderKey"]: row for row in csv.DictReader(ORDERS_PATH.open(newline="", encoding="utf-8"))}
+    items: list[dict] = []
+    for flight in csv.DictReader(FLIGHTS_PATH.open(newline="", encoding="utf-8")):
+        io = ios[flight["OrderKey"]]
+        cpm = float(flight["NetCPM"])
+        items.append(
+            {
+                "ad_server_line_item_id": flight["AdServerLineItemId"],
+                "ad_server_order_id": io["AdServerOrderId"],
+                "flight_id": flight["FlightKey"],
+                "order_id": flight["OrderKey"],
+                "product_code": flight["ProductCode"],
+                "name": f"{flight['FlightKey']} {flight['ProductCode']}",
+                "status": "READY",
+                "cost_per_unit_micro": int(round(cpm * 1_000_000)),
+                "start_date": f"{flight['StartDate']}T00:00:00Z",
+                "end_date": f"{flight['EndDate']}T23:59:59Z",
+            }
+        )
+    return items
+
+
+def post_batch(
+    base_url: str,
+    table: str,
+    api_key: str,
+    batch: list[dict],
+    *,
+    conflict_column: str | None = None,
+) -> None:
+    url = f"{base_url}/rest/v1/{table}"
+    if conflict_column:
+        url += f"?on_conflict={conflict_column}"
+    prefer = "resolution=merge-duplicates,return=minimal" if conflict_column else "return=minimal"
     req = urllib.request.Request(
-        url + "?on_conflict=delivery_id",
+        url,
         data=json.dumps(batch).encode("utf-8"),
         method="POST",
         headers={
             "Content-Type": "application/json",
-            "apikey": anon_key,
-            "Authorization": f"Bearer {anon_key}",
-            "Prefer": "resolution=merge-duplicates,return=minimal",
+            "apikey": api_key,
+            "Authorization": f"Bearer {api_key}",
+            "Prefer": prefer,
         },
     )
     try:
@@ -63,12 +106,15 @@ def post_batch(url: str, anon_key: str, batch: list[dict]) -> None:
 
 def main() -> None:
     base = env_required("SUPABASE_URL").rstrip("/")
-    anon_key = env_required("SUPABASE_ANON_KEY")
-    endpoint = f"{base}/rest/v1/adserver_delivery_daily"
+    api_key = supabase_api_key()
 
     if not CSV_PATH.is_file():
         print(f"CSV not found: {CSV_PATH}", file=sys.stderr)
         sys.exit(1)
+
+    line_items = line_items_from_csv()
+    post_batch(base, "adserver_line_items", api_key, line_items, conflict_column="ad_server_line_item_id")
+    print(f"Upserted {len(line_items)} adserver_line_items")
 
     records: list[dict] = []
     with CSV_PATH.open(newline="", encoding="utf-8") as f:
@@ -78,7 +124,7 @@ def main() -> None:
     total = len(records)
     for start in range(0, total, BATCH_SIZE):
         batch = records[start : start + BATCH_SIZE]
-        post_batch(endpoint, anon_key, batch)
+        post_batch(base, "adserver_delivery_daily", api_key, batch, conflict_column="delivery_id")
         end = min(start + BATCH_SIZE, total)
         print(f"Posted rows {start + 1}–{end} of {total}")
 

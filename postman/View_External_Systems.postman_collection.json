@@ -10,7 +10,7 @@
       "value": "https://qerrbhluxxnvoywrowfa.supabase.co"
     },
     {
-      "key": "supabase_anon_key",
+      "key": "supabase_publishable_key",
       "value": "sb_publishable_yBqzMyoHNwzHuktAQ5VWmw_oYqKpMTt"
     },
     {
@@ -44,8 +44,8 @@
       "script": {
         "type": "text/javascript",
         "exec": [
-          "pm.request.headers.upsert({ key: 'apikey', value: pm.environment.get('supabase_anon_key') || pm.collectionVariables.get('supabase_anon_key') });",
-          "pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + (pm.environment.get('supabase_anon_key') || pm.collectionVariables.get('supabase_anon_key')) });"
+          "pm.request.headers.upsert({ key: 'apikey', value: pm.environment.get('supabase_publishable_key') || pm.collectionVariables.get('supabase_publishable_key') });",
+          "pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + (pm.environment.get('supabase_publishable_key') || pm.collectionVariables.get('supabase_publishable_key')) });"
         ]
       }
     }
@@ -66,11 +66,11 @@
               },
               {
                 "key": "apikey",
-                "value": "{{supabase_anon_key}}"
+                "value": "{{supabase_publishable_key}}"
               },
               {
                 "key": "Authorization",
-                "value": "Bearer {{supabase_anon_key}}"
+                "value": "Bearer {{supabase_publishable_key}}"
               }
             ],
             "url": {
@@ -123,11 +123,11 @@
               },
               {
                 "key": "apikey",
-                "value": "{{supabase_anon_key}}"
+                "value": "{{supabase_publishable_key}}"
               },
               {
                 "key": "Authorization",
-                "value": "Bearer {{supabase_anon_key}}"
+                "value": "Bearer {{supabase_publishable_key}}"
               }
             ],
             "url": {
@@ -180,11 +180,11 @@
               },
               {
                 "key": "apikey",
-                "value": "{{supabase_anon_key}}"
+                "value": "{{supabase_publishable_key}}"
               },
               {
                 "key": "Authorization",
-                "value": "Bearer {{supabase_anon_key}}"
+                "value": "Bearer {{supabase_publishable_key}}"
               },
               {
                 "key": "Prefer",
@@ -231,11 +231,11 @@
               },
               {
                 "key": "apikey",
-                "value": "{{supabase_anon_key}}"
+                "value": "{{supabase_publishable_key}}"
               },
               {
                 "key": "Authorization",
-                "value": "Bearer {{supabase_anon_key}}"
+                "value": "Bearer {{supabase_publishable_key}}"
               },
               {
                 "key": "Prefer",
@@ -289,11 +289,11 @@
               },
               {
                 "key": "apikey",
-                "value": "{{supabase_anon_key}}"
+                "value": "{{supabase_publishable_key}}"
               },
               {
                 "key": "Authorization",
-                "value": "Bearer {{supabase_anon_key}}"
+                "value": "Bearer {{supabase_publishable_key}}"
               }
             ],
             "url": {
@@ -338,11 +338,11 @@
               },
               {
                 "key": "apikey",
-                "value": "{{supabase_anon_key}}"
+                "value": "{{supabase_publishable_key}}"
               },
               {
                 "key": "Authorization",
-                "value": "Bearer {{supabase_anon_key}}"
+                "value": "Bearer {{supabase_publishable_key}}"
               },
               {
                 "key": "Prefer",
@@ -383,11 +383,11 @@
               },
               {
                 "key": "apikey",
-                "value": "{{supabase_anon_key}}"
+                "value": "{{supabase_publishable_key}}"
               },
               {
                 "key": "Authorization",
-                "value": "Bearer {{supabase_anon_key}}"
+                "value": "Bearer {{supabase_publishable_key}}"
               }
             ],
             "url": {
@@ -421,11 +421,11 @@
               },
               {
                 "key": "apikey",
-                "value": "{{supabase_anon_key}}"
+                "value": "{{supabase_publishable_key}}"
               },
               {
                 "key": "Authorization",
-                "value": "Bearer {{supabase_anon_key}}"
+                "value": "Bearer {{supabase_publishable_key}}"
               },
               {
                 "key": "Prefer",
@@ -472,11 +472,11 @@
               },
               {
                 "key": "apikey",
-                "value": "{{supabase_anon_key}}"
+                "value": "{{supabase_publishable_key}}"
               },
               {
                 "key": "Authorization",
-                "value": "Bearer {{supabase_anon_key}}"
+                "value": "Bearer {{supabase_publishable_key}}"
               }
             ],
             "url": {
@@ -514,11 +514,11 @@
               },
               {
                 "key": "apikey",
-                "value": "{{supabase_anon_key}}"
+                "value": "{{supabase_publishable_key}}"
               },
               {
                 "key": "Authorization",
-                "value": "Bearer {{supabase_anon_key}}"
+                "value": "Bearer {{supabase_publishable_key}}"
               }
             ],
             "url": {
@@ -556,11 +556,11 @@
               },
               {
                 "key": "apikey",
-                "value": "{{supabase_anon_key}}"
+                "value": "{{supabase_publishable_key}}"
               },
               {
                 "key": "Authorization",
-                "value": "Bearer {{supabase_anon_key}}"
+                "value": "Bearer {{supabase_publishable_key}}"
               },
               {
                 "key": "Prefer",
@@ -596,11 +596,11 @@
               },
               {
                 "key": "apikey",
-                "value": "{{supabase_anon_key}}"
+                "value": "{{supabase_publishable_key}}"
               },
               {
                 "key": "Authorization",
-                "value": "Bearer {{supabase_anon_key}}"
+                "value": "Bearer {{supabase_publishable_key}}"
               },
               {
                 "key": "Prefer",
@@ -647,11 +647,11 @@
               },
               {
                 "key": "apikey",
-                "value": "{{supabase_anon_key}}"
+                "value": "{{supabase_publishable_key}}"
               },
               {
                 "key": "Authorization",
-                "value": "Bearer {{supabase_anon_key}}"
+                "value": "Bearer {{supabase_publishable_key}}"
               }
             ],
             "url": {
@@ -693,11 +693,11 @@
               },
               {
                 "key": "apikey",
-                "value": "{{supabase_anon_key}}"
+                "value": "{{supabase_publishable_key}}"
               },
               {
                 "key": "Authorization",
-                "value": "Bearer {{supabase_anon_key}}"
+                "value": "Bearer {{supabase_publishable_key}}"
               }
             ],
             "url": {
@@ -739,11 +739,11 @@
               },
               {
                 "key": "apikey",
-                "value": "{{supabase_anon_key}}"
+                "value": "{{supabase_publishable_key}}"
               },
               {
                 "key": "Authorization",
-                "value": "Bearer {{supabase_anon_key}}"
+                "value": "Bearer {{supabase_publishable_key}}"
               },
               {
                 "key": "Prefer",
@@ -784,11 +784,11 @@
               },
               {
                 "key": "apikey",
-                "value": "{{supabase_anon_key}}"
+                "value": "{{supabase_publishable_key}}"
               },
               {
                 "key": "Authorization",
-                "value": "Bearer {{supabase_anon_key}}"
+                "value": "Bearer {{supabase_publishable_key}}"
               }
             ],
             "url": {
@@ -826,11 +826,11 @@
               },
               {
                 "key": "apikey",
-                "value": "{{supabase_anon_key}}"
+                "value": "{{supabase_publishable_key}}"
               },
               {
                 "key": "Authorization",
-                "value": "Bearer {{supabase_anon_key}}"
+                "value": "Bearer {{supabase_publishable_key}}"
               },
               {
                 "key": "Prefer",

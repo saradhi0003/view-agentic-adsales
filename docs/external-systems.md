@@ -19,7 +19,9 @@ Seed alignment: IO010, FL0001, LI-80000, ADSRV-70010, VIEW-PR-1001, VIEW-PM-1005
 
 ```bash
 export SUPABASE_URL=https://qerrbhluxxnvoywrowfa.supabase.co
-export SUPABASE_ANON_KEY=your-publishable-key
+export SUPABASE_PUBLISHABLE_KEY=your-publishable-key
+# optional server-side bulk load:
+export SUPABASE_SECRET_KEY=your-service-role-key
 python3 scripts/supabase/load_delivery.py
 ```
 

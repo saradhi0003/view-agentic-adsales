@@ -76,7 +76,7 @@ def test_contracts_samples_and_postman():
         (REPO / "postman" / "view-external-systems.supabase.postman_environment.json").read_text()
     )
     keys = {entry["key"] for entry in supabase_env["values"]}
-    assert {"supabase_url", "supabase_anon_key", "campaignId"}.issubset(keys)
+    assert {"supabase_url", "supabase_publishable_key", "campaignId"}.issubset(keys)
 
 
 def test_mock_routes():
