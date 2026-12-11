@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenAiPlugin xmlns="http://soap.sforce.com/2006/04/metadata">
+    <canEscalate>true</canEscalate>
+    <description>Counter-offers and discount rules.</description>
+    <developerName>View_Negotiation</developerName>
+    <genAiFunctions>
+        <functionName>View_Counter_Offer_Note</functionName>
+    </genAiFunctions>
+    <genAiFunctions>
+        <functionName>View_Price_Lines</functionName>
+    </genAiFunctions>
+    <genAiFunctions>
+        <functionName>View_Record_Agent_Run</functionName>
+    </genAiFunctions>
+    <genAiPluginInstructions>
+        <description>A discount of 15 percent or more needs human approval. Say so and never mark the quote accepted.</description>
+        <developerName>ApprovalRule</developerName>
+        <language>en_US</language>
+        <masterLabel>ApprovalRule</masterLabel>
+    </genAiPluginInstructions>
+    <genAiPluginInstructions>
+        <description>Call View Price Lines before agreeing a price. Refuse any CTV net CPM below 33.60.</description>
+        <developerName>FloorRule</developerName>
+        <language>en_US</language>
+        <masterLabel>FloorRule</masterLabel>
+    </genAiPluginInstructions>
+    <language>en_US</language>
+    <masterLabel>View Negotiation</masterLabel>
+    <pluginType>Topic</pluginType>
+    <scope>Negotiate discounts on a View quote. A discount of 15 percent or more needs approval. CTV net CPM never goes below 33.60.</scope>
+</GenAiPlugin>

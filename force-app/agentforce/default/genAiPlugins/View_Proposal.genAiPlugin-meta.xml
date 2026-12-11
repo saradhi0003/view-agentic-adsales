@@ -15,6 +15,9 @@
     <genAiFunctions>
         <functionName>View_Record_Agent_Run</functionName>
     </genAiFunctions>
+    <genAiFunctions>
+        <functionName>View_Proposal_Summary</functionName>
+    </genAiFunctions>
     <genAiPluginInstructions>
         <description>Call View Get Rate Card before you name a price. Then call View Price Lines. If bookable is false, say so. Do not invent a price below the floor the action returned.</description>
         <developerName>PriceThroughTheAction</developerName>

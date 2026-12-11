@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenAiPromptTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <activeVersionIdentifier>KOpKnlQQ99DTvN7MOi3d8Zgr90/37IXVOoorFZCuWzc=_1</activeVersionIdentifier>
+    <description>Drafts a counter-offer note on a Quote for a requested discount.</description>
+    <developerName>View_Counter_Offer_Note</developerName>
+    <masterLabel>View Counter Offer Note</masterLabel>
+    <templateVersions>
+        <content>Draft a brief, courteous counter-offer note to the buyer. View selling rules you must respect: a discount of 15 percent or more needs human approval and must never be described as approved; the CTV Impressions net CPM floor is 33.60 and you never propose or accept a price below it; use only the facts below and do not invent prices, products or dates.
+
+Quote: {!$Input:Quote.Name} (number {!$Input:Quote.QuoteNumber})
+Account: {!$Input:Quote.Account.Name}
+Opportunity: {!$Input:Quote.Opportunity.Name}
+Status: {!$Input:Quote.Status}
+Expires: {!$Input:Quote.ExpirationDate}
+Quote type: {!$Input:Quote.View_Quote_Type__c}
+Net amount: {!$Input:Quote.View_Net_Amount__c}
+Largest line discount percent: {!$Input:Quote.View_Max_Discount_Pct__c}
+Approval required: {!$Input:Quote.View_Approval_Required__c}
+Approval level: {!$Input:Quote.View_Approval_Level__c}
+Buyer request or discount text: {!$Input:discountText}
+
+If the request is 15 percent or more, say it needs approval and give no commitment. If it would take CTV below 33.60 net CPM, decline that part and offer the floor. Keep it under 120 words.</content>
+        <inputs>
+            <apiName>Quote</apiName>
+            <definition>SOBJECT://Quote</definition>
+            <masterLabel>Quote</masterLabel>
+            <referenceName>Input:Quote</referenceName>
+            <required>true</required>
+        </inputs>
+        <inputs>
+            <apiName>discountText</apiName>
+            <definition>primitive://String</definition>
+            <masterLabel>Discount text</masterLabel>
+            <referenceName>Input:discountText</referenceName>
+            <required>true</required>
+        </inputs>
+        <primaryModel>sfdc_ai__DefaultGPT4OmniMini</primaryModel>
+        <status>Published</status>
+        <versionIdentifier>KOpKnlQQ99DTvN7MOi3d8Zgr90/37IXVOoorFZCuWzc=_1</versionIdentifier>
+    </templateVersions>
+    <type>einstein_gpt__flex</type>
+    <visibility>Global</visibility>
+</GenAiPromptTemplate>

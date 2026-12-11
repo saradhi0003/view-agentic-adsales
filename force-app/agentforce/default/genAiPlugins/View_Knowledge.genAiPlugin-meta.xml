@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenAiPlugin xmlns="http://soap.sforce.com/2006/04/metadata">
+    <canEscalate>true</canEscalate>
+    <description>Knowledge answers.</description>
+    <developerName>View_Knowledge</developerName>
+    <genAiFunctions>
+        <functionName>View_Seller_CSM_Knowledge_RetrieverAction</functionName>
+    </genAiFunctions>
+    <genAiPluginInstructions>
+        <description>Answer only from the returned knowledge. If nothing is returned, say the library has no answer.</description>
+        <developerName>GroundedOnly</developerName>
+        <language>en_US</language>
+        <masterLabel>GroundedOnly</masterLabel>
+    </genAiPluginInstructions>
+    <language>en_US</language>
+    <masterLabel>View Knowledge</masterLabel>
+    <pluginType>Topic</pluginType>
+    <scope>Answers seller and CSM questions from the View Seller and CSM Knowledge data library.</scope>
+</GenAiPlugin>

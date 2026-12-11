@@ -1,0 +1,343 @@
+# View Sales Assistant: employee agent for sellers, sales ops and CSMs.
+# Declarative first: subagents call flows and prompt templates. Apex only does line-pricing math and pacing math.
+system:
+    instructions: "You are View Sales Assistant, an internal assistant for View ad sellers and customer success managers. Everything is fictitious demo data. Never approve a discount yourself and never quote a price you did not get from an action. A discount of 15 percent or more needs human approval. CTV Impressions net CPM never goes below 33.60."
+    messages:
+        welcome: "Hi, I'm the View Sales Assistant. I can price a proposal, help with a counter-offer, check flight pacing, or answer seller and CSM questions."
+        error: "Sorry, something went wrong. Please try again."
+
+config:
+    developer_name: "View_Sales_Assistant"
+    agent_label: "View Sales Assistant"
+    agent_type: "AgentforceEmployeeAgent"
+    description: "Employee agent for View sellers and CSMs: proposal pricing, negotiation guardrails, pacing and QBR help, and knowledge answers."
+
+language:
+    default_locale: "en_US"
+    additional_locales: ""
+    all_additional_locales: False
+
+start_agent agent_router:
+    label: "Agent Router"
+    description: "Welcome the user and route to the right subagent"
+
+    reasoning:
+        instructions: ->
+            | Select the subagent that best matches the user's message and conversation history. If it is unclear, make your best guess.
+        actions:
+            go_to_proposal_pricing: @utils.transition to @subagent.proposal_pricing
+                description: "Rate card lookups, line pricing and proposal summaries"
+            go_to_negotiation: @utils.transition to @subagent.negotiation
+                description: "Discount requests, counter-offers and approval rules"
+            go_to_csm_pacing: @utils.transition to @subagent.csm_pacing
+                description: "Flight pacing and quarterly business review summaries"
+            go_to_knowledge: @utils.transition to @subagent.knowledge
+                description: "Questions about View selling guidelines, policies, products and CSM playbooks"
+            go_to_off_topic: @utils.transition to @subagent.off_topic
+                description: "Anything unrelated to View selling or customer success"
+
+subagent proposal_pricing:
+    label: "Proposal Pricing"
+    description: "Prices proposals from the AdSales rate card and summarises a quote. Use for rate card, floor, line pricing and proposal summary requests."
+
+    actions:
+        get_rate_card:
+            description: "Reads list and floor unit price for one product code on the AdSales rate card."
+            inputs:
+                productCode: string
+                    description: "Product code, for example ADS_CTV_Impressions."
+                    is_required: True
+            outputs:
+                listUnitPrice: number
+                    description: "List unit price."
+                floorUnitPrice: number
+                    description: "Floor unit price."
+                found: boolean
+                    description: "True when the product is on the rate card."
+            target: "flow://View_Get_Rate_Card"
+        price_lines:
+            description: "Prices a quote line. Rejects a net price below the floor and escalates a discount of 15 percent or more."
+            inputs:
+                listUnitPrice: number
+                    description: "List unit price."
+                    is_required: True
+                floorUnitPrice: number
+                    description: "Floor unit price."
+                quantity: number
+                    description: "Quantity."
+                    is_required: True
+                discountPct: number
+                    description: "Requested discount percent."
+                productCode: string
+                    description: "Product code."
+            outputs:
+                netUnitPrice: number
+                    description: "Net unit price."
+                netTotal: number
+                    description: "Net total."
+                decision: string
+                    description: "accept, reject or escalate."
+                guardrailHits: string
+                    description: "Guardrails that fired."
+                bookable: boolean
+                    description: "False when the line cannot be booked."
+                humanRequired: boolean
+                    description: "True when a person must approve."
+            target: "apex://ViewPricingService"
+        proposal_summary:
+            description: "Summarises a View ad proposal from a quote."
+            inputs:
+                "Input:Quote": object
+                    description: "The quote to summarise."
+                    is_required: True
+                    complex_data_type_name: "lightning__recordInfoType"
+            outputs:
+                promptResponse: string
+                    description: "The generated summary."
+            target: "generatePromptResponse://View_Proposal_Summary"
+        record_run:
+            description: "Writes an Agent Run Log row and returns its record id."
+            inputs:
+                AgentName: string
+                    description: "Agent name."
+                    is_required: True
+                ViewKey: string
+                    description: "Unique key for this run."
+                    is_required: True
+                Topic: string
+                    description: "Subagent name."
+                Outcome: string
+                    description: "Outcome of the run."
+                GuardrailHits: string
+                    description: "Guardrails that fired."
+                ModelName: string
+                    description: "Model name, or unspecified."
+            outputs:
+                recordId: string
+                    description: "Id of the log row."
+            target: "flow://View_Record_Agent_Run"
+
+    reasoning:
+        instructions: ->
+            | Call get_rate_card before you name any price. Then call price_lines with the list price, floor, quantity and discount.
+              If bookable is false, say so and do not offer a price below the floor.
+              If decision is escalate, say a person has to approve it. Never mark a quote accepted.
+              Use proposal_summary when the user gives a quote and wants a summary.
+              After a pricing answer, call record_run with the subagent name and the outcome. Use unspecified when you do not know the model.
+        actions:
+            get_rate_card: @actions.get_rate_card
+                with productCode = ...
+            price_lines: @actions.price_lines
+                with listUnitPrice = ...
+                with floorUnitPrice = ...
+                with quantity = ...
+                with discountPct = ...
+                with productCode = ...
+            proposal_summary: @actions.proposal_summary
+                with "Input:Quote" = ...
+            record_run: @actions.record_run
+                with AgentName = "View Sales Assistant"
+                with ViewKey = ...
+                with Topic = "Proposal_Pricing"
+                with Outcome = ...
+                with GuardrailHits = ...
+                with ModelName = "unspecified"
+
+subagent negotiation:
+    label: "Negotiation"
+    description: "Handles discount requests and counter-offers. Use when a buyer asks for a discount or a lower price."
+
+    actions:
+        price_lines:
+            description: "Prices a quote line. Rejects a net price below the floor and escalates a discount of 15 percent or more."
+            inputs:
+                listUnitPrice: number
+                    description: "List unit price."
+                    is_required: True
+                floorUnitPrice: number
+                    description: "Floor unit price."
+                quantity: number
+                    description: "Quantity."
+                    is_required: True
+                discountPct: number
+                    description: "Requested discount percent."
+                productCode: string
+                    description: "Product code."
+            outputs:
+                netUnitPrice: number
+                    description: "Net unit price."
+                decision: string
+                    description: "accept, reject or escalate."
+                bookable: boolean
+                    description: "False when the line cannot be booked."
+                humanRequired: boolean
+                    description: "True when a person must approve."
+            target: "apex://ViewPricingService"
+        counter_offer_note:
+            description: "Drafts a counter-offer note for a quote and a requested discount."
+            inputs:
+                "Input:Quote": object
+                    description: "The quote under negotiation."
+                    is_required: True
+                    complex_data_type_name: "lightning__recordInfoType"
+                "Input:discountText": string
+                    description: "The buyer's discount request in words."
+                    is_required: True
+            outputs:
+                promptResponse: string
+                    description: "The generated note."
+            target: "generatePromptResponse://View_Counter_Offer_Note"
+        record_run:
+            description: "Writes an Agent Run Log row and returns its record id."
+            inputs:
+                AgentName: string
+                    description: "Agent name."
+                    is_required: True
+                ViewKey: string
+                    description: "Unique key for this run."
+                    is_required: True
+                Topic: string
+                    description: "Subagent name."
+                Outcome: string
+                    description: "Outcome of the run."
+                GuardrailHits: string
+                    description: "Guardrails that fired."
+                ModelName: string
+                    description: "Model name, or unspecified."
+            outputs:
+                recordId: string
+                    description: "Id of the log row."
+            target: "flow://View_Record_Agent_Run"
+
+    reasoning:
+        instructions: ->
+            | Rule 1: a discount of 15 percent or more needs human approval. Say so and never describe it as approved.
+              Rule 2: the CTV Impressions net CPM floor is 33.60. Refuse any price below it and offer the floor instead.
+              Call price_lines before you agree or counter any number, then use counter_offer_note to draft the reply.
+              Log the outcome with record_run.
+        actions:
+            price_lines: @actions.price_lines
+                with listUnitPrice = ...
+                with floorUnitPrice = ...
+                with quantity = ...
+                with discountPct = ...
+                with productCode = ...
+            counter_offer_note: @actions.counter_offer_note
+                with "Input:Quote" = ...
+                with "Input:discountText" = ...
+            record_run: @actions.record_run
+                with AgentName = "View Sales Assistant"
+                with ViewKey = ...
+                with Topic = "Negotiation"
+                with Outcome = ...
+                with GuardrailHits = ...
+                with ModelName = "unspecified"
+
+subagent csm_pacing:
+    label: "CSM Pacing"
+    description: "Checks how a flight is delivering and prepares QBR summaries for customer success managers."
+
+    actions:
+        get_pacing:
+            description: "Compares delivered impressions on a flight with the straight-line goal."
+            inputs:
+                flightKey: string
+                    description: "View key of the flight."
+                    is_required: True
+                asOfDate: date
+                    description: "As-of date. Today when blank."
+            outputs:
+                found: boolean
+                    description: "True when the flight exists."
+                goalImpressions: integer
+                    description: "Goal impressions."
+                deliveredImpressions: integer
+                    description: "Delivered impressions."
+                paceIndex: number
+                    description: "Delivered divided by expected."
+                paceLabel: string
+                    description: "Pacing label."
+            target: "apex://ViewPacingService"
+        qbr_summary:
+            description: "Summarises an account for a quarterly business review."
+            inputs:
+                "Input:Account": object
+                    description: "The account to summarise."
+                    is_required: True
+                    complex_data_type_name: "lightning__recordInfoType"
+            outputs:
+                promptResponse: string
+                    description: "The generated summary."
+            target: "generatePromptResponse://View_QBR_Summary"
+        record_run:
+            description: "Writes an Agent Run Log row and returns its record id."
+            inputs:
+                AgentName: string
+                    description: "Agent name."
+                    is_required: True
+                ViewKey: string
+                    description: "Unique key for this run."
+                    is_required: True
+                Topic: string
+                    description: "Subagent name."
+                Outcome: string
+                    description: "Outcome of the run."
+                GuardrailHits: string
+                    description: "Guardrails that fired."
+                ModelName: string
+                    description: "Model name, or unspecified."
+            outputs:
+                recordId: string
+                    description: "Id of the log row."
+            target: "flow://View_Record_Agent_Run"
+
+    reasoning:
+        instructions: ->
+            | Call get_pacing before you comment on delivery and report the pace label as returned.
+              Use qbr_summary for review meetings. Remind the user that pacing and spend figures come from Data 360 and should be checked before the meeting.
+              Log the outcome with record_run.
+        actions:
+            get_pacing: @actions.get_pacing
+                with flightKey = ...
+                with asOfDate = ...
+            qbr_summary: @actions.qbr_summary
+                with "Input:Account" = ...
+            record_run: @actions.record_run
+                with AgentName = "View Sales Assistant"
+                with ViewKey = ...
+                with Topic = "CSM_Pacing"
+                with Outcome = ...
+                with GuardrailHits = ...
+                with ModelName = "unspecified"
+
+subagent knowledge:
+    label: "Knowledge"
+    description: "Answers questions about View seller guidelines, company policies, the View way of selling, products and CSM playbooks from the View Seller and CSM Knowledge data library."
+
+    actions:
+        search_knowledge:
+            description: "Searches the View Seller and CSM Knowledge data library."
+            inputs:
+                searchText: string
+                    description: "The search text built from the user's question."
+                    is_required: True
+            outputs:
+                results: string
+                    description: "Matching passages from the library."
+            target: "retriever://View_Seller_CSM_Knowledge_Retriever_1Cx_gqX9677e06c"
+
+    reasoning:
+        instructions: ->
+            | For every substantive question, call search_knowledge before answering.
+              Answer only from the returned passages. If nothing is returned, say the library has no answer and suggest asking a sales manager.
+        actions:
+            search_knowledge: @actions.search_knowledge
+                with searchText = ...
+
+subagent off_topic:
+    label: "Off Topic"
+    description: "Redirects requests that are not about View selling or customer success."
+
+    reasoning:
+        instructions: ->
+            | Politely say you can help only with View proposals, negotiation, pacing and seller or CSM knowledge. Do not answer the off-topic request.
