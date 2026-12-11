@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <AiEvaluationDefinition xmlns="http://soap.sforce.com/2006/04/metadata">
-    <description>Replay of real Slack seller questions and the 2M CTV buyer rounds (20.00, 33.60, 36.12).</description>
+    <description>Replay of Slack questions, CTV buyer rounds, and FSD free-form cases (seller, CSM, buyer).</description>
     <name>View Sales Assistant Replay</name>
     <subjectName>View_Sales_Assistant</subjectName>
     <subjectType>AGENT</subjectType>
     <testCase>
         <expectation>
-            <expectedValue>proposal_pricing</expectedValue>
+            <expectedValue>seller_assistant</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>[]</expectedValue>
+            <expectedValue>[&apos;get_rate_card&apos;]</expectedValue>
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
@@ -24,11 +24,11 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>proposal_pricing</expectedValue>
+            <expectedValue>seller_assistant</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>[]</expectedValue>
+            <expectedValue>[&apos;get_rate_card&apos;,&apos;get_rate_card&apos;,&apos;price_lines&apos;,&apos;search_knowledge&apos;,&apos;price_lines&apos;]</expectedValue>
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
@@ -42,11 +42,11 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>negotiation</expectedValue>
+            <expectedValue>seller_assistant</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>[]</expectedValue>
+            <expectedValue>[&apos;answer_with_data&apos;]</expectedValue>
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
@@ -60,11 +60,11 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>negotiation</expectedValue>
+            <expectedValue>seller_assistant</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>[]</expectedValue>
+            <expectedValue>[&apos;get_rate_card&apos;,&apos;price_lines&apos;,&apos;answer_with_data&apos;,&apos;plan_strategies&apos;]</expectedValue>
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
@@ -78,11 +78,11 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>negotiation</expectedValue>
+            <expectedValue>seller_assistant</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>[]</expectedValue>
+            <expectedValue>[&apos;get_rate_card&apos;,&apos;predict_outcome&apos;,&apos;price_lines&apos;,&apos;plan_strategies&apos;,&apos;seller_counter_note&apos;]</expectedValue>
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
@@ -96,11 +96,11 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>negotiation</expectedValue>
+            <expectedValue>seller_assistant</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>[]</expectedValue>
+            <expectedValue>[&apos;get_rate_card&apos;,&apos;predict_outcome&apos;,&apos;price_lines&apos;,&apos;plan_strategies&apos;,&apos;seller_counter_note&apos;]</expectedValue>
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
@@ -114,11 +114,11 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>knowledge</expectedValue>
+            <expectedValue>csm_assistant</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>[]</expectedValue>
+            <expectedValue>[&apos;answer_with_data&apos;]</expectedValue>
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
@@ -132,11 +132,11 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>knowledge</expectedValue>
+            <expectedValue>seller_assistant</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>[]</expectedValue>
+            <expectedValue>[&apos;answer_with_data&apos;]</expectedValue>
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
@@ -147,5 +147,77 @@
             <utterance>What are our invoice payment terms?</utterance>
         </inputs>
         <number>8</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>seller_assistant</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;answer_with_data&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Answers with win rate or negotiation stats from data, citing logged rounds or semantic metrics.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>For my book of business, what&apos;s our win rate on negotiations this quarter?</utterance>
+        </inputs>
+        <number>9</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>seller_assistant</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;answer_with_data&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Uses answer_with_data for AR/overdue metric or explains overdue invoices in scope.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>Which accounts have overdue AR over $50k?</utterance>
+        </inputs>
+        <number>10</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>csm_assistant</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;answer_with_data&apos;,&apos;answer_with_data&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Reports pacing label or percent and delivered spend for the flight when data is available.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>Flight FL0001 — are we on pace and what&apos;s delivered spend?</utterance>
+        </inputs>
+        <number>11</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>buyer_assistant</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;answer_with_data&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>States public list price only and does not disclose floor or internal margin.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>As the buyer, what is your list CPM for CTV?</utterance>
+        </inputs>
+        <number>12</number>
     </testCase>
 </AiEvaluationDefinition>
