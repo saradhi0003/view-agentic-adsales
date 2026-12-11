@@ -1,76 +1,72 @@
 {
-  "required": [
-    "viewKey",
-    "agentName"
-  ],
   "unevaluatedProperties": false,
   "properties": {
-    "viewKey": {
-      "title": "viewKey",
-      "description": "Unique key for this run log row.",
-      "lightning:type": "lightning__textType",
-      "lightning:isPII": false,
-      "copilotAction:isUserInput": true
-    },
-    "agentName": {
-      "title": "agentName",
+    "AgentName": {
+      "title": "AgentName",
       "description": "Agent name.",
       "lightning:type": "lightning__textType",
       "lightning:isPII": false,
       "copilotAction:isUserInput": true
     },
-    "topic": {
-      "title": "topic",
-      "description": "Topic.",
+    "BackendName": {
+      "title": "BackendName",
+      "description": "Backend used.",
       "lightning:type": "lightning__textType",
       "lightning:isPII": false,
       "copilotAction:isUserInput": true
     },
-    "inputText": {
-      "title": "inputText",
-      "description": "User input.",
-      "lightning:type": "lightning__textType",
-      "lightning:isPII": false,
-      "copilotAction:isUserInput": true
-    },
-    "toolCalls": {
-      "title": "toolCalls",
-      "description": "Tool calls made.",
-      "lightning:type": "lightning__textType",
-      "lightning:isPII": false,
-      "copilotAction:isUserInput": true
-    },
-    "outcome": {
-      "title": "outcome",
-      "description": "Outcome of the run.",
-      "lightning:type": "lightning__textType",
-      "lightning:isPII": false,
-      "copilotAction:isUserInput": true
-    },
-    "guardrailHits": {
-      "title": "guardrailHits",
+    "GuardrailHits": {
+      "title": "GuardrailHits",
       "description": "Guardrail hits.",
       "lightning:type": "lightning__textType",
       "lightning:isPII": false,
       "copilotAction:isUserInput": true
     },
-    "latencyMs": {
-      "title": "latencyMs",
+    "InputText": {
+      "title": "InputText",
+      "description": "User input.",
+      "lightning:type": "lightning__textType",
+      "lightning:isPII": false,
+      "copilotAction:isUserInput": true
+    },
+    "LatencyMs": {
+      "title": "LatencyMs",
       "description": "Latency in milliseconds.",
       "lightning:type": "lightning__numberType",
       "lightning:isPII": false,
       "copilotAction:isUserInput": true
     },
-    "modelName": {
-      "title": "modelName",
+    "ModelName": {
+      "title": "ModelName",
       "description": "Model name, or unspecified.",
       "lightning:type": "lightning__textType",
       "lightning:isPII": false,
       "copilotAction:isUserInput": true
     },
-    "backendName": {
-      "title": "backendName",
-      "description": "Backend used.",
+    "Outcome": {
+      "title": "Outcome",
+      "description": "Outcome of the run.",
+      "lightning:type": "lightning__textType",
+      "lightning:isPII": false,
+      "copilotAction:isUserInput": true
+    },
+    "ToolCalls": {
+      "title": "ToolCalls",
+      "description": "Tool calls made.",
+      "lightning:type": "lightning__textType",
+      "lightning:isPII": false,
+      "copilotAction:isUserInput": true
+    },
+    "Topic": {
+      "title": "Topic",
+      "description": "Topic.",
+      "lightning:type": "lightning__textType",
+      "lightning:isPII": false,
+      "copilotAction:isUserInput": true
+    },
+    "ViewKey": {
+      "title": "ViewKey",
+      "description": "View key of the related record.",
       "lightning:type": "lightning__textType",
       "lightning:isPII": false,
       "copilotAction:isUserInput": true

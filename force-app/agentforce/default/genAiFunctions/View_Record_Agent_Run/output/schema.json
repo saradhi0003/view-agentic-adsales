@@ -1,17 +1,9 @@
 {
   "unevaluatedProperties": false,
   "properties": {
-    "logId": {
-      "title": "logId",
+    "recordId": {
+      "title": "recordId",
       "description": "Id of the Agent Run Log record created.",
-      "lightning:type": "lightning__textType",
-      "lightning:isPII": false,
-      "copilotAction:isDisplayable": true,
-      "copilotAction:isUsedByPlanner": true
-    },
-    "viewKey": {
-      "title": "viewKey",
-      "description": "View key of the log row.",
       "lightning:type": "lightning__textType",
       "lightning:isPII": false,
       "copilotAction:isDisplayable": true,
