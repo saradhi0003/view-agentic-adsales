@@ -1,0 +1,13 @@
+{
+  "erpInvoiceId": "ERP-INV-20002",
+  "externalId": "INV0001",
+  "tranId": "ERP-INV-20002",
+  "tranDate": "2026-02-28",
+  "dueDate": "2026-04-29",
+  "amount": 112316.15,
+  "amountRemaining": 0,
+  "status": "Paid",
+  "entity": {
+    "externalId": "A022"
+  }
+}

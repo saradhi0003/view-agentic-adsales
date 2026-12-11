@@ -1,0 +1,31 @@
+CaseKey,AccountKey,OrderKey,Subject,Type,Priority,Status,OwnerKey,CreatedDate
+CS001,A018,IO042,Audience segment mismatch,Success,Low,Escalated,U008,2026-03-01
+CS002,A022,IO010,Under-delivery on CTV line,Ad Ops,High,New,U007,2026-04-03
+CS003,A019,IO018,Creative rejected by ad server,Ad Ops,Low,Working,U008,2026-04-04
+CS004,A027,IO055,Brand safety concern,Success,Low,New,U007,2026-08-03
+CS005,A016,IO044,Creative rejected by ad server,Ad Ops,High,Escalated,U008,2026-07-02
+CS006,A027,IO013,Makegood request,Ad Ops,High,Closed,U008,2026-10-05
+CS007,A027,IO013,Makegood request,Ad Ops,Low,Escalated,U007,2026-08-04
+CS008,A016,IO051,Under-delivery on CTV line,Ad Ops,High,Closed,U008,2026-03-01
+CS009,A026,IO059,Under-delivery on CTV line,Ad Ops,Low,Escalated,U007,2026-09-03
+CS010,A018,IO042,Creative rejected by ad server,Ad Ops,Medium,Escalated,U007,2026-09-04
+CS011,A015,IO057,Creative rejected by ad server,Ad Ops,Low,Closed,U007,2026-07-05
+CS012,A027,IO020,Brand safety concern,Success,Medium,New,U008,2026-07-02
+CS013,A015,IO057,Pacing report request,Success,High,New,U007,2026-10-01
+CS014,A024,IO047,Invoice discrepancy,Billing,Low,Closed,U008,2026-12-03
+CS015,A022,IO010,Makegood request,Ad Ops,Low,New,U007,2026-07-01
+CS016,A015,IO014,Pacing report request,Success,Medium,New,U007,2026-07-03
+CS017,A019,IO018,Audience segment mismatch,Success,Medium,Working,U007,2026-09-02
+CS018,A023,IO054,Creative rejected by ad server,Ad Ops,Medium,Escalated,U007,2026-05-01
+CS019,A018,IO017,Pacing report request,Success,High,Escalated,U007,2026-11-05
+CS020,A014,IO033,Pacing report request,Success,Medium,Working,U007,2026-06-04
+CS021,A018,IO017,Brand safety concern,Success,High,Closed,U007,2026-04-03
+CS022,A023,IO025,Creative rejected by ad server,Ad Ops,Medium,New,U008,2026-07-04
+CS023,A019,IO018,Brand safety concern,Success,Medium,Escalated,U007,2026-05-04
+CS024,A027,IO020,Brand safety concern,Success,Medium,Working,U008,2026-06-01
+CS025,A027,IO013,Audience segment mismatch,Success,Medium,Escalated,U008,2026-07-03
+CS026,A023,IO054,Under-delivery on CTV line,Ad Ops,Low,New,U008,2026-06-05
+CS027,A023,IO054,Makegood request,Ad Ops,Medium,Escalated,U007,2026-10-05
+CS028,A022,IO012,Brand safety concern,Success,Low,Escalated,U007,2026-07-02
+CS029,A015,IO019,Invoice discrepancy,Billing,Low,Escalated,U007,2026-11-03
+CS030,A015,IO057,Brand safety concern,Success,High,New,U008,2026-06-02

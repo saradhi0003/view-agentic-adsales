@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenAiFunction xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Prices quote lines. Rejects a net unit price below the floor. Escalates a discount at or above 15 percent. Does not return a bookable price below the floor.</description>
+    <developerName>View_Price_Lines</developerName>
+    <invocationTarget>ViewPricingService</invocationTarget>
+    <invocationTargetType>apex</invocationTargetType>
+    <isConfirmationRequired>false</isConfirmationRequired>
+    <masterLabel>View Price Lines</masterLabel>
+</GenAiFunction>

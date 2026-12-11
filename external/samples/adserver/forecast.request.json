@@ -1,0 +1,14 @@
+{
+  "productCode": "ADS_CTV_Impressions",
+  "startDate": "2027-01-01",
+  "endDate": "2027-01-31",
+  "impressions": 2000000,
+  "targeting": {
+    "geo": [
+      "US"
+    ],
+    "device": [
+      "CTV"
+    ]
+  }
+}

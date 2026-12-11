@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <description>Private marketplace or programmatic guaranteed deal. Fictional example data.</description>
+    <enableActivities>true</enableActivities>
+    <enableHistory>false</enableHistory>
+    <enableReports>true</enableReports>
+    <enableSearch>true</enableSearch>
+    <externalSharingModel>Private</externalSharingModel>
+    <label>Programmatic Deal</label>
+    <nameField>
+        <displayFormat>DL-{0000}</displayFormat>
+        <label>Deal Number</label>
+        <type>AutoNumber</type>
+    </nameField>
+    <pluralLabel>Programmatic Deals</pluralLabel>
+    <sharingModel>ReadWrite</sharingModel>
+</CustomObject>

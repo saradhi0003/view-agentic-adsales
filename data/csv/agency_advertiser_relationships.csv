@@ -1,0 +1,11 @@
+RelationshipKey,AgencyKey,AdvertiserKey,Role,StartDate,EndDate,BillingParty
+AR001,A003,A009,Agency of Record,2026-01-01,2026-12-31,Advertiser
+AR002,A004,A010,Agency of Record,2026-01-01,2026-12-31,Advertiser
+AR003,A004,A011,Agency of Record,2026-01-01,2026-12-31,Agency
+AR004,A006,A012,Agency of Record,2026-01-01,2026-12-31,Agency
+AR005,A008,A014,Agency of Record,2026-01-01,2026-12-31,Agency
+AR006,A005,A015,Agency of Record,2026-01-01,2026-12-31,Agency
+AR007,A003,A017,Agency of Record,2026-01-01,2026-12-31,Advertiser
+AR008,A003,A018,Agency of Record,2026-01-01,2026-12-31,Agency
+AR009,A007,A019,Agency of Record,2026-01-01,2026-12-31,Agency
+AR010,A008,A020,Agency of Record,2026-01-01,2026-12-31,Agency

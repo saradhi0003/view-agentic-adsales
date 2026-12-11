@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "description": "Deal, created.",
+  "properties": {
+    "dealId": {
+      "type": "string",
+      "description": "Deal id."
+    },
+    "status": {
+      "type": "string",
+      "description": "ACTIVE."
+    }
+  },
+  "required": [
+    "dealId",
+    "status"
+  ]
+}

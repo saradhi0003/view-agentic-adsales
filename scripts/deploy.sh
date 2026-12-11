@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Deploy the package directories that match the org.
+#   ./scripts/deploy.sh cpq view-cpq
+#   ./scripts/deploy.sh revenue view-rc
+#   ./scripts/deploy.sh agentforce view-af
+set -euo pipefail
+KIND="${1:?usage: deploy.sh cpq|revenue|agentforce <org-alias>}"
+TARGET="${2:?usage: deploy.sh cpq|revenue|agentforce <org-alias>}"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+case "$KIND" in
+  cpq) DIRS=(-d force-app/main -d force-app/cpq) ;;
+  revenue) DIRS=(-d force-app/main) ;;
+  agentforce) DIRS=(-d force-app/main -d force-app/agentforce) ;;
+  *) echo "Unknown org kind: $KIND" >&2; exit 1 ;;
+esac
+exec sf project deploy start --target-org "$TARGET" "${DIRS[@]}"

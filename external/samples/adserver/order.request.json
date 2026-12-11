@@ -1,0 +1,10 @@
+{
+  "name": "Example order",
+  "advertiserId": "ADV-5001",
+  "externalOrderId": "IO010",
+  "traffickerId": "U011",
+  "currencyCode": "USD",
+  "startDateTime": "2026-02-01T00:00:00Z",
+  "endDateTime": "2026-05-02T23:59:59Z",
+  "status": "DRAFT"
+}

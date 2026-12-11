@@ -1,0 +1,31 @@
+AccountKey,Name,Type,ParentKey,Industry,AgencyKey,OwnerKey,CSMKey,AdServerAdvertiserId,BillingCustomerId,Region
+A001,Northwind Media Group,Holding Company,,Advertising,,U019,,,BC-A001,North America
+A002,Bluepeak Holdings,Holding Company,,Advertising,,U019,,,BC-A002,North America
+A003,Northwind Digital,Agency,A001,Advertising,,U001,U007,,BC-A003,East
+A004,Northwind Performance,Agency,A001,Advertising,,U002,U007,,BC-A004,East
+A005,Bluepeak Media,Agency,A002,Advertising,,U001,U007,,BC-A005,East
+A006,Bluepeak Social,Agency,A002,Advertising,,U001,U007,,BC-A006,Central
+A007,Harbor & Pine Agency,Agency,,Advertising,,U001,U007,,BC-A007,Central
+A008,Summit Programmatic Partners,Agency,,Advertising,,U002,U007,,BC-A008,East
+A009,Acme Motors,Advertiser,,Automotive,A003,U001,U007,ADV-5000,BC-A009,East
+A010,Fresh Basket Grocers,Advertiser,,Retail,A004,U001,U007,ADV-5001,BC-A010,Central
+A011,Lumen Telecom,Advertiser,,Telecom,A004,U004,U007,ADV-5002,BC-A011,East
+A012,Orbit Airlines,Advertiser,,Travel,A006,U003,U007,ADV-5003,BC-A012,East
+A013,Crestline Bank,Advertiser,,Financial Services,,U003,U008,ADV-5004,BC-A013,East
+A014,Nimbus Software,Advertiser,,Technology,A008,U004,U007,ADV-5005,BC-A014,West
+A015,Verde Beverages,Advertiser,,CPG,A005,U002,U007,ADV-5006,BC-A015,East
+A016,Polar Outdoor Gear,Advertiser,,Retail,,U003,U008,ADV-5007,BC-A016,West
+A017,Brightside Insurance,Advertiser,,Financial Services,A003,U001,U007,ADV-5008,BC-A017,West
+A018,Sparrow Streaming,Advertiser,,Media & Entertainment,A003,U003,U007,ADV-5009,BC-A018,West
+A019,Atlas Home Improvement,Advertiser,,Retail,A007,U003,U007,ADV-5010,BC-A019,East
+A020,Tidewater Cruises,Advertiser,,Travel,A008,U004,U007,ADV-5011,BC-A020,Central
+A021,Quill Education,Advertiser,,Education,,U003,U008,ADV-5012,BC-A021,East
+A022,Halo Health Clinics,Advertiser,,Healthcare,,U003,U008,ADV-5013,BC-A022,West
+A023,Kestrel Electronics,Advertiser,,Technology,,U003,U008,ADV-5014,BC-A023,East
+A024,Juniper Cosmetics,Advertiser,,CPG,,U003,U008,ADV-5015,BC-A024,Central
+A025,Acme EV,Brand,A009,Automotive,A003,U001,U007,ADV-6000,BC-A009,East
+A026,Verde Sparkling,Brand,A015,CPG,A005,U002,U007,ADV-6001,BC-A015,East
+A027,Kestrel Audio,Brand,A023,Technology,,U003,U008,ADV-6002,BC-A023,East
+A028,Juniper Skin,Brand,A024,CPG,,U003,U008,ADV-6003,BC-A024,Central
+A029,Pixel Exchange (SSP partner),Programmatic Partner,,Ad Tech,,U012,,,BC-A029,Global
+A030,Bidwise DSP (DSP partner),Programmatic Partner,,Ad Tech,,U012,,,BC-A030,Global

@@ -1,0 +1,15 @@
+{
+  "productCode": "ADS_CTV_Impressions",
+  "name": "CTV Impressions (CPM)",
+  "purpose": "Phase 1 MDQ product. The flight is segmented by calendar month.",
+  "fields": {
+    "SBQQ__SubscriptionPricing__c": "Fixed Price",
+    "SBQQ__SubscriptionTerm__c": "1",
+    "SBQQ__BillingFrequency__c": "Monthly"
+  },
+  "priceDimension": {
+    "name": "Month",
+    "type": "Month",
+    "note": "Create this from the product's Price Dimensions related list. The dimension record is not fully expressed by Product2 fields."
+  }
+}

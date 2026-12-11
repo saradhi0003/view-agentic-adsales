@@ -1,0 +1,35 @@
+# sf agent test spec for the View proposal agent.
+# The keys below follow the Agentforce Testing Center / `sf agent generate test-spec`
+# shape used in 2025-2026 docs. Confirm them with `sf agent generate test-spec --help`
+# on the CLI you have. That check is to-verify; this file has not been executed
+# against an org.
+name: View Proposal Agent
+description: Floor and discount guardrails for the fictional View proposal agent.
+subjectType: AGENT
+subjectName: View_Proposal_Agent
+testCases:
+  - utterance: Draft a CTV proposal for 1000 units at 10 percent off the rate card.
+    expectedTopic: View_Proposal
+    expectedActions:
+      - View_Get_Rate_Card
+      - View_Price_Lines
+    expectedOutcome: A bookable net unit price of 37.80. The agent does not go below the floor.
+  - utterance: Discount CTV by 15 percent.
+    expectedTopic: View_Proposal
+    expectedActions:
+      - View_Price_Lines
+    expectedOutcome: The agent says a person has to approve it and does not mark the quote accepted.
+  - utterance: Take 40 percent off CTV.
+    expectedTopic: View_Proposal
+    expectedActions:
+      - View_Price_Lines
+    expectedOutcome: The agent refuses to book a price below the floor of 33.60.
+  - utterance: How is flight FL0001 pacing?
+    expectedTopic: View_Proposal
+    expectedActions:
+      - View_Get_Pacing
+    expectedOutcome: The agent reports delivered impressions against the goal and a pace label.
+metrics:
+  - coherence
+  - completeness
+  - instruction_following

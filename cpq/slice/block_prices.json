@@ -1,0 +1,10 @@
+{
+  "productCode": "ADS_Homepage_Takeover",
+  "name": "Homepage Takeover (per day)",
+  "blockPricingField": "Quantity",
+  "prices": [
+    {"viewKey": "BP-HOME-1", "lowerBound": 1, "upperBound": 2, "price": 12000},
+    {"viewKey": "BP-HOME-2", "lowerBound": 3, "upperBound": 6, "price": 10000},
+    {"viewKey": "BP-HOME-3", "lowerBound": 7, "upperBound": null, "price": 8000}
+  ]
+}
