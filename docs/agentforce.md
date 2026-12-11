@@ -50,3 +50,8 @@ sf agent activate --api-name View_Sales_Assistant -o view-af
 - Creates a Task for the CSM, related to that Case.
 - The task is owned by the default user (no CSM mapping yet). Assign the CSM in Flow Builder if needed.
 - It only fires when a CI run produces a changed row. The CI is on manual runs; run it after Delivery Daily has data.
+
+## Rate card (custom metadata, agent v3)
+
+The agentforce org holds no Product2 or PricebookEntry rate card (only the demo GenWatt product), and no Data 360 stream brings Product2 or PricebookEntry in, so the rate-card flow found nothing. `View_Get_Rate_Card` now does a Get Records on custom metadata `View_Rate_Card__mdt` (config, 20 rows, deployed from `force-app/agentforce/default/customMetadata`): list and floor per product, with quantity tiers (Homepage Takeover 12,000 / 10,000 / 8,000 per day for 1-2 / 3-6 / 7+ days, floor 80% of list; CTV 42.00 list, 33.60 floor per 1,000 impressions). It takes `quantity` as input. Swap to a Data 360 Product/PriceBookEntry DMO later if a stream is added.
+The agent also has the knowledge retriever in Proposal_Pricing, Negotiation and CSM_Pacing, and the Negotiation rule now says 15% or more needs Sales Director approval.

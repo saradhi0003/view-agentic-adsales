@@ -10,6 +10,13 @@
       "lightning:type": "lightning__textType",
       "lightning:isPII": false,
       "copilotAction:isUserInput": true
+    },
+    "quantity": {
+      "title": "quantity",
+      "description": "Quantity in the product unit (thousands of impressions, or days for Homepage Takeover). Selects the price tier.",
+      "lightning:type": "lightning__numberType",
+      "lightning:isPII": false,
+      "copilotAction:isUserInput": true
     }
   },
   "lightning:type": "lightning__objectType"
