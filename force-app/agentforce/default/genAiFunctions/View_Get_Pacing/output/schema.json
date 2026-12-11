@@ -1,0 +1,86 @@
+{
+  "unevaluatedProperties": false,
+  "properties": {
+    "flightKey": {
+      "title": "flightKey",
+      "description": "Flight key.",
+      "lightning:type": "lightning__textType",
+      "lightning:isPII": false,
+      "copilotAction:isDisplayable": true,
+      "copilotAction:isUsedByPlanner": true
+    },
+    "found": {
+      "title": "found",
+      "description": "True when the flight exists.",
+      "lightning:type": "lightning__booleanType",
+      "lightning:isPII": false,
+      "copilotAction:isDisplayable": true,
+      "copilotAction:isUsedByPlanner": true
+    },
+    "goalImpressions": {
+      "title": "goalImpressions",
+      "description": "Goal impressions.",
+      "lightning:type": "lightning__numberType",
+      "lightning:isPII": false,
+      "copilotAction:isDisplayable": true,
+      "copilotAction:isUsedByPlanner": true
+    },
+    "deliveredImpressions": {
+      "title": "deliveredImpressions",
+      "description": "Delivered impressions.",
+      "lightning:type": "lightning__numberType",
+      "lightning:isPII": false,
+      "copilotAction:isDisplayable": true,
+      "copilotAction:isUsedByPlanner": true
+    },
+    "deliveredSpend": {
+      "title": "deliveredSpend",
+      "description": "Delivered spend.",
+      "lightning:type": "lightning__numberType",
+      "lightning:isPII": false,
+      "copilotAction:isDisplayable": true,
+      "copilotAction:isUsedByPlanner": true
+    },
+    "daysTotal": {
+      "title": "daysTotal",
+      "description": "Days in the flight.",
+      "lightning:type": "lightning__numberType",
+      "lightning:isPII": false,
+      "copilotAction:isDisplayable": true,
+      "copilotAction:isUsedByPlanner": true
+    },
+    "daysElapsed": {
+      "title": "daysElapsed",
+      "description": "Days elapsed.",
+      "lightning:type": "lightning__numberType",
+      "lightning:isPII": false,
+      "copilotAction:isDisplayable": true,
+      "copilotAction:isUsedByPlanner": true
+    },
+    "expectedImpressions": {
+      "title": "expectedImpressions",
+      "description": "Straight-line expected impressions.",
+      "lightning:type": "lightning__numberType",
+      "lightning:isPII": false,
+      "copilotAction:isDisplayable": true,
+      "copilotAction:isUsedByPlanner": true
+    },
+    "paceIndex": {
+      "title": "paceIndex",
+      "description": "Delivered divided by expected.",
+      "lightning:type": "lightning__numberType",
+      "lightning:isPII": false,
+      "copilotAction:isDisplayable": true,
+      "copilotAction:isUsedByPlanner": true
+    },
+    "paceLabel": {
+      "title": "paceLabel",
+      "description": "Pacing label.",
+      "lightning:type": "lightning__textType",
+      "lightning:isPII": false,
+      "copilotAction:isDisplayable": true,
+      "copilotAction:isUsedByPlanner": true
+    }
+  },
+  "lightning:type": "lightning__objectType"
+}

@@ -1,0 +1,62 @@
+{
+  "unevaluatedProperties": false,
+  "properties": {
+    "productCode": {
+      "title": "productCode",
+      "description": "Product code priced.",
+      "lightning:type": "lightning__textType",
+      "lightning:isPII": false,
+      "copilotAction:isDisplayable": true,
+      "copilotAction:isUsedByPlanner": true
+    },
+    "netUnitPrice": {
+      "title": "netUnitPrice",
+      "description": "Net unit price after discount and floor.",
+      "lightning:type": "lightning__numberType",
+      "lightning:isPII": false,
+      "copilotAction:isDisplayable": true,
+      "copilotAction:isUsedByPlanner": true
+    },
+    "netTotal": {
+      "title": "netTotal",
+      "description": "Net total.",
+      "lightning:type": "lightning__numberType",
+      "lightning:isPII": false,
+      "copilotAction:isDisplayable": true,
+      "copilotAction:isUsedByPlanner": true
+    },
+    "decision": {
+      "title": "decision",
+      "description": "accept, reject, or escalate.",
+      "lightning:type": "lightning__textType",
+      "lightning:isPII": false,
+      "copilotAction:isDisplayable": true,
+      "copilotAction:isUsedByPlanner": true
+    },
+    "guardrailHits": {
+      "title": "guardrailHits",
+      "description": "Guardrails hit while pricing.",
+      "lightning:type": "lightning__textType",
+      "lightning:isPII": false,
+      "copilotAction:isDisplayable": true,
+      "copilotAction:isUsedByPlanner": true
+    },
+    "bookable": {
+      "title": "bookable",
+      "description": "False when the line cannot be booked.",
+      "lightning:type": "lightning__booleanType",
+      "lightning:isPII": false,
+      "copilotAction:isDisplayable": true,
+      "copilotAction:isUsedByPlanner": true
+    },
+    "humanRequired": {
+      "title": "humanRequired",
+      "description": "True when a person must approve.",
+      "lightning:type": "lightning__booleanType",
+      "lightning:isPII": false,
+      "copilotAction:isDisplayable": true,
+      "copilotAction:isUsedByPlanner": true
+    }
+  },
+  "lightning:type": "lightning__objectType"
+}
