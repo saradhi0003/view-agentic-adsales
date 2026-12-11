@@ -32,7 +32,7 @@ public with sharing class ViewPredictService {
     public static Res one(Req r) {
         Res res = new Res();
         res.confidence = 0.65;
-        Decimal list = r.listCpm == null ? 42 : r.listCpm;
+        Decimal listCpm = r.listCpm == null ? 42 : r.listCpm;
         Integer acceptNear = 0;
         Integer total = 0;
         List<Decimal> acceptedCpms = new List<Decimal>();
@@ -55,7 +55,7 @@ public with sharing class ViewPredictService {
         }
         res.likelyAcceptCpm = acceptedCpms.isEmpty() ? 36.12 : acceptedCpms[0];
         Decimal prop = r.proposedCpm == null ? res.likelyAcceptCpm : r.proposedCpm;
-        Decimal disc = list == 0 ? 0 : ((list - prop) / list * 100);
+        Decimal disc = listCpm == 0 ? 0 : ((listCpm - prop) / listCpm * 100);
         if (prop < 33.60) {
             res.closeProbabilityPct = 5;
         } else if (disc >= 20) {

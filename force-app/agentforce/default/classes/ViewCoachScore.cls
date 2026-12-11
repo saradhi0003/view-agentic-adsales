@@ -14,11 +14,11 @@ public with sharing class ViewCoachScore {
     public static List<Res> scoreReply(List<Req> reqs) {
         List<Res> out = new List<Res>();
         for (Req r : reqs) {
-            ViewCoachService.ScoreReq inner = new ViewCoachService.ScoreReq();
-            inner.sessionKey = r.sessionKey;
-            inner.sellerReply = r.sellerReply;
-            inner.sellerContext = r.sellerContext;
-            out.add(ViewCoachService.scoreOne(inner));
+            ViewCoachService.ScoreReq sreq = new ViewCoachService.ScoreReq();
+            sreq.sessionKey = r.sessionKey;
+            sreq.sellerReply = r.sellerReply;
+            sreq.sellerContext = r.sellerContext;
+            out.add(ViewCoachService.scoreOne(sreq));
         }
         return out;
     }

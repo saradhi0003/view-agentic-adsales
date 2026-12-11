@@ -322,8 +322,6 @@ subagent csm_assistant:
                 with ViewKey = ...
                 with Topic = "CSM"
                 with Outcome = ...
-                with GuardrailHits = ""
-                with ModelName = "unspecified"
 
 subagent buyer_assistant:
     label: "Buyer Assistant"
