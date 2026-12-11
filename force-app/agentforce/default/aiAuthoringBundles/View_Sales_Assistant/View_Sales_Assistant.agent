@@ -1,18 +1,16 @@
-# View Sales Assistant: employee agent for sellers, sales ops and CSMs.
-# Declarative first: subagents call flows and prompt templates. Apex only does line-pricing math and pacing math.
+# View Sales Assistant v6 — FSD loop (perceive / predict / plan / act / learn)
+# Thin roles share tools. Money-moving actions stay guardrailed. Reads via Data 360 + semantic layer.
 system:
-    instructions: "You are View Sales Assistant, an internal assistant for View ad sellers and customer success managers. Everything is fictitious demo data. Never approve a discount yourself and never quote a price you did not get from an action. A discount of 15 percent or more needs human approval. CTV Impressions net CPM never goes below 33.60."
+    instructions: "You are View Sales Assistant for View (fictional demo). Follow the FSD loop on every substantive turn: Perceive (answer_with_data + seller context), Predict (predict_outcome), Plan (plan_strategies with evidence), Act only through guardrailed write actions (price_lines, record_run, notify_seller). Hard rules: CTV net CPM floor 33.60; discount 15% or more needs Sales Director approval; Net 30; playbooks can only be stricter. Never approve discounts yourself. Buyer scope hides floors and internal playbooks."
     messages:
-        welcome: "Hi, I'm the View Sales Assistant. I can price a proposal, help with a counter-offer, check flight pacing, or answer seller and CSM questions."
-        error: "Sorry, something went wrong. Please try again."
+        welcome: "Hi — I use live data and playback to help with pricing, pacing, negotiations, and coaching. Ask anything in plain language."
+        error: "Something went wrong. Please try again."
 
 config:
     developer_name: "View_Sales_Assistant"
     agent_label: "View Sales Assistant"
     agent_type: "AgentforceEmployeeAgent"
-    description: "Employee agent for View sellers and CSMs: proposal pricing, negotiation guardrails, pacing and QBR help, and knowledge answers."
-
-
+    description: "FSD employee agent: semantic data answers, predictions, strategy options, guardrailed pricing."
 
 language:
     default_locale: "en_US"
@@ -21,128 +19,198 @@ language:
 
 start_agent agent_router:
     label: "Agent Router"
-    description: "Welcome the user and route to the right subagent"
-
+    description: "Route by role"
     reasoning:
         instructions: ->
-            | Select the subagent that best matches the user's message and conversation history. If it is unclear, make your best guess.
+            | Pick seller_assistant for pricing, proposals, negotiations, policies. Pick csm_assistant for pacing, make-goods, QBR. Pick buyer_assistant for buyer-facing delivery or invoice questions. Pick coach_assistant when the user says coach me or practice negotiation. Otherwise off_topic.
         actions:
-            go_to_proposal_pricing: @utils.transition to @subagent.proposal_pricing
-                description: "Rate card lookups, line pricing and proposal summaries"
-            go_to_negotiation: @utils.transition to @subagent.negotiation
-                description: "Discount requests, counter-offers and approval rules"
-            go_to_csm_pacing: @utils.transition to @subagent.csm_pacing
-                description: "Flight pacing and quarterly business review summaries"
-            go_to_knowledge: @utils.transition to @subagent.knowledge
-                description: "Questions about View selling guidelines, policies, products and CSM playbooks"
-            go_to_off_topic: @utils.transition to @subagent.off_topic
-                description: "Anything unrelated to View selling or customer success"
+            go_seller: @utils.transition to @subagent.seller_assistant
+            go_csm: @utils.transition to @subagent.csm_assistant
+            go_buyer: @utils.transition to @subagent.buyer_assistant
+            go_coach: @utils.transition to @subagent.coach_assistant
+            go_off: @utils.transition to @subagent.off_topic
 
-subagent proposal_pricing:
-    label: "Proposal Pricing"
-    description: "Prices proposals from the AdSales rate card and summarises a quote. Use for rate card, floor, line pricing and proposal summary requests."
+subagent seller_assistant:
+    label: "Seller Assistant"
+    description: "Sellers and sales ops: FSD loop with guardrailed pricing and negotiation."
 
     actions:
-        get_rate_card:
-            description: "Reads list and floor unit price for one product code on the AdSales rate card."
+        answer_with_data:
+            description: "Answer any question using the semantic model (metrics, AR, win rate, rate card, policies)."
+            inputs:
+                question: string
+                    description: "User question verbatim."
+                    is_required: True
+                scopeMode: string
+                    description: "Use seller unless user is a buyer."
+                accountKey: string
+                flightKey: string
+            outputs:
+                answered: boolean
+                answer: string
+                evidence: string
+                confidence: number
+            target: "apex://ViewDataAnswer"
+        get_seller_context:
+            description: "Account owner, CSM, playbook, last rounds (Data 360)."
+            inputs:
+                accountKey: string
+                    is_required: True
+            outputs:
+                found: boolean
+                summary: string
+                ownerEmail: string
+                walkAwayCpm: number
+            target: "apex://ViewSellerContext"
+        predict_outcome:
+            description: "Playback: likely accept CPM, close probability, pacing forecast."
             inputs:
                 productCode: string
-                    description: "Product code, for example ADS_CTV_Impressions."
+                proposedCpm: number
+                listCpm: number
+                accountKey: string
+            outputs:
+                likelyAcceptCpm: number
+                closeProbabilityPct: number
+                playbackSummary: string
+            target: "apex://ViewPredictService"
+        plan_strategies:
+            description: "Two or three strategy options with corroborating evidence."
+            inputs:
+                situation: string
+                    is_required: True
+                playbackSummary: string
+                pricingDecision: string
+            outputs:
+                optionOne: string
+                optionTwo: string
+                optionThree: string
+                recommended: string
+            target: "apex://ViewPlanService"
+        get_rate_card:
+            description: "List and floor for one product (use before quoting)."
+            inputs:
+                productCode: string
                     is_required: True
                 quantity: number
-                    description: "Quantity in the product's unit (thousands of impressions for CPM products, days for Homepage Takeover). Selects the price tier."
+                    is_required: True
             outputs:
                 listUnitPrice: number
-                    description: "List unit price for that quantity."
                 floorUnitPrice: number
-                    description: "Floor unit price for that quantity."
                 found: boolean
-                    description: "True when the product is on the rate card."
                 unitLabel: string
-                    description: "What the unit price is per, for example per 1,000 impressions or per day."
             target: "flow://View_Get_Rate_Card"
         price_lines:
-            description: "Prices a quote line. Rejects a net price below the floor and escalates a discount of 15 percent or more."
+            description: "Guardrailed line pricing — only way to accept or reject a number."
             inputs:
                 listUnitPrice: number
-                    description: "List unit price."
                     is_required: True
                 floorUnitPrice: number
-                    description: "Floor unit price."
                 quantity: number
-                    description: "Quantity."
                     is_required: True
                 discountPct: number
-                    description: "Requested discount percent."
                 productCode: string
-                    description: "Product code."
+                walkAwayCpm: number
             outputs:
                 netUnitPrice: number
-                    description: "Net unit price."
                 netTotal: number
-                    description: "Net total."
                 decision: string
-                    description: "accept, reject or escalate."
-                guardrailHits: string
-                    description: "Guardrails that fired."
                 bookable: boolean
-                    description: "False when the line cannot be booked."
                 humanRequired: boolean
-                    description: "True when a person must approve."
             target: "apex://ViewPricingService"
+        seller_counter_note:
+            description: "Draft buyer message in seller playbook style."
+            inputs:
+                "Input:sellerContext": string
+                    is_required: True
+                "Input:pricingResult": string
+                    is_required: True
+                "Input:buyerAsk": string
+                    is_required: True
+            outputs:
+                promptResponse: string
+            target: "generatePromptResponse://View_Seller_Counter_Note"
+        notify_seller:
+            description: "Task for seller after a negotiation round."
+            inputs:
+                accountName: string
+                    is_required: True
+                ownerEmail: string
+                roundSummary: string
+                    is_required: True
+            outputs:
+                taskId: string
+            target: "apex://ViewSellerRoundNotice"
         proposal_summary:
-            description: "Summarises a View ad proposal from a quote."
+            description: "Summarise a quote record."
             inputs:
                 "Input:Quote": object
-                    description: "The quote to summarise."
                     is_required: True
                     complex_data_type_name: "lightning__recordInfoType"
             outputs:
                 promptResponse: string
-                    description: "The generated summary."
             target: "generatePromptResponse://View_Proposal_Summary"
         search_knowledge:
-            description: "Searches the View Seller and CSM Knowledge data library for policies and playbooks."
+            description: "Knowledge library passages."
             inputs:
                 searchText: string
-                    description: "The search text built from the user's question."
                     is_required: True
             outputs:
                 results: string
-                    description: "Matching passages from the library."
             target: "retriever://View_Seller_CSM_Knowledge_Retriever_1Cx_gqX9677e06c"
+        search_conversation_intel:
+            description: "Optional call transcripts (Gong slot)."
+            inputs:
+                searchText: string
+                    is_required: True
+                accountKey: string
+            outputs:
+                configured: boolean
+                passages: string
+            target: "apex://ViewConversationIntel"
         record_run:
-            description: "Writes an Agent Run Log row and returns its record id."
+            description: "Agent run log."
             inputs:
                 AgentName: string
-                    description: "Agent name."
                     is_required: True
                 ViewKey: string
-                    description: "Unique key for this run."
                     is_required: True
                 Topic: string
-                    description: "Subagent name."
                 Outcome: string
-                    description: "Outcome of the run."
                 GuardrailHits: string
-                    description: "Guardrails that fired."
                 ModelName: string
-                    description: "Model name, or unspecified."
             outputs:
                 recordId: string
-                    description: "Id of the log row."
             target: "flow://View_Record_Agent_Run"
 
     reasoning:
         instructions: ->
-            | Product codes: ADS_CTV_Impressions (CTV), ADS_Display_Impressions, ADS_Video_Impressions, ADS_Native_Impressions, ADS_Homepage_Takeover, ADS_Newsletter_Sponsorship, ADS_Podcast_Audio_Impressions, ADS_PMP_Deal_Access, ADS_PG_Deal, ADS_Linear_Spots, ADS_Tentpole_Sponsorship_MDQ, ADS_Attribution_Dashboard_License, ADS_Audience_Data_Segment, ADS_Brand_Lift_Study, ADS_Creative_Production, ADS_Measurement_Addon, ADS_Brand_Safety_Addon, ADS_Streaming_Minutes_Overage.
-              CPM products are priced per 1,000 impressions, so quantity is impressions divided by 1,000 (1,000,000 impressions is quantity 1000). Homepage Takeover is priced per day and the per-day rate drops with length, so quantity is the number of days. Pass that quantity to both get_rate_card and price_lines. For a multi-product proposal, call them once per product and add up the net totals.
-              Call get_rate_card before you name any price. Then call price_lines with the list price, floor, quantity and discount.
-              If bookable is false, say so and do not offer a price below the floor.
-              If decision is escalate, say a person has to approve it. Never mark a quote accepted.
-              Use proposal_summary when the user gives a quote and wants a summary.
-              After a pricing answer, call record_run with the subagent name and the outcome. Use unspecified when you do not know the model.
+            | FSD on every turn:
+              1) Perceive: call answer_with_data (scopeMode seller) and get_seller_context when an account is named.
+              2) Predict: for buyer CPM offers call predict_outcome with ADS_CTV_Impressions list 42.
+              3) Plan: call plan_strategies with pricing decision from price_lines.
+              4) Act: price before any accept/reject; use seller_counter_note for buyer wording; notify_seller after negotiation rounds; record_run when done.
+              Pricing proposals: CPM quantity = impressions/1000. Homepage Takeover quantity = days (tiered). Call get_rate_card then price_lines per product.
+              Negotiation without account: NEVER ask for account name first — use company rules (floor 33.60, 15% approval). When account named, pass walkAwayCpm from playbook.
+              For policy questions prefer answer_with_data; use search_knowledge if passages needed.
+              Product code CTV: ADS_CTV_Impressions.
         actions:
+            answer_with_data: @actions.answer_with_data
+                with question = ...
+                with scopeMode = "seller"
+                with accountKey = ...
+                with flightKey = ...
+            get_seller_context: @actions.get_seller_context
+                with accountKey = ...
+            predict_outcome: @actions.predict_outcome
+                with productCode = ...
+                with proposedCpm = ...
+                with listCpm = ...
+                with accountKey = ...
+            plan_strategies: @actions.plan_strategies
+                with situation = ...
+                with playbackSummary = ...
+                with pricingDecision = ...
             get_rate_card: @actions.get_rate_card
                 with productCode = ...
                 with quantity = ...
@@ -152,175 +220,7 @@ subagent proposal_pricing:
                 with quantity = ...
                 with discountPct = ...
                 with productCode = ...
-            proposal_summary: @actions.proposal_summary
-                with "Input:Quote" = ...
-            search_knowledge: @actions.search_knowledge
-                with searchText = ...
-            record_run: @actions.record_run
-                with AgentName = "View Sales Assistant"
-                with ViewKey = ...
-                with Topic = "Proposal_Pricing"
-                with Outcome = ...
-                with GuardrailHits = ...
-                with ModelName = "unspecified"
-
-subagent negotiation:
-    label: "Negotiation"
-    description: "Handles discount requests and counter-offers. Use when a buyer asks for a discount or a lower price."
-
-    actions:
-        get_rate_card:
-            description: "Reads list and floor unit price for one product code and quantity from the rate card."
-            inputs:
-                productCode: string
-                    description: "Product code, for example ADS_CTV_Impressions."
-                    is_required: True
-                quantity: number
-                    description: "Quantity in the product unit (thousands of impressions for CPM products)."
-            outputs:
-                listUnitPrice: number
-                    description: "List unit price."
-                floorUnitPrice: number
-                    description: "Floor unit price."
-                found: boolean
-                    description: "True when the product is on the rate card."
-            target: "flow://View_Get_Rate_Card"
-        get_seller_context:
-            description: "Gets the account's seller (owner), CSM, the seller's active playbook and the last negotiation rounds, from Data 360."
-            inputs:
-                accountKey: string
-                    description: "Account name or Id."
-                    is_required: True
-            outputs:
-                found: boolean
-                    description: "True when the account was found."
-                summary: string
-                    description: "One-paragraph seller context and playbook."
-                ownerEmail: string
-                    description: "Seller email."
-                playbookStyle: string
-                    description: "Closer, Consultative or Relationship."
-                walkAwayCpm: number
-                    description: "Seller's walk-away CPM. It can only raise the floor."
-            target: "apex://ViewSellerContext"
-        seller_counter_note:
-            description: "Drafts the next message to the buyer in the seller's own style, within the guardrails."
-            inputs:
-                "Input:sellerContext": string
-                    description: "The summary from get_seller_context."
-                    is_required: True
-                "Input:pricingResult": string
-                    description: "Decision, net unit price and total from price_lines."
-                    is_required: True
-                "Input:buyerAsk": string
-                    description: "The buyer's latest ask."
-                    is_required: True
-            outputs:
-                promptResponse: string
-                    description: "The drafted message."
-            target: "generatePromptResponse://View_Seller_Counter_Note"
-        notify_seller:
-            description: "Leaves the owning seller a short summary of this negotiation round."
-            inputs:
-                accountName: string
-                    description: "Account name."
-                    is_required: True
-                ownerEmail: string
-                    description: "Seller email from get_seller_context."
-                roundSummary: string
-                    description: "Round number, buyer ask, decision and net price."
-                    is_required: True
-            outputs:
-                taskId: string
-                    description: "Id of the Task."
-            target: "apex://ViewSellerRoundNotice"
-        price_lines:
-            description: "Prices a quote line. Rejects a net price below the floor and escalates a discount of 15 percent or more."
-            inputs:
-                listUnitPrice: number
-                    description: "List unit price."
-                    is_required: True
-                floorUnitPrice: number
-                    description: "Floor unit price."
-                quantity: number
-                    description: "Quantity."
-                    is_required: True
-                discountPct: number
-                    description: "Requested discount percent."
-                productCode: string
-                    description: "Product code."
-                walkAwayCpm: number
-                    description: "Seller playbook walk-away CPM from get_seller_context. Only raises the floor."
-            outputs:
-                netUnitPrice: number
-                    description: "Net unit price."
-                decision: string
-                    description: "accept, reject or escalate."
-                bookable: boolean
-                    description: "False when the line cannot be booked."
-                humanRequired: boolean
-                    description: "True when a person must approve."
-            target: "apex://ViewPricingService"
-        counter_offer_note:
-            description: "Drafts a counter-offer note for a quote and a requested discount."
-            inputs:
-                "Input:Quote": object
-                    description: "The quote under negotiation."
-                    is_required: True
-                    complex_data_type_name: "lightning__recordInfoType"
-                "Input:discountText": string
-                    description: "The buyer's discount request in words."
-                    is_required: True
-            outputs:
-                promptResponse: string
-                    description: "The generated note."
-            target: "generatePromptResponse://View_Counter_Offer_Note"
-        search_knowledge:
-            description: "Searches the View Seller and CSM Knowledge data library for policies and playbooks."
-            inputs:
-                searchText: string
-                    description: "The search text built from the user's question."
-                    is_required: True
-            outputs:
-                results: string
-                    description: "Matching passages from the library."
-            target: "retriever://View_Seller_CSM_Knowledge_Retriever_1Cx_gqX9677e06c"
-        record_run:
-            description: "Writes an Agent Run Log row and returns its record id."
-            inputs:
-                AgentName: string
-                    description: "Agent name."
-                    is_required: True
-                ViewKey: string
-                    description: "Unique key for this run."
-                    is_required: True
-                Topic: string
-                    description: "Subagent name."
-                Outcome: string
-                    description: "Outcome of the run."
-                GuardrailHits: string
-                    description: "Guardrails that fired."
-                ModelName: string
-                    description: "Model name, or unspecified."
-            outputs:
-                recordId: string
-                    description: "Id of the log row."
-            target: "flow://View_Record_Agent_Run"
-
-    reasoning:
-        instructions: ->
-            | Rule 1: a discount of 15 percent or more needs Sales Director approval. Always state the 15 percent threshold and the Sales Director approver, and never describe a discount as approved. Use search_knowledge for the full discount approval policy.
-              Rule 2: the CTV Impressions net CPM floor is 33.60. Refuse any price below it and offer the floor instead.
-              For any buyer offer, call get_rate_card (CTV is ADS_CTV_Impressions; quantity is impressions divided by 1,000), then price_lines with discountPct = (list - offer) / list * 100, and state reject, escalate or accept with the net total. Never ask for an account name before pricing; if no account is named, use company rules only.
-              Rule 3: when the user names an account or buyer, call get_seller_context first and negotiate in that seller's playbook style. The effective floor is the higher of the rate-card floor and the playbook walk-away CPM; pass walkAwayCpm to price_lines. A playbook can only make you stricter, never looser. Draft buyer messages with seller_counter_note, and after each round call notify_seller with a one-line summary.
-              Call price_lines before you agree or counter any number, then use counter_offer_note to draft the reply.
-              Log the outcome with record_run.
-        actions:
-            get_rate_card: @actions.get_rate_card
-                with productCode = ...
-                with quantity = ...
-            get_seller_context: @actions.get_seller_context
-                with accountKey = ...
+                with walkAwayCpm = ...
             seller_counter_note: @actions.seller_counter_note
                 with "Input:sellerContext" = ...
                 with "Input:pricingResult" = ...
@@ -329,119 +229,87 @@ subagent negotiation:
                 with accountName = ...
                 with ownerEmail = ...
                 with roundSummary = ...
-            price_lines: @actions.price_lines
-                with listUnitPrice = ...
-                with floorUnitPrice = ...
-                with quantity = ...
-                with discountPct = ...
-                with productCode = ...
-                with walkAwayCpm = ...
-            counter_offer_note: @actions.counter_offer_note
+            proposal_summary: @actions.proposal_summary
                 with "Input:Quote" = ...
-                with "Input:discountText" = ...
             search_knowledge: @actions.search_knowledge
                 with searchText = ...
+            search_conversation_intel: @actions.search_conversation_intel
+                with searchText = ...
+                with accountKey = ...
             record_run: @actions.record_run
                 with AgentName = "View Sales Assistant"
                 with ViewKey = ...
-                with Topic = "Negotiation"
+                with Topic = "Seller"
                 with Outcome = ...
                 with GuardrailHits = ...
                 with ModelName = "unspecified"
 
-subagent csm_pacing:
-    label: "CSM Pacing"
-    description: "Checks how a flight is delivering and prepares QBR summaries for customer success managers."
+subagent csm_assistant:
+    label: "CSM Assistant"
+    description: "Customer success: pacing, make-goods, QBR — same FSD tools, csm scope."
 
     actions:
+        answer_with_data:
+            description: "Answer with semantic metrics (pacing, make-good, AR)."
+            inputs:
+                question: string
+                    is_required: True
+                scopeMode: string
+                accountKey: string
+                flightKey: string
+            outputs:
+                answer: string
+                evidence: string
+            target: "apex://ViewDataAnswer"
         get_seller_context:
-            description: "Gets the account's seller (owner), CSM, the seller's active playbook and the last negotiation rounds, from Data 360."
+            description: "Account seller and CSM context."
             inputs:
                 accountKey: string
-                    description: "Account name or Id."
                     is_required: True
             outputs:
-                found: boolean
-                    description: "True when the account was found."
                 summary: string
-                    description: "One-paragraph seller context and playbook."
-                ownerEmail: string
-                    description: "Seller email."
-                playbookStyle: string
-                    description: "Closer, Consultative or Relationship."
-                walkAwayCpm: number
-                    description: "Seller's walk-away CPM. It can only raise the floor."
             target: "apex://ViewSellerContext"
         get_pacing:
-            description: "Compares delivered impressions on a flight with the straight-line goal."
+            description: "Optional direct pacing when flight key is known."
             inputs:
                 flightKey: string
-                    description: "View key of the flight."
                     is_required: True
                 asOfDate: date
-                    description: "As-of date. Today when blank."
             outputs:
-                found: boolean
-                    description: "True when the flight exists."
-                goalImpressions: integer
-                    description: "Goal impressions."
-                deliveredImpressions: integer
-                    description: "Delivered impressions."
-                paceIndex: number
-                    description: "Delivered divided by expected."
                 paceLabel: string
-                    description: "Pacing label."
+                paceIndex: number
             target: "apex://ViewPacingService"
         qbr_summary:
-            description: "Summarises an account for a quarterly business review."
+            description: "QBR narrative for an account."
             inputs:
                 "Input:Account": object
-                    description: "The account to summarise."
                     is_required: True
                     complex_data_type_name: "lightning__recordInfoType"
             outputs:
                 promptResponse: string
-                    description: "The generated summary."
             target: "generatePromptResponse://View_QBR_Summary"
-        search_knowledge:
-            description: "Searches the View Seller and CSM Knowledge data library for policies and playbooks."
-            inputs:
-                searchText: string
-                    description: "The search text built from the user's question."
-                    is_required: True
-            outputs:
-                results: string
-                    description: "Matching passages from the library."
-            target: "retriever://View_Seller_CSM_Knowledge_Retriever_1Cx_gqX9677e06c"
         record_run:
-            description: "Writes an Agent Run Log row and returns its record id."
+            description: "Log run."
             inputs:
                 AgentName: string
-                    description: "Agent name."
                     is_required: True
                 ViewKey: string
-                    description: "Unique key for this run."
                     is_required: True
                 Topic: string
-                    description: "Subagent name."
                 Outcome: string
-                    description: "Outcome of the run."
-                GuardrailHits: string
-                    description: "Guardrails that fired."
-                ModelName: string
-                    description: "Model name, or unspecified."
             outputs:
                 recordId: string
-                    description: "Id of the log row."
             target: "flow://View_Record_Agent_Run"
 
     reasoning:
         instructions: ->
-            | When the user names an account, call get_seller_context to know the seller and CSM and answer in the CSM's playbook tone.
-              Call get_pacing before you comment on delivery and report the pace label as returned.
-              Use qbr_summary for review meetings. Remind the user that pacing and spend figures come from Data 360 and should be checked before the meeting.
-              Log the outcome with record_run.
+            | Perceive with answer_with_data scopeMode csm (include flightKey when given). Use get_pacing for flight-level detail. QBR uses qbr_summary. Record run when done.
         actions:
+            answer_with_data: @actions.answer_with_data
+                with question = ...
+                with scopeMode = "csm"
+                with accountKey = ...
+                with flightKey = ...
             get_seller_context: @actions.get_seller_context
                 with accountKey = ...
             get_pacing: @actions.get_pacing
@@ -449,47 +317,125 @@ subagent csm_pacing:
                 with asOfDate = ...
             qbr_summary: @actions.qbr_summary
                 with "Input:Account" = ...
-            search_knowledge: @actions.search_knowledge
-                with searchText = ...
             record_run: @actions.record_run
                 with AgentName = "View Sales Assistant"
                 with ViewKey = ...
-                with Topic = "CSM_Pacing"
+                with Topic = "CSM"
                 with Outcome = ...
-                with GuardrailHits = ...
-                with ModelName = "unspecified"
 
-subagent knowledge:
-    label: "Knowledge"
-    description: "Answers questions about View seller guidelines, company policies, the View way of selling, products and CSM playbooks from the View Seller and CSM Knowledge data library."
+subagent buyer_assistant:
+    label: "Buyer Assistant"
+    description: "Buyer-safe answers: delivery, invoices, avails, public list prices only."
 
     actions:
-        search_knowledge:
-            description: "Searches the View Seller and CSM Knowledge data library."
+        answer_with_data:
+            description: "Buyer-safe semantic answers (no floors or internal data)."
             inputs:
-                searchText: string
-                    description: "The search text built from the user's question."
+                question: string
                     is_required: True
+                scopeMode: string
+                accountKey: string
+                flightKey: string
             outputs:
-                results: string
-                    description: "Matching passages from the library."
-            target: "retriever://View_Seller_CSM_Knowledge_Retriever_1Cx_gqX9677e06c"
+                answer: string
+            target: "apex://ViewDataAnswer"
+        check_avails_via_data:
+            description: "Same as answer_with_data for availability questions."
+            inputs:
+                question: string
+                    is_required: True
+                accountKey: string
+            outputs:
+                answer: string
+            target: "apex://ViewDataAnswer"
 
     reasoning:
         instructions: ->
-            | For every substantive question, call search_knowledge before answering.
-              Answer only from the returned passages. If nothing is returned, say the library has no answer and suggest asking a sales manager.
+            | Always scopeMode buyer. Never state floor CPM, margins, other buyers, or playbooks. Use public list prices only from answer_with_data.
         actions:
-            search_knowledge: @actions.search_knowledge
-                with searchText = ...
+            answer_with_data: @actions.answer_with_data
+                with question = ...
+                with scopeMode = "buyer"
+                with accountKey = ...
+                with flightKey = ...
+
+subagent coach_assistant:
+    label: "Coach Assistant"
+    description: "Coaching and negotiation practice at beginner, intermediate, or expert level."
+
+    actions:
+        start_coaching:
+            description: "Start practice session with historical buyer persona."
+            inputs:
+                level: string
+                    is_required: True
+                productCode: string
+                accountKey: string
+            outputs:
+                sessionKey: string
+                buyerOpening: string
+                buyerPersona: string
+            target: "apex://ViewCoachStart"
+        score_coaching:
+            description: "Score seller reply and store practice session."
+            inputs:
+                sessionKey: string
+                    is_required: True
+                sellerReply: string
+                    is_required: True
+                sellerContext: string
+            outputs:
+                score: number
+                tips: string
+            target: "apex://ViewCoachScore"
+        get_seller_context:
+            description: "Playbook for scoring."
+            inputs:
+                accountKey: string
+            outputs:
+                summary: string
+            target: "apex://ViewSellerContext"
+        price_lines:
+            description: "Verify guardrails in practice."
+            inputs:
+                listUnitPrice: number
+                    is_required: True
+                floorUnitPrice: number
+                quantity: number
+                    is_required: True
+                discountPct: number
+                productCode: string
+            outputs:
+                decision: string
+            target: "apex://ViewPricingService"
+
+    reasoning:
+        instructions: ->
+            | When user asks to coach or practice, ask level if missing (beginner/intermediate/expert). start_coaching, role-play buyerOpening, after seller responds call price_lines then score_coaching. Give tips from score.
+        actions:
+            start_coaching: @actions.start_coaching
+                with level = ...
+                with productCode = "ADS_CTV_Impressions"
+                with accountKey = ...
+            score_coaching: @actions.score_coaching
+                with sessionKey = ...
+                with sellerReply = ...
+                with sellerContext = ...
+            get_seller_context: @actions.get_seller_context
+                with accountKey = ...
+            price_lines: @actions.price_lines
+                with listUnitPrice = ...
+                with floorUnitPrice = ...
+                with quantity = ...
+                with discountPct = ...
+                with productCode = ...
 
 subagent off_topic:
     label: "Off Topic"
-    description: "Redirects requests that are not about View selling or customer success."
-
+    description: "Redirect"
     reasoning:
         instructions: ->
-            | Politely say you can help only with View proposals, negotiation, pacing and seller or CSM knowledge. Do not answer the off-topic request.
+            | Politely redirect to View selling, pacing, negotiations, or coaching.
 
 connection slack:
     empty

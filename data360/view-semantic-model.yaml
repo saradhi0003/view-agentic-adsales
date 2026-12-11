@@ -1,0 +1,108 @@
+# View Ad Sales semantic model (version 1.0.0)
+# Deploy: replicate in Tableau Semantics / Data Cloud semantic data model UI per docs/fsd-semantic-agent.md.
+# Metadata API: semantic data models are not in this repo's sf deploy path (API 64); this file is the source of truth.
+
+version: "1.0.0"
+name: View_Ad_Sales_Semantic
+description: Unified metrics over Data 360 DMOs and org-local agent objects. No CRM copy into orgfarm.
+
+logical_tables:
+  account:
+    dmo: Account_ViewRC__dlm
+    keys: [Id__c]
+    attributes: [Name__c, OwnerId__c, CSM_c__c, Industry__c]
+  insertion_order:
+    dmo: Insertion_Order_c_ViewRC__dlm
+    keys: [Id__c, View_Key_c__c]
+    attributes: [AccountId__c, Status__c, Total_Amount_c__c]
+  flight:
+    dmo: Flight_c_devsaradhi__dlm
+    fallback_object: Flight__c
+    keys: [View_Key__c]
+    attributes: [Goal_Impressions__c, Start_Date__c, End_Date__c, Insertion_Order__c]
+  delivery_daily:
+    dmo: Delivery_Daily_c_devsaradhi__dlm
+    fallback_object: Delivery_Daily__c
+    keys: [View_Key__c]
+    attributes: [Flight__c, Impressions__c, Spend__c, Delivery_Date__c]
+  invoice:
+    dmo: Invoice_c_ViewRC__dlm
+    fallback_object: Invoice__c
+    keys: [View_Key__c]
+    attributes: [Bill_To_Account__c, Amount__c, Due_Date__c, Status__c, Invoice_Date__c]
+  agent_run:
+    object: Agent_Run_Log__c
+    keys: [View_Key__c]
+    attributes: [Topic__c, Outcome__c, Input__c, Guardrail_Hits__c, CreatedDate]
+  seller_playbook:
+    dmo: Seller_Playbook_c_ViewRC__dlm
+    keys: [User_c__c, Role_c__c]
+    attributes: [Style_c__c, Walk_Away_CPM_c__c, Max_Discount_Pct_c__c, Active_c__c]
+  rate_card:
+    object: View_Rate_Card__mdt
+    keys: [DeveloperName]
+    attributes: [Product_Code__c, List_Unit_Price__c, Floor_Unit_Price__c, Unit_Label__c]
+  buyer_request:
+    external: supabase.buyer_requests
+    description: Optional; ad-server/DSP buyer RFP rows (see supabase/README.md)
+
+relationships:
+  - from: insertion_order.AccountId__c
+    to: account.Id__c
+  - from: flight.Insertion_Order__c
+    to: insertion_order.Id__c
+  - from: delivery_daily.Flight__c
+    to: flight.Id
+  - from: invoice.Bill_To_Account__c
+    to: account.Id
+
+metrics:
+  pacing_pct:
+    label: Pacing percent
+    formula: delivered_impressions / expected_impressions_to_date * 100
+    sources: [delivery_daily, flight]
+    grain: flight
+  delivered_spend:
+    label: Delivered spend
+    formula: SUM(delivery_daily.Spend__c)
+    grain: flight, account
+  ecpm:
+    label: Effective CPM
+    formula: delivered_spend / delivered_impressions * 1000
+    grain: flight
+  discount_pct_off_list:
+    label: Discount percent off list
+    formula: (list_unit - net_unit) / list_unit * 100
+    sources: [rate_card, agent_run]
+  win_rate:
+    label: Negotiation win rate
+    formula: COUNT(agent_run WHERE Outcome contains accept) / COUNT(agent_run WHERE Topic = Negotiation)
+    grain: seller, account
+  rounds_to_close:
+    label: Rounds to close
+    formula: COUNT(agent_run negotiation rounds per View_Key until accept)
+    grain: deal
+  make_good_exposure:
+    label: Make-good exposure
+    formula: COUNT(flights WHERE pacing_pct < 90)
+    grain: account
+  ar_overdue:
+    label: AR overdue
+    formula: SUM(invoice.Amount__c WHERE Due_Date__c < TODAY AND Status != Paid)
+    grain: account
+  avails_impressions:
+    label: Available impressions
+    formula: external forecast (supabase avails_forecast)
+    grain: product, date_range
+    buyer_safe: true
+
+access_policies:
+  internal_seller:
+    account_filter: account.OwnerId__c IN :visibleOwnerIds
+  internal_csm:
+    account_filter: account.CSM_c__c IN :visibleUserIds OR account.OwnerId__c IN :teamOwnerIds
+  internal_manager:
+    account_filter: account.OwnerId__c IN :teamOwnerIds
+  buyer_safe:
+    allowed_entities: [delivery_daily, invoice, rate_card_public_list]
+    deny_fields: [Floor_Unit_Price__c, seller_playbook, walk_away, margin, internal_notes]
