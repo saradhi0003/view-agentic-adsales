@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-05",
+  "rows": [
+    {
+      "delivery_id": "FL0001-2026-02-01",
+      "flight_id": "FL0001",
+      "ad_server_line_item_id": "LI-80000",
+      "order_id": "IO010",
+      "product_code": "ADS_CTV_Impressions",
+      "delivery_date": "2026-02-01T00:00:00Z",
+      "impressions": 96383,
+      "clicks": 210,
+      "completed_views": 65476,
+      "viewable_impressions": 55988,
+      "spend": 3440.87
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "description": "Create a deal on the SSP.",
+  "properties": {
+    "dealId": {
+      "type": "string",
+      "description": "Deal id."
+    },
+    "name": {
+      "type": "string",
+      "description": "Deal name."
+    },
+    "type": {
+      "type": "string",
+      "description": "PMP or Programmatic Guaranteed."
+    },
+    "auctionType": {
+      "type": "string",
+      "description": "FIXED_PRICE or PRIVATE_AUCTION."
+    },
+    "floorCpm": {
+      "type": "string",
+      "description": "Decimal string with two places, such as 35.70."
+    },
+    "currencyCode": {
+      "type": "string",
+      "description": "ISO currency."
+    },
+    "startDate": {
+      "type": "string",
+      "description": "Start.",
+      "format": "date"
+    },
+    "endDate": {
+      "type": "string",
+      "description": "End.",
+      "format": "date"
+    },
+    "buyerSeats": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "dealId",
+    "type",
+    "floorCpm"
+  ]
+}

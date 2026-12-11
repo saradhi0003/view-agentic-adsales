@@ -1,0 +1,60 @@
+{
+  "parent": {
+    "productCode": "ADS_Election_Season_Package_NEW",
+    "name": "Election Season Package",
+    "fields": {
+      "SBQQ__ConfigurationType__c": "Allowed",
+      "SBQQ__ConfigurationEvent__c": "Always",
+      "SBQQ__OptionLayout__c": "Sections"
+    }
+  },
+  "childBundle": {
+    "productCode": "ADS_Data_Insights_Bundle_NEW",
+    "name": "Data and Insights Bundle",
+    "fields": {
+      "SBQQ__ConfigurationType__c": "Allowed",
+      "SBQQ__ConfigurationEvent__c": "Always",
+      "SBQQ__OptionLayout__c": "Sections",
+      "SBQQ__SubscriptionPricing__c": "Fixed Price",
+      "SBQQ__SubscriptionTerm__c": "12"
+    }
+  },
+  "features": [
+    {
+      "viewKey": "FEAT-ELECTION-PACKAGE",
+      "name": "Package",
+      "parentProductCode": "ADS_Election_Season_Package_NEW",
+      "number": 10
+    },
+    {
+      "viewKey": "FEAT-INSIGHTS",
+      "name": "Insights",
+      "parentProductCode": "ADS_Data_Insights_Bundle_NEW",
+      "number": 10
+    }
+  ],
+  "options": [
+    {
+      "viewKey": "OPT-ELECTION-INSIGHTS",
+      "parentProductCode": "ADS_Election_Season_Package_NEW",
+      "featureKey": "FEAT-ELECTION-PACKAGE",
+      "optionProductCode": "ADS_Data_Insights_Bundle_NEW",
+      "number": 10,
+      "required": true,
+      "selected": true,
+      "type": "Component",
+      "nested": true
+    },
+    {
+      "viewKey": "OPT-INSIGHTS-DASHBOARD",
+      "parentProductCode": "ADS_Data_Insights_Bundle_NEW",
+      "featureKey": "FEAT-INSIGHTS",
+      "optionProductCode": "ADS_Attribution_Dashboard_License",
+      "number": 10,
+      "required": true,
+      "selected": true,
+      "type": "Component",
+      "nested": false
+    }
+  ]
+}

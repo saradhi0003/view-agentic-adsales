@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "description": "Daily delivery report. Row shape matches data/csv/delivery_daily.csv.",
+  "properties": {
+    "date": {
+      "type": "string",
+      "description": "Report date.",
+      "format": "date"
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "required": [
+    "rows"
+  ]
+}

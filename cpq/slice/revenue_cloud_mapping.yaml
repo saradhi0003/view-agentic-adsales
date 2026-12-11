@@ -1,0 +1,31 @@
+# Phase 1 slice, CPQ record to Revenue Cloud equivalent.
+# Object names below are the ones used by Product Catalog Management,
+# Salesforce Pricing, and Dynamic Revenue Orchestrator. Menu labels move.
+# Anything marked to-verify should be checked in the target org before a demo.
+
+slice: view-phase-1
+rows:
+  - cpq: "Product2 ADS_CTV_Impressions with Subscription Pricing = Fixed Price, term 1, billing frequency Monthly, price dimension Month"
+    revenue_cloud: "Product selling model with a monthly term, and a quote ramp (sales transaction ramp segments) for each flight month"
+    api: "ProductSellingModel and quote ramp segments. Connect API shape is to-verify."
+    phase_1: "Click path in docs/revenue-cloud-mapping.md. No Connect call in this repo."
+  - cpq: "SBQQ__ProductOption__c nested: Election Season Package contains Data and Insights Bundle, which contains the dashboard license"
+    revenue_cloud: "ProductRelatedComponent. The child product is itself a bundle (it has its own components). Relationship type Bundle."
+    api: "Product Catalog Management product-related-component records. Exact Connect path is to-verify."
+    phase_1: "Documented. Script prints the component list and does not call PCM."
+  - cpq: "SBQQ__BlockPrice__c on Homepage Takeover, tiers 1-2 / 3-6 / 7+ days"
+    revenue_cloud: "Price Adjustment Schedule with tiers, or a volume element inside a pricing procedure"
+    api: "Salesforce Pricing adjustment schedule. Procedure element type is to-verify."
+    phase_1: "Tiers are in cpq/slice/block_prices.json. Recreate them on the pricing procedure."
+  - cpq: "SBQQ__PriceRule__c Floor CPM CTV caps discount at 20 percent"
+    revenue_cloud: "Pricing procedure element that calls ViewPricingService, or a minimum price of 80 percent of list on the CTV price book entry"
+    api: "Apex element inside a pricing procedure is to-verify. The Apex class itself deploys with force-app/main."
+    phase_1: "Use the Apex class. Do not rely on a prompt to hold the floor."
+  - cpq: "Approval condition View_Max_Discount_Pct__c >= 15"
+    revenue_cloud: "Approval submission or a record-triggered flow that creates a task for the deal desk. Not an automatic accept."
+    api: "Standard approvals. Advanced Approvals (sbaa) is optional and not required for this slice."
+    phase_1: "Click path. No approval-process metadata, because it needs a real user."
+  - cpq: "Required option on the nested bundle"
+    revenue_cloud: "Configurator constraint rule: Election Season Package requires Data and Insights Bundle"
+    api: "Constraint engine rule. Metadata type is to-verify."
+    phase_1: "Written as a constraint in docs/revenue-cloud-mapping.md."

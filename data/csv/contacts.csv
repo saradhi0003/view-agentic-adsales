@@ -1,0 +1,57 @@
+ContactKey,AccountKey,FirstName,LastName,Title,Email,Role
+C001,A003,Avery,Turner,Account Director,avery.turner1@example.test,Decision Maker
+C002,A003,Rowan,Hayes,Media Buyer,rowan.hayes2@example.test,Influencer
+C003,A004,Riley,Foster,Media Buyer,riley.foster3@example.test,Influencer
+C004,A004,Parker,Gray,Account Director,parker.gray4@example.test,Decision Maker
+C005,A005,Parker,Bennett,Media Director,parker.bennett5@example.test,Decision Maker
+C006,A005,Quinn,Ward,Programmatic Lead,quinn.ward6@example.test,Influencer
+C007,A006,Avery,Price,Media Buyer,avery.price7@example.test,Influencer
+C008,A006,Casey,Cole,Media Director,casey.cole8@example.test,Decision Maker
+C009,A007,Riley,Blake,Media Buyer,riley.blake9@example.test,Influencer
+C010,A007,Skyler,Young,Programmatic Lead,skyler.young10@example.test,Influencer
+C011,A008,Rowan,Hughes,Media Director,rowan.hughes11@example.test,Decision Maker
+C012,A008,Skyler,Hayes,Account Director,skyler.hayes12@example.test,Decision Maker
+C013,A009,Jordan,Foster,AP Manager,jordan.foster13@example.test,Billing
+C014,A009,Emerson,Stone,Brand Manager,emerson.stone14@example.test,Influencer
+C015,A010,Parker,Reyes,Marketing Director,parker.reyes15@example.test,Influencer
+C016,A010,Jamie,Cole,CMO,jamie.cole16@example.test,Decision Maker
+C017,A011,Casey,Bennett,AP Manager,casey.bennett17@example.test,Billing
+C018,A011,Morgan,Ward,CMO,morgan.ward18@example.test,Decision Maker
+C019,A012,Drew,Price,Marketing Director,drew.price19@example.test,Influencer
+C020,A012,Emerson,Stone,AP Manager,emerson.stone20@example.test,Billing
+C021,A013,Morgan,Bennett,AP Manager,morgan.bennett21@example.test,Billing
+C022,A013,Quinn,Reyes,Brand Manager,quinn.reyes22@example.test,Influencer
+C023,A014,Rowan,Park,CMO,rowan.park23@example.test,Decision Maker
+C024,A014,Taylor,Turner,AP Manager,taylor.turner24@example.test,Billing
+C025,A015,Jamie,Stone,Brand Manager,jamie.stone25@example.test,Influencer
+C026,A015,Jordan,Price,Marketing Director,jordan.price26@example.test,Influencer
+C027,A016,Avery,Shaw,AP Manager,avery.shaw27@example.test,Billing
+C028,A016,Casey,Shaw,Marketing Director,casey.shaw28@example.test,Influencer
+C029,A017,Reese,Park,CMO,reese.park29@example.test,Decision Maker
+C030,A017,Parker,Cole,Marketing Director,parker.cole30@example.test,Influencer
+C031,A018,Riley,Park,Marketing Director,riley.park31@example.test,Influencer
+C032,A018,Casey,Price,AP Manager,casey.price32@example.test,Billing
+C033,A019,Alex,Ward,Brand Manager,alex.ward33@example.test,Influencer
+C034,A019,Emerson,Ward,AP Manager,emerson.ward34@example.test,Billing
+C035,A020,Skyler,Bennett,Marketing Director,skyler.bennett35@example.test,Influencer
+C036,A020,Quinn,Cole,AP Manager,quinn.cole36@example.test,Billing
+C037,A021,Casey,Blake,CMO,casey.blake37@example.test,Decision Maker
+C038,A021,Parker,Shaw,Marketing Director,parker.shaw38@example.test,Influencer
+C039,A022,Riley,Young,Brand Manager,riley.young39@example.test,Influencer
+C040,A022,Taylor,Shaw,CMO,taylor.shaw40@example.test,Decision Maker
+C041,A023,Riley,Reyes,CMO,riley.reyes41@example.test,Decision Maker
+C042,A023,Alex,Park,Marketing Director,alex.park42@example.test,Influencer
+C043,A024,Morgan,Hughes,Marketing Director,morgan.hughes43@example.test,Influencer
+C044,A024,Morgan,Cole,Brand Manager,morgan.cole44@example.test,Influencer
+C045,A025,Reese,Reyes,Media Director,reese.reyes45@example.test,Decision Maker
+C046,A025,Rowan,Park,Account Director,rowan.park46@example.test,Decision Maker
+C047,A026,Parker,Reyes,Media Buyer,parker.reyes47@example.test,Influencer
+C048,A026,Quinn,Bennett,Media Director,quinn.bennett48@example.test,Decision Maker
+C049,A027,Rowan,Stone,Programmatic Lead,rowan.stone49@example.test,Influencer
+C050,A027,Jamie,Foster,Account Director,jamie.foster50@example.test,Decision Maker
+C051,A028,Casey,Price,Media Buyer,casey.price51@example.test,Influencer
+C052,A028,Parker,Turner,Programmatic Lead,parker.turner52@example.test,Influencer
+C053,A029,Emerson,Shaw,Programmatic Lead,emerson.shaw53@example.test,Influencer
+C054,A029,Avery,Park,Media Buyer,avery.park54@example.test,Influencer
+C055,A030,Jordan,Hayes,Media Buyer,jordan.hayes55@example.test,Influencer
+C056,A030,Alex,Stone,Media Director,alex.stone56@example.test,Decision Maker

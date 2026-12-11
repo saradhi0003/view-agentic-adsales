@@ -1,0 +1,13 @@
+{
+  "dealId": "VIEW-PR-1001",
+  "name": "Example programmatic guaranteed deal",
+  "type": "Programmatic Guaranteed",
+  "auctionType": "FIXED_PRICE",
+  "floorCpm": "26.00",
+  "currencyCode": "USD",
+  "startDate": "2026-10-01",
+  "endDate": "2026-12-31",
+  "buyerSeats": [
+    "seat-123"
+  ]
+}

@@ -1,0 +1,61 @@
+QuoteKey,OpportunityKey,AccountKey,Primary,Status,StartDate,EndDate,NetAmount,MaxLineDiscountPct,ApprovalRequired,ApprovalLevel,QuoteType
+Q001,O001,A022,true,In Review,2026-08-01,2026-09-30,276500.0,15,true,Sales Director,Quote
+Q002,O002,A021,true,Approved,2026-08-01,2026-11-29,23800.0,15,true,Sales Director,Quote
+Q003,O003,A009,true,In Review,2026-07-01,2026-09-29,150500.0,5,false,,Quote
+Q004,O004,A015,true,Rejected,2026-06-01,2026-08-30,141800.0,15,true,Sales Director,Renewal
+Q005,O005,A011,true,Rejected,2026-01-01,2026-05-01,132500.0,10,false,,Quote
+Q006,O006,A009,true,Approved,2026-04-01,2026-05-31,66500.0,5,false,,Quote
+Q007,O007,A012,true,Approved,2026-08-01,2026-11-29,77490.0,22,true,Finance + VP,Renewal
+Q008,O008,A012,true,In Review,2026-05-01,2026-08-29,25200.0,10,false,,Quote
+Q009,O009,A015,true,Approved,2026-10-01,2026-11-30,173160.0,22,true,Finance + VP,Quote
+Q010,O010,A022,true,Accepted,2026-02-01,2026-05-02,367200.0,15,true,Sales Director,Renewal
+Q011,O011,A023,true,In Review,2026-07-01,2026-10-29,146500.0,0,false,,Quote
+Q012,O012,A022,true,Accepted,2026-06-01,2026-07-31,20300.0,15,true,Sales Director,Quote
+Q013,O013,A027,true,Accepted,2026-06-01,2026-07-31,123003.5,0,false,,Quote
+Q014,O014,A015,true,Accepted,2026-05-01,2026-06-30,166100.0,22,true,Finance + VP,Renewal
+Q015,O015,A025,true,Approved,2026-02-01,2026-06-01,94750.0,0,false,,Quote
+Q016,O016,A024,true,Rejected,2026-01-01,2026-05-01,123500.0,15,true,Sales Director,Quote
+Q017,O017,A018,true,Accepted,2026-08-01,2026-11-29,228003.5,0,false,,Renewal
+Q018,O018,A019,true,Accepted,2026-08-01,2026-09-30,186500.0,10,false,,Renewal
+Q019,O019,A015,true,Accepted,2026-02-01,2026-05-02,102000.0,0,false,,Quote
+Q020,O020,A027,true,Accepted,2026-02-01,2026-04-02,126500.0,10,false,,Quote
+Q021,O021,A009,true,In Review,2026-05-01,2026-06-30,319500.0,5,false,,Quote
+Q022,O022,A024,true,Rejected,2026-08-01,2026-10-30,72000.0,0,false,,Renewal
+Q023,O023,A012,true,Draft,2026-07-01,2026-09-29,63300.0,22,true,Finance + VP,Amendment
+Q024,O024,A016,true,In Review,2026-09-01,2026-11-30,54600.0,22,true,Finance + VP,Amendment
+Q025,O025,A023,true,Accepted,2026-10-01,2027-01-29,91220.0,22,true,Finance + VP,Amendment
+Q026,O026,A012,true,Draft,2026-04-01,2026-07-30,63250.0,0,false,,Renewal
+Q027,O027,A014,true,In Review,2026-07-01,2026-08-30,133750.0,0,false,,Amendment
+Q028,O028,A018,true,Rejected,2026-02-01,2026-04-02,123500.0,15,true,Sales Director,Quote
+Q029,O029,A016,true,In Review,2026-05-01,2026-08-29,86700.0,22,true,Finance + VP,Quote
+Q030,O030,A023,true,In Review,2026-08-01,2026-10-30,95500.0,0,false,,Renewal
+Q031,O031,A011,true,Draft,2026-07-01,2026-08-30,140000.0,0,false,,Renewal
+Q032,O032,A027,true,In Review,2026-05-01,2026-08-29,38115.0,22,true,Finance + VP,Quote
+Q033,O033,A014,true,Accepted,2026-08-01,2026-10-30,123003.5,0,false,,Quote
+Q034,O034,A019,true,In Review,2026-03-01,2026-05-30,228003.5,0,false,,Renewal
+Q035,O035,A021,true,Approved,2026-08-01,2026-09-30,180500.0,10,false,,Quote
+Q036,O036,A009,true,Rejected,2026-07-01,2026-10-29,240000.0,0,false,,Quote
+Q037,O037,A023,true,Approved,2026-04-01,2026-06-30,63000.0,10,false,,Renewal
+Q038,O038,A024,true,Draft,2026-01-01,2026-05-01,73750.0,0,false,,Quote
+Q039,O039,A016,true,In Review,2026-08-01,2026-11-29,74000.0,0,false,,Quote
+Q040,O040,A024,true,Rejected,2026-04-01,2026-05-31,59500.0,15,true,Sales Director,Amendment
+Q041,O041,A028,true,Draft,2026-02-01,2026-05-02,141240.0,22,true,Finance + VP,Renewal
+Q042,O042,A018,true,Accepted,2026-10-01,2026-12-30,38115.0,22,true,Finance + VP,Amendment
+Q043,O043,A020,true,Accepted,2026-09-01,2026-10-31,123003.5,0,false,,Amendment
+Q044,O044,A016,true,Accepted,2026-04-01,2026-07-30,280500.0,15,true,Sales Director,Amendment
+Q045,O045,A013,true,Rejected,2026-01-01,2026-04-01,140000.0,0,false,,Quote
+Q046,O046,A025,true,Rejected,2026-01-01,2026-03-02,228003.5,0,false,,Quote
+Q047,O047,A024,true,Accepted,2026-06-01,2026-08-30,74500.0,0,false,,Amendment
+Q048,O048,A019,true,Rejected,2026-09-01,2026-12-30,26600.0,5,false,,Quote
+Q049,O049,A016,true,Draft,2026-07-01,2026-10-29,20350.0,15,true,Sales Director,Quote
+Q050,O050,A010,true,Accepted,2026-01-01,2026-03-02,174500.0,15,true,Sales Director,Renewal
+Q051,O051,A016,true,Accepted,2026-10-01,2027-01-29,54000.0,0,false,,Quote
+Q052,O052,A028,true,In Review,2026-08-01,2026-10-30,165000.0,0,false,,Quote
+Q053,O053,A009,true,Rejected,2026-05-01,2026-08-29,429000.0,15,true,Sales Director,Quote
+Q054,O054,A023,true,Accepted,2026-04-01,2026-06-30,157600.0,5,false,,Amendment
+Q055,O055,A027,true,Accepted,2026-10-01,2026-12-30,89000.0,0,false,,Renewal
+Q056,O056,A009,true,Draft,2026-10-01,2026-12-30,77490.0,22,true,Finance + VP,Amendment
+Q057,O057,A015,true,Accepted,2026-03-01,2026-04-30,128000.0,0,false,,Quote
+Q058,O058,A020,true,Draft,2026-02-01,2026-04-02,300500.0,10,false,,Renewal
+Q059,O059,A026,true,Accepted,2026-09-01,2026-11-30,40550.0,15,true,Sales Director,Renewal
+Q060,O060,A019,true,Approved,2026-08-01,2026-11-29,102000.0,0,false,,Quote

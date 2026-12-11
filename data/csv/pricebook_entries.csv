@@ -1,0 +1,23 @@
+PricebookName,ProductCode,UnitPrice,FloorPrice,IsActive,CurrencyIsoCode
+AdSales Rate Card – Always-On 2026,ADS_CTV_Impressions,42.0,33.6,true,USD
+AdSales Rate Card – Always-On 2026,ADS_Display_Impressions,12.0,9.6,true,USD
+AdSales Rate Card – Always-On 2026,ADS_Video_Impressions,24.0,19.2,true,USD
+AdSales Rate Card – Always-On 2026,ADS_Native_Impressions,15.0,12.0,true,USD
+AdSales Rate Card – Always-On 2026,ADS_Linear_Spots,1800.0,1440.0,true,USD
+AdSales Rate Card – Always-On 2026,ADS_Tentpole_Sponsorship_MDQ,25000.0,20000.0,true,USD
+AdSales Rate Card – Always-On 2026,ADS_Streaming_Minutes_Overage,3.5,2.8,true,USD
+AdSales Rate Card – Always-On 2026,ADS_Attribution_Dashboard_License,1500.0,1200.0,true,USD
+AdSales Rate Card – Always-On 2026,ADS_Audience_Data_Segment,3.0,2.4,true,USD
+AdSales Rate Card – Always-On 2026,ADS_Brand_Lift_Study,8000.0,6400.0,true,USD
+AdSales Rate Card – Always-On 2026,ADS_Creative_Production,5000.0,4000.0,true,USD
+AdSales Rate Card – Always-On 2026,ADS_PMP_Deal_Access,18.0,14.4,true,USD
+AdSales Rate Card – Always-On 2026,ADS_PG_Deal,28.0,22.4,true,USD
+AdSales Rate Card – Always-On 2026,ADS_Homepage_Takeover,12000.0,9600.0,true,USD
+AdSales Rate Card – Always-On 2026,ADS_Newsletter_Sponsorship,2500.0,2000.0,true,USD
+AdSales Rate Card – Always-On 2026,ADS_Podcast_Audio_Impressions,20.0,16.0,true,USD
+AdSales Rate Card – Always-On 2026,ADS_Measurement_Addon,0.5,0.4,true,USD
+AdSales Rate Card – Always-On 2026,ADS_Brand_Safety_Addon,0.4,0.32,true,USD
+AdSales Rate Card – Always-On 2026,ADS_CTV_ALWAYS_ON_BUNDLE,0.0,0.0,true,USD
+AdSales Rate Card – Always-On 2026,ADS_Omnichannel_Campaign_Bundle,0.0,0.0,true,USD
+AdSales Rate Card – Always-On 2026,ADS_Election_Season_Package_NEW,0.0,0.0,true,USD
+AdSales Rate Card – Always-On 2026,ADS_Data_Insights_Bundle_NEW,0.0,0.0,true,USD

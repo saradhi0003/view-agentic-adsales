@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "description": "Ad server order, created.",
+  "properties": {
+    "adServerOrderId": {
+      "type": "string",
+      "description": "Ad server id."
+    },
+    "externalOrderId": {
+      "type": "string",
+      "description": "View key."
+    },
+    "name": {
+      "type": "string",
+      "description": "Order name."
+    },
+    "status": {
+      "type": "string",
+      "description": "Status."
+    }
+  },
+  "required": [
+    "adServerOrderId",
+    "status"
+  ]
+}

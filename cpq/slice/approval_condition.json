@@ -1,0 +1,12 @@
+{
+  "name": "Discount at or above 15 percent",
+  "object": "SBQQ__Quote__c",
+  "field": "View_Max_Discount_Pct__c",
+  "operator": "greater or equal",
+  "value": 15,
+  "entryCriteria": "View_Max_Discount_Pct__c >= 15",
+  "approver": "Deal desk",
+  "action": "Do not auto-accept the quote. A person approves or rejects it.",
+  "advancedApprovalsPackage": "sbaa",
+  "note": "Advanced Approvals is a separate package. This repo does not deploy an approval process, because a deploy needs a real approver user. Use the click path in docs/cpq-slice.md."
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "description": "Line item, created.",
+  "properties": {
+    "lineItemId": {
+      "type": "string",
+      "description": "Ad server line id."
+    },
+    "externalLineId": {
+      "type": "string",
+      "description": "View flight key."
+    },
+    "status": {
+      "type": "string",
+      "description": "READY."
+    }
+  },
+  "required": [
+    "lineItemId",
+    "status"
+  ]
+}
