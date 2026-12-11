@@ -68,7 +68,7 @@ sf org login web --alias view-af
 ./scripts/deploy.sh agentforce view-af
 sf org assign permset --name View_Ad_Sales --target-org view-af
 sf org assign permset --name View_Integration --target-org view-af
-./scripts/load/load_agentforce.sh --target-org view-af
+# No seed data load here. Data 360 unifies data from the CPQ and Revenue Cloud orgs.
 ```
 
 Apex tests, in the org:
