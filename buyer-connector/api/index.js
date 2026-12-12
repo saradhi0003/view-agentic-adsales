@@ -94,6 +94,90 @@ async function sbSendLink(email, redirectTo) {
   return r.ok;
 }
 
+// ---------- Gmail SMTP (implicit TLS, port 465) ----------
+import tls from 'node:tls';
+function smtpSend({ to, subject, html }) {
+  const user = process.env.GMAIL_SMTP_USER || 'raghu@invalid';
+  const pass = (process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, '');
+  return new Promise((resolve, reject) => {
+    if (!process.env.GMAIL_APP_PASSWORD) return reject(new Error('smtp_not_configured'));
+    const sock = tls.connect({ host: 'smtp.gmail.com', port: 465, servername: 'smtp.gmail.com' });
+    sock.setTimeout(15000, () => { sock.destroy(); reject(new Error('smtp_timeout')); });
+    let buf = '';
+    const waiters = [];
+    sock.on('data', (d) => {
+      buf += d.toString();
+      // a reply ends with a line "NNN text"
+      const lines = buf.split('\r\n');
+      for (let i = 0; i < lines.length - 1; i++) {
+        if (/^\d{3} /.test(lines[i])) {
+          const code = parseInt(lines[i].slice(0, 3), 10);
+          buf = lines.slice(i + 1).join('\r\n');
+          const w = waiters.shift();
+          if (w) w(code);
+          break;
+        }
+      }
+    });
+    sock.on('error', (e) => reject(new Error('smtp_socket_' + (e.code || 'error'))));
+    const reply = () => new Promise((r) => waiters.push(r));
+    const send = (s) => sock.write(s + '\r\n');
+    const expect = async (want, step) => {
+      const c = await reply();
+      if (c !== want) throw new Error('smtp_' + step + '_' + c);
+    };
+    (async () => {
+      try {
+        await expect(220, 'greet');
+        send('EHLO view-buyer-connector'); await expect(250, 'ehlo');
+        send('AUTH LOGIN'); await expect(334, 'auth');
+        send(Buffer.from(user).toString('base64')); await expect(334, 'user');
+        send(Buffer.from(pass).toString('base64')); await expect(235, 'pass');
+        send('MAIL FROM:<' + user + '>'); await expect(250, 'from');
+        send('RCPT TO:<' + to + '>'); await expect(250, 'rcpt');
+        send('DATA'); await expect(354, 'data');
+        const b64 = Buffer.from(html, 'utf8').toString('base64').replace(/(.{76})/g, '$1\r\n');
+        const msg = [
+          'From: View Seller Desk <' + user + '>',
+          'To: <' + to + '>',
+          'Subject: ' + subject,
+          'MIME-Version: 1.0',
+          'Content-Type: text/html; charset=utf-8',
+          'Content-Transfer-Encoding: base64',
+          'Date: ' + new Date().toUTCString(),
+          '',
+          b64,
+          '.',
+        ].join('\r\n');
+        sock.write(msg + '\r\n'); await expect(250, 'queued');
+        send('QUIT');
+        sock.end();
+        resolve(true);
+      } catch (e) {
+        sock.destroy();
+        reject(e);
+      }
+    })();
+  });
+}
+const escHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+async function sendSignInEmail(to, link) {
+  const html = '<div style="font:16px system-ui,Arial;color:#111"><p>Use this link to sign in to the View seller desk. It works once and expires soon.</p><p><a href="' + escHtml(link) + '" style="display:inline-block;background:#111;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none">Sign in to View</a></p><p style="color:#666;font-size:13px">If you did not request this, you can ignore this email.</p></div>';
+  await smtpSend({ to, subject: 'Your View sign-in link', html });
+}
+async function sbGenerateLink(email, redirectTo) {
+  const r = await fetch(sbUrl() + '/auth/v1/admin/generate_link', {
+    method: 'POST',
+    headers: { ...sec(), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ type: 'magiclink', email, redirect_to: redirectTo }),
+  });
+  if (!r.ok) throw new Error('generate_link_' + r.status);
+  const j = await r.json();
+  const link = j.action_link || (j.properties && j.properties.action_link);
+  if (!link) throw new Error('generate_link_no_link');
+  return link;
+}
+
 // ---------- Agent API ----------
 let cached = { token: null, exp: 0 };
 async function sfToken() {
@@ -328,8 +412,12 @@ export default async function handler(req, res) {
         const user = email ? await sbUserByEmail(email) : null;
         if (user && (await sbBuyer(user))) {
           try {
-            await sbSendLink(email, base() + '/auth/callback?ctx=' + encodeURIComponent(form.ctx));
-          } catch {}
+            const link = await sbGenerateLink(email, base() + '/auth/callback?ctx=' + encodeURIComponent(form.ctx));
+            await sendSignInEmail(email, link);
+          } catch (e) {
+            console.error('sign-in email failed:', String(e && e.message).slice(0, 80));
+            return html(502, page('Email not sent', '<h2>We could not send your sign-in email</h2><p>Please try again in a minute. If it keeps failing, contact View.</p>'));
+          }
         }
         return html(200, page('Check your email', '<h2>Check your email</h2><p>If <b>' + esc(email) + '</b> is registered with View, we sent a sign-in link. Open it on this device to finish connecting.</p><small>The link works once and expires soon.</small>'));
       }
