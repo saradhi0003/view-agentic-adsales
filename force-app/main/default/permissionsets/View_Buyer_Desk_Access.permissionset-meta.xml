@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>View Buyer Desk Access</label>
+    <description>Buyer-safe Apex for the customer-facing View Buyer Desk agent user. No object access to floors, playbooks or other buyers.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <classAccesses><apexClass>ViewBuyerQuote</apexClass><enabled>true</enabled></classAccesses>
+    <classAccesses><apexClass>ViewGetRateCard</apexClass><enabled>true</enabled></classAccesses>
+    <classAccesses><apexClass>ViewPricingService</apexClass><enabled>true</enabled></classAccesses>
+</PermissionSet>
