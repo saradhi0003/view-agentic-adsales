@@ -1,0 +1,236 @@
+/**
+ * Delivery and Pacing specialist for the View Sales Assistant orchestrator.
+ * Reads view_delivery_log, view_measurement and makegood through ViewEngineData and explains the
+ * pacing it finds: percent, cause, and an in-kind make-good proposal in impressions.
+ *
+ * Money guardrail: this action never computes a credit, refund or any currency amount. The credit
+ * action (ViewMakegoodCredit) is not built and needs Raghu's OK first.
+ */
+public with sharing class ViewOpsPacing {
+    public static final Decimal BEHIND_BELOW = 90;
+    public static final Decimal AHEAD_ABOVE = 110;
+    public static final Decimal MEASUREMENT_GAP_FLAG_PCT = 5;
+    public static final Decimal LOW_VIEWABILITY_PCT = 70;
+    public static final Decimal HIGH_FREQUENCY = 4;
+
+    public class Req {
+        @InvocableVariable(required=true label='Line or flight key' description='View key of the line item, e.g. F0101')
+        public String lineKey;
+        @InvocableVariable(label='Account name or key')
+        public String accountKey;
+        @InvocableVariable(label='As-of date' description='Delivery on or before this date. Defaults to today.')
+        public Date asOfDate;
+    }
+
+    public class Res {
+        @InvocableVariable public Boolean found;
+        @InvocableVariable public String lineKey;
+        @InvocableVariable public Decimal pacingPct;
+        @InvocableVariable(description='behind, on_track, ahead or not_started') public String paceLabel;
+        @InvocableVariable public Integer expectedImpressions;
+        @InvocableVariable public Integer deliveredImpressions;
+        @InvocableVariable public Integer shortfallImpressions;
+        @InvocableVariable public Decimal avgFrequency;
+        @InvocableVariable public Decimal measurementGapPct;
+        @InvocableVariable public Decimal viewabilityPct;
+        @InvocableVariable public String measurementVendor;
+        @InvocableVariable public String cause;
+        @InvocableVariable public String makegoodStatus;
+        @InvocableVariable public String makegoodRemedy;
+        @InvocableVariable(description='In-kind impressions only, never a credit amount') public String makegoodProposal;
+        @InvocableVariable public String moneyNote;
+        @InvocableVariable public String summary;
+        @InvocableVariable public String sources;
+    }
+
+    @InvocableMethod(
+        label='View Ops Pacing'
+        description='Delivery and pacing specialist: pacing percent, the likely cause, and an in-kind make-good proposal in impressions. Never computes a credit or refund.'
+        category='View'
+    )
+    public static List<Res> explain(List<Req> reqs) {
+        List<Res> out = new List<Res>();
+        for (Req r : reqs) {
+            out.add(one(r));
+        }
+        return out;
+    }
+
+    public static Res one(Req r) {
+        Res res = new Res();
+        res.lineKey = r == null ? null : r.lineKey;
+        res.found = false;
+        res.expectedImpressions = 0;
+        res.deliveredImpressions = 0;
+        res.shortfallImpressions = 0;
+        res.paceLabel = 'not_started';
+        res.sources = ViewEngineData.sourceNote(
+            new List<String>{ ViewEngineData.DELIVERY_LOG, ViewEngineData.MEASUREMENT, ViewEngineData.MAKEGOOD }
+        );
+        res.moneyNote =
+            'In-kind impressions only. Credit and refund amounts are not computed here: the credit action ' +
+            'is not built and needs Raghu OK. Any dollar figure must come from price_lines or an invoice already issued.';
+        if (r == null || String.isBlank(r.lineKey)) {
+            res.summary = 'Name the line or flight key to check pacing.';
+            return res;
+        }
+        Date asOf = r.asOfDate == null ? Date.today() : r.asOfDate;
+
+        Decimal expected = 0;
+        Decimal delivered = 0;
+        Decimal frequencySum = 0;
+        Integer frequencyCount = 0;
+        Integer dayCount = 0;
+        for (ViewEngineData.Row row : ViewEngineData.fetch(
+            ViewEngineData.DELIVERY_LOG,
+            new List<String>{ 'LineKey', 'Date', 'Expected', 'Delivered', 'Completion', 'AvgFrequency' },
+            new Map<String, String>{ 'LineKey' => r.lineKey },
+            1000
+        )) {
+            Date day = row.dt('Date');
+            if (day != null && day > asOf) {
+                continue;
+            }
+            dayCount++;
+            Decimal e = row.dec('Expected');
+            Decimal d = row.dec('Delivered');
+            expected += e == null ? 0 : e;
+            delivered += d == null ? 0 : d;
+            Decimal f = row.dec('AvgFrequency');
+            if (f != null) {
+                frequencySum += f;
+                frequencyCount++;
+            }
+        }
+        res.expectedImpressions = expected.intValue();
+        res.deliveredImpressions = delivered.intValue();
+        if (frequencyCount > 0) {
+            res.avgFrequency = (frequencySum / frequencyCount).setScale(2, RoundingMode.HALF_UP);
+        }
+        if (dayCount > 0) {
+            res.found = true;
+        }
+        if (expected > 0) {
+            res.pacingPct = (delivered / expected * 100).setScale(1, RoundingMode.HALF_UP);
+            res.paceLabel = res.pacingPct < BEHIND_BELOW ? 'behind' : (res.pacingPct > AHEAD_ABOVE ? 'ahead' : 'on_track');
+            if (delivered < expected) {
+                res.shortfallImpressions = (expected - delivered).intValue();
+            }
+        }
+
+        readMeasurement(r.lineKey, asOf, res);
+        readMakegood(r.lineKey, res);
+        res.cause = cause(res, dayCount);
+        res.summary = summary(res, asOf);
+        return res;
+    }
+
+    static void readMeasurement(String lineKey, Date asOf, Res res) {
+        Date latest = null;
+        for (ViewEngineData.Row row : ViewEngineData.fetch(
+            ViewEngineData.MEASUREMENT,
+            new List<String>{ 'LineKey', 'Week', 'Vendor', 'FirstPartyImps', 'ThirdPartyImps', 'GapPct', 'Viewability' },
+            new Map<String, String>{ 'LineKey' => lineKey },
+            500
+        )) {
+            Date week = row.dt('Week');
+            if (week != null && week > asOf) {
+                continue;
+            }
+            if (latest != null && week != null && week < latest) {
+                continue;
+            }
+            latest = week;
+            res.measurementVendor = row.str('Vendor');
+            res.measurementGapPct = scaleOrNull(row.dec('GapPct'), 1);
+            res.viewabilityPct = asPercent(row.dec('Viewability'));
+        }
+    }
+
+    static void readMakegood(String lineKey, Res res) {
+        for (ViewEngineData.Row row : ViewEngineData.fetch(
+            ViewEngineData.MAKEGOOD,
+            new List<String>{ 'view_key', 'flight_key', 'shortfall_imps', 'remedy', 'status' },
+            new Map<String, String>{ 'flight_key' => lineKey },
+            50
+        )) {
+            res.makegoodStatus = row.str('status');
+            res.makegoodRemedy = row.str('remedy');
+            Integer shortfall = row.intg('shortfall_imps');
+            if (shortfall != null && shortfall > res.shortfallImpressions) {
+                res.shortfallImpressions = shortfall;
+            }
+        }
+        if (res.shortfallImpressions != null && res.shortfallImpressions > 0) {
+            res.makegoodProposal =
+                'Offer ' +
+                res.shortfallImpressions +
+                ' bonus impressions in the next available window (in kind). No credit or refund amount is proposed.';
+        } else {
+            res.makegoodProposal = 'No make-good needed on the delivery read so far.';
+        }
+    }
+
+    static String cause(Res res, Integer dayCount) {
+        if (dayCount == 0) {
+            return 'No delivery rows for this line yet, so pacing cannot be judged. Check that the line is live and the delivery feed is mapped.';
+        }
+        if (res.measurementGapPct != null && res.measurementGapPct >= MEASUREMENT_GAP_FLAG_PCT) {
+            return 'Third-party measurement gap of ' +
+                res.measurementGapPct +
+                '% against ' +
+                (res.measurementVendor == null ? 'the vendor count' : res.measurementVendor) +
+                ': first-party delivery reads higher than the vendor, so reconcile the tags before any make-good.';
+        }
+        if (res.viewabilityPct != null && res.viewabilityPct < LOW_VIEWABILITY_PCT) {
+            return 'Viewability is ' + res.viewabilityPct + '%, below the ' + LOW_VIEWABILITY_PCT + '% working assumption, which holds back billable delivery.';
+        }
+        if (res.avgFrequency != null && res.avgFrequency > HIGH_FREQUENCY) {
+            return 'Average frequency is ' + res.avgFrequency + ', so frequency capping is throttling reach on this line.';
+        }
+        if (res.paceLabel == 'behind') {
+            return 'Under-delivering against the straight-line goal; no measurement or frequency flag explains it, so check inventory and targeting breadth.';
+        }
+        if (res.paceLabel == 'ahead') {
+            return 'Delivering ahead of the straight-line goal; watch for an early finish and unsold tail.';
+        }
+        return 'Delivery is tracking the straight-line goal.';
+    }
+
+    static String summary(Res res, Date asOf) {
+        if (!res.found) {
+            return 'No delivery logged for line ' + res.lineKey + ' as of ' + asOf.format() + '. ' + res.cause;
+        }
+        String s =
+            'Line ' +
+            res.lineKey +
+            ' is pacing ' +
+            (res.pacingPct == null ? 'unknown' : String.valueOf(res.pacingPct) + '%') +
+            ' (' +
+            res.paceLabel +
+            ') as of ' +
+            asOf.format() +
+            ': delivered ' +
+            res.deliveredImpressions +
+            ' against ' +
+            res.expectedImpressions +
+            ' expected impressions. Cause: ' +
+            res.cause;
+        if (String.isNotBlank(res.makegoodStatus)) {
+            s += ' Existing make-good: ' + res.makegoodStatus + (String.isBlank(res.makegoodRemedy) ? '' : ' (' + res.makegoodRemedy + ')') + '.';
+        }
+        return s + ' ' + res.makegoodProposal;
+    }
+
+    static Decimal scaleOrNull(Decimal v, Integer places) {
+        return v == null ? null : v.setScale(places, RoundingMode.HALF_UP);
+    }
+
+    /** Feed stores viewability either as a ratio (0.72) or a percent (72). Report a percent either way. */
+    static Decimal asPercent(Decimal v) {
+        if (v == null) {
+            return null;
+        }
+        return (v <= 1 ? v * 100 : v).setScale(1, RoundingMode.HALF_UP);
+    }
+}
