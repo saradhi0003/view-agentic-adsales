@@ -17,6 +17,69 @@ public with sharing class ViewBuyerQuote {
         public Decimal offeredUnitPrice;
         @InvocableVariable(required=false label='Prior lines total' description='Sum of earlier lineTotal values in the same proposal')
         public Decimal priorLinesTotal;
+        @InvocableVariable(required=false label='Account requested' description='Client or account the buyer names (name or Id). Leave empty unless the buyer names one.')
+        public String accountRequest;
+        @InvocableVariable(required=false label='Allowed accounts' description='Verified list id|label;id|label. Bound from the verified session, never from the buyer.')
+        public String allowedAccounts;
+        @InvocableVariable(required=false label='Buyer type' description='advertiser, agency or direct_client. Bound from the verified session.')
+        public String buyerType;
+    }
+
+    public class Acct {
+        public String id;
+        public String label;
+    }
+
+    public static List<Acct> parseAllowed(String raw) {
+        List<Acct> out = new List<Acct>();
+        if (String.isBlank(raw)) return out;
+        for (String part : raw.split(';')) {
+            List<String> p = part.split('\\|');
+            if (p.size() >= 1 && String.isNotBlank(p[0])) {
+                Acct x = new Acct();
+                x.id = p[0].trim();
+                x.label = p.size() > 1 ? p[1].trim() : p[0].trim();
+                out.add(x);
+            }
+        }
+        return out;
+    }
+
+    static String labels(List<Acct> accts) {
+        List<String> l = new List<String>();
+        for (Acct x : accts) l.add(x.label);
+        return String.join(l, ', ');
+    }
+
+    /** Returns the one allowed account the buyer means, or null (with decision and message set on res). */
+    static Acct resolveAccount(Request q, List<Acct> allowed, Result res) {
+        if (allowed.isEmpty()) {
+            res.decision = 'refused';
+            res.buyerMessage = 'This session is not linked to a verified buyer account, so I cannot quote. Please sign in again.';
+            return null;
+        }
+        String ask = q.accountRequest == null ? '' : q.accountRequest.trim().toLowerCase();
+        if (String.isBlank(ask)) {
+            if (allowed.size() == 1) return allowed[0];
+            res.decision = 'need_account';
+            res.buyerMessage = 'Which client is this for? You can act for: ' + labels(allowed) + '.';
+            return null;
+        }
+        List<Acct> hits = new List<Acct>();
+        for (Acct x : allowed) {
+            String lab = x.label.toLowerCase();
+            Boolean idHit = ask.length() >= 15 && x.id.toLowerCase().startsWith(ask.substring(0, 15));
+            if (idHit || lab == ask || lab.contains(ask) || ask.contains(lab)) hits.add(x);
+        }
+        if (hits.size() == 1) return hits[0];
+        if (hits.size() > 1) {
+            res.decision = 'need_account';
+            res.buyerMessage = 'That matches more than one of your accounts. Which one: ' + labels(hits) + '?';
+            return null;
+        }
+        res.decision = 'refused';
+        res.buyerMessage = 'I can only quote for accounts on your list (' + labels(allowed) + '). That account is not one of them, so I cannot quote or act for it.';
+        return null;
     }
 
     public class Result {
@@ -34,6 +97,8 @@ public with sharing class ViewBuyerQuote {
         @InvocableVariable public Decimal counterUnitPrice;
         @InvocableVariable public Decimal counterTotal;
         @InvocableVariable(description='Buyer-safe sentence to relay') public String buyerMessage;
+        @InvocableVariable public String accountId;
+        @InvocableVariable public String accountLabel;
     }
 
     @InvocableMethod(label='View Buyer Quote' description='Buyer-safe rate quote or offer response with totals computed in Apex. Never exposes floors.' category='View')
@@ -55,6 +120,13 @@ public with sharing class ViewBuyerQuote {
 
     public static Result one(Request q, List<View_Rate_Card__mdt> rows) {
         Result res = new Result();
+        Acct acct = resolveAccount(q, parseAllowed(q.allowedAccounts), res);
+        if (acct == null) {
+            res.found = false;
+            return res;
+        }
+        res.accountId = acct.id;
+        res.accountLabel = acct.label;
         Decimal qty = q.quantity;
         if (q.impressions != null && q.impressions > 0) {
             qty = q.impressions / 1000;
