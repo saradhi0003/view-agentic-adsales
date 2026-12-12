@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Shadow__c</fullName>
+    <description>True for nightly replay rows written by ViewReplayService.</description>
+    <defaultValue>false</defaultValue>
+    <label>Shadow</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

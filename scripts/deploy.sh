@@ -17,8 +17,10 @@ case "$KIND" in
     trap 'rm -rf "$STAGE"' EXIT
     cp -r force-app/main "$STAGE/main"
     python3 scripts/strip_campaigns.py "$STAGE"
-    DIRS=(-d "$STAGE/main") ;;
+    # force-app/rc holds RC-only objects (Seller_Playbook__c and the P0 engine objects).
+    DIRS=(-d "$STAGE/main" -d force-app/rc) ;;
   agentforce) DIRS=(-d force-app/main -d force-app/agentforce) ;;
   *) echo "Unknown org kind: $KIND" >&2; exit 1 ;;
 esac
-exec sf project deploy start --target-org "$TARGET" "${DIRS[@]}"
+# Pass --dry-run (or any other sf flag) after the alias: ./scripts/deploy.sh revenue view-rc --dry-run
+exec sf project deploy start --target-org "$TARGET" "${DIRS[@]}" "${@:3}"

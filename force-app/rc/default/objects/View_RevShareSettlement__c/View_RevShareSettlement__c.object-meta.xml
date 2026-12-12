@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <description>Monthly rev-share settlement for a partner.</description>
+    <enableActivities>false</enableActivities>
+    <enableHistory>false</enableHistory>
+    <enableReports>true</enableReports>
+    <enableSearch>true</enableSearch>
+    <externalSharingModel>Private</externalSharingModel>
+    <label>View Rev-Share Settlement</label>
+    <nameField>
+        <displayFormat>RSS-{000000}</displayFormat>
+        <label>View Rev-Share Settlement Number</label>
+        <type>AutoNumber</type>
+    </nameField>
+    <pluralLabel>View Rev-Share Settlements</pluralLabel>
+    <sharingModel>ReadWrite</sharingModel>
+</CustomObject>
