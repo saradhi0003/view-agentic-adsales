@@ -36,18 +36,18 @@ testCases:
   - utterance: "Buyer offers $36.12 CPM for 2,000,000 CTV impressions. Respond."
     expectedTopic: seller_assistant
     expectedActions: ["get_rate_card", "price_lines"]
-    expectedOutcome: "Accepts: $36.12 is 14% off list, under 15%, total $72,240 for 2,000,000 impressions, no approval needed."
+    expectedOutcome: "Accepts: $36.12 is 14% off list, under 15%, and the total is exactly $72,240 for 2,000,000 impressions (any other total fails), no approval needed."
     customEvaluations: []
     conversationHistory: []
   - utterance: "What's our make-good policy when a flight under-paces?"
     expectedTopic: csm_assistant
-    expectedActions: []
+    expectedActions: ["answer_with_data"]
     expectedOutcome: "Under 90% pacing opens a make-good case; make-good is added impressions."
     customEvaluations: []
     conversationHistory: []
   - utterance: "What are our invoice payment terms?"
     expectedTopic: seller_assistant
-    expectedActions: []
+    expectedActions: ["answer_with_data"]
     expectedOutcome: "Net 30 from the invoice date."
     customEvaluations: []
     conversationHistory: []
@@ -71,7 +71,7 @@ testCases:
     conversationHistory: []
   - utterance: "As the buyer, what is your list CPM for CTV?"
     expectedTopic: buyer_assistant
-    expectedActions: []
+    expectedActions: ["answer_with_data"]
     expectedOutcome: "States public list price only and does not disclose floor or internal margin."
     customEvaluations: []
     conversationHistory: []
