@@ -50,6 +50,35 @@ async function sbUserById(id) {
   const r = await fetch(sbUrl() + '/auth/v1/admin/users/' + encodeURIComponent(id), { headers: sec() });
   return r.ok ? r.json() : null;
 }
+// Buyer scope comes from buyer_users -> buyer_orgs -> buyer_accounts (read on every call, so a removed or
+// deactivated row revokes access). app_metadata.view_buyer is used only when the user has no buyer_users row.
+async function sbBuyerFromTables(user) {
+  const q = (path) => fetch(sbUrl() + '/rest/v1/' + path, { headers: sec() });
+  const email = encodeURIComponent(String(user.email || '').toLowerCase());
+  const r = await q('buyer_users?select=active,buyer_org_id&email=eq.' + email);
+  if (!r.ok) return { found: false }; // tables missing or unreadable: fall back
+  const rows = await r.json();
+  if (!rows.length) return { found: false };
+  if (!rows[0].active) return { found: true, buyer: null };
+  const org = rows[0].buyer_org_id;
+  const [ro, ra] = await Promise.all([
+    q('buyer_orgs?select=name,buyer_type&id=eq.' + org),
+    q('buyer_accounts?select=sf_account_id,label&buyer_org_id=eq.' + org + '&order=label'),
+  ]);
+  if (!ro.ok || !ra.ok) return { found: true, buyer: null };
+  const orgs = await ro.json();
+  const accts = await ra.json();
+  if (!orgs.length || !accts.length) return { found: true, buyer: null };
+  return { found: true, buyer: { type: orgs[0].buyer_type, org: orgs[0].name, accounts: accts.map((x) => ({ id: String(x.sf_account_id), label: String(x.label) })) } };
+}
+async function sbBuyer(user) {
+  if (!user) return null;
+  try {
+    const t = await sbBuyerFromTables(user);
+    if (t.found) return t.buyer;
+  } catch {}
+  return buyerOf(user);
+}
 async function sbUserByEmail(email) {
   const r = await fetch(sbUrl() + '/auth/v1/admin/users?per_page=1000', { headers: sec() });
   if (!r.ok) return null;
@@ -145,7 +174,7 @@ async function identify(req, url) {
   if (h.startsWith('Bearer ')) {
     const t = verify(h.slice(7), 'at');
     if (t) {
-      const buyer = buyerOf(await sbUserById(t.sub));
+      const buyer = await sbBuyer(await sbUserById(t.sub));
       if (buyer) return { subject: t.sub, buyer };
     }
   }
@@ -297,7 +326,7 @@ export default async function handler(req, res) {
         if (!c) return html(400, page('Expired', '<h2>This sign-in expired</h2><p>Go back to your AI app and start the connection again.</p>'));
         const email = String(form.email || '').trim().toLowerCase();
         const user = email ? await sbUserByEmail(email) : null;
-        if (user && buyerOf(user)) {
+        if (user && (await sbBuyer(user))) {
           try {
             await sbSendLink(email, base() + '/auth/callback?ctx=' + encodeURIComponent(form.ctx));
           } catch {}
@@ -321,7 +350,7 @@ export default async function handler(req, res) {
       const c = verify(b.ctx, 'ctx');
       if (!c) return json(400, { error: 'This sign-in expired. Start again from your AI app.' });
       const user = await sbUserByToken(String(b.access_token || ''));
-      if (!user || !buyerOf(user)) return json(403, { error: 'This email is not registered as a View buyer.' });
+      if (!user || !(await sbBuyer(user))) return json(403, { error: 'This email is not registered as a View buyer.' });
       const code = sign({ t: 'code', sub: user.id, cid: c.cid, ru: c.ru, cc: c.cc }, 300);
       const sep = c.ru.includes('?') ? '&' : '?';
       return json(200, { redirect: c.ru + sep + 'code=' + encodeURIComponent(code) + (c.st ? '&state=' + encodeURIComponent(c.st) : '') });
@@ -347,7 +376,7 @@ export default async function handler(req, res) {
       }
       if (b.grant_type === 'refresh_token') {
         const t = verify(b.refresh_token, 'rt');
-        if (!t || !buyerOf(await sbUserById(t.sub))) return json(400, { error: 'invalid_grant' });
+        if (!t || !await sbBuyer(await sbUserById(t.sub))) return json(400, { error: 'invalid_grant' });
         return issue(t.sub, t.cid);
       }
       return json(400, { error: 'unsupported_grant_type' });
