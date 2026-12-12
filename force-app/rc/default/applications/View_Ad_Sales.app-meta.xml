@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomApplication xmlns="http://soap.sforce.com/2006/04/metadata">
+    <brand>
+        <headerColor>#0B3A5B</headerColor>
+        <shouldOverrideOrgTheme>false</shouldOverrideOrgTheme>
+    </brand>
+    <description>Fictional View ad-sales workspace.</description>
+    <formFactors>Small</formFactors>
+    <formFactors>Large</formFactors>
+    <isNavAutoTempTabsDisabled>false</isNavAutoTempTabsDisabled>
+    <isNavPersonalizationDisabled>false</isNavPersonalizationDisabled>
+    <label>View Ad Sales</label>
+    <navType>Standard</navType>
+        <tabs>standard-home</tabs>
+    <tabs>standard-Account</tabs>
+    <tabs>standard-Opportunity</tabs>
+    <tabs>standard-Quote</tabs>
+    <tabs>Insertion_Order__c</tabs>
+    <tabs>Flight__c</tabs>
+    <tabs>Delivery_Daily__c</tabs>
+    <tabs>Programmatic_Deal__c</tabs>
+    <tabs>Agent_Run_Log__c</tabs>
+    <tabs>Invoice__c</tabs>
+    <tabs>Payment__c</tabs>
+    <tabs>Agency_Relationship__c</tabs>
+    <tabs>Seller_Playbook__c</tabs>
+    <uiType>Lightning</uiType>
+    <utilityBar>View_Ad_Sales_UtilityBar</utilityBar>
+</CustomApplication>

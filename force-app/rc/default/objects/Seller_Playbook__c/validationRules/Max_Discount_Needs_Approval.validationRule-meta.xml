@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Max_Discount_Needs_Approval</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(Max_Discount_Pct__c &gt; 15, NOT(Discount_Approved__c))</errorConditionFormula>
+    <errorDisplayField>Max_Discount_Pct__c</errorDisplayField>
+    <errorMessage>Max discount above 15% needs Sales Director approval (tick Discount Over 15% Approved once approved).</errorMessage>
+</ValidationRule>

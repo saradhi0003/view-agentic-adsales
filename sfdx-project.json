@@ -11,6 +11,10 @@
     {
       "path": "force-app/agentforce",
       "default": false
+    },
+    {
+      "path": "force-app/rc",
+      "default": false
     }
   ],
   "name": "view",
