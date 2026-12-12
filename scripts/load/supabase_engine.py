@@ -95,7 +95,12 @@ def to_csv(rows: list[list[str]]) -> str:
 
 def copy_into(table: str, rows: list[list[str]]) -> None:
     psql(f"truncate view_engine.{table}")
-    psql(f"\\copy view_engine.{table} from stdin with (format csv, null '')", stdin=to_csv(rows))
+    cols = psql(
+        "select string_agg(quote_ident(column_name), ',' order by ordinal_position) "
+        f"from information_schema.columns where table_schema='view_engine' and table_name='{table}' "
+        "and column_name <> 'last_modified'"
+    ).strip()
+    psql(f"\\copy view_engine.{table} ({cols}) from stdin with (format csv, null '')", stdin=to_csv(rows))
     print(f"{table:24} loaded {len(rows)}")
 
 
