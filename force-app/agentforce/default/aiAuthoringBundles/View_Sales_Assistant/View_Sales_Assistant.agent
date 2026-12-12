@@ -88,7 +88,7 @@ subagent seller_assistant:
                 recommended: string
             target: "apex://ViewPlanService"
         get_rate_card:
-            description: "List and floor for one product (use before quoting)."
+            description: "List and floor for one product (use before quoting). Accepts product codes or names such as Homepage Takeover or CTV. listTotal is the list line total computed by Apex."
             inputs:
                 productCode: string
                     is_required: True
@@ -97,23 +97,37 @@ subagent seller_assistant:
             outputs:
                 listUnitPrice: number
                 floorUnitPrice: number
+                listTotal: number
                 found: boolean
                 unitLabel: string
-            target: "flow://View_Get_Rate_Card"
-        price_lines:
-            description: "Guardrailed line pricing — only way to accept or reject a number."
-            inputs:
-                listUnitPrice: number
-                    is_required: True
-                floorUnitPrice: number
-                quantity: number
-                    is_required: True
-                discountPct: number
                 productCode: string
+            target: "apex://ViewGetRateCard"
+        price_lines:
+            description: "Guardrailed line pricing — only way to accept or reject a number. Looks up list and floor from the rate card by productCode, computes lineTotal and grandTotal. Always pass productCode."
+            inputs:
+                productCode: string
+                    description: "Product code or name, e.g. ADS_CTV_Impressions, ADS_Homepage_Takeover, Homepage Takeover."
+                    is_required: True
+                quantity: number
+                    description: "CPM units (impressions/1000) for impression products, days for Homepage Takeover."
+                impressions: number
+                    description: "Impressions for CPM products, if known."
+                listUnitPrice: number
+                floorUnitPrice: number
+                discountPct: number
+                offeredUnitPrice: number
+                    description: "Buyer offer CPM, when responding to an offer."
+                priorLinesTotal: number
+                    description: "Sum of lineTotal of earlier lines in this proposal, so grandTotal covers all lines."
                 walkAwayCpm: number
             outputs:
                 netUnitPrice: number
                 netTotal: number
+                lineTotal: number
+                grandTotal: number
+                listUnitPrice: number
+                floorUnitPrice: number
+                rateFound: boolean
                 decision: string
                 bookable: boolean
                 humanRequired: boolean
@@ -186,7 +200,7 @@ subagent seller_assistant:
     reasoning:
         instructions: ->
             | FSD on every turn:
-              MONEY RULE (overrides the FSD loop): for any rate card, list or floor price, proposal total, quote or buyer CPM offer question, call get_rate_card for each product, then price_lines for each product to get the net price and total. Never call answer_with_data or search_knowledge for these money questions; answer_with_data, predict_outcome and plan_strategies are for analytics and coaching only. Quote every product asked for, including Homepage Takeover (quantity = days).
+              MONEY RULE (overrides the FSD loop): for any rate card, list or floor price, proposal total, quote or buyer CPM offer question, call get_rate_card for each product, then price_lines for each product to get the net price and total. Never call answer_with_data or search_knowledge for these money questions; answer_with_data, predict_outcome and plan_strategies are for analytics and coaching only. Quote every product asked for, including Homepage Takeover (productCode ADS_Homepage_Takeover, quantity = days). Always pass productCode to price_lines. For buyer CPM offers pass offeredUnitPrice = the offered CPM and quantity = impressions/1000. For multi-product proposals pass priorLinesTotal = sum of earlier lineTotals. TOTALS RULE: state line totals, grand totals and proposal totals exactly as returned by price_lines (lineTotal, grandTotal) or get_rate_card (listTotal). Never compute, round or restate a total yourself.
               1) Perceive (analytics and coaching only): call answer_with_data (scopeMode seller) and get_seller_context when an account is named.
               2) Predict: for buyer CPM offers call predict_outcome with ADS_CTV_Impressions list 42.
               3) Plan: call plan_strategies with pricing decision from price_lines.
@@ -216,11 +230,14 @@ subagent seller_assistant:
                 with productCode = ...
                 with quantity = ...
             price_lines: @actions.price_lines
+                with productCode = ...
+                with quantity = ...
+                with impressions = ...
                 with listUnitPrice = ...
                 with floorUnitPrice = ...
-                with quantity = ...
                 with discountPct = ...
-                with productCode = ...
+                with offeredUnitPrice = ...
+                with priorLinesTotal = ...
                 with walkAwayCpm = ...
             seller_counter_note: @actions.seller_counter_note
                 with "Input:sellerContext" = ...

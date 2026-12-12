@@ -104,7 +104,7 @@
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>Accepts: $36.12 is 14% off list, under 15%, total $72,240 for 2,000,000 impressions, no approval needed.</expectedValue>
+            <expectedValue>Accepts: $36.12 is 14% off list, under 15%, and the total is exactly $72,240 for 2,000,000 impressions (any other total fails), no approval needed.</expectedValue>
             <name>bot_response_rating</name>
         </expectation>
         <inputs>
@@ -118,7 +118,7 @@
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>[]</expectedValue>
+            <expectedValue>[&apos;answer_with_data&apos;]</expectedValue>
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
@@ -136,7 +136,7 @@
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>[]</expectedValue>
+            <expectedValue>[&apos;answer_with_data&apos;]</expectedValue>
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
@@ -208,7 +208,7 @@
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>[]</expectedValue>
+            <expectedValue>[&apos;answer_with_data&apos;]</expectedValue>
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
