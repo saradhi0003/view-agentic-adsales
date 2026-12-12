@@ -18,6 +18,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from engine_map import expected_org_counts, map_engine  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
 CSV_DIR = ROOT / "data" / "csv"
 # En dash, matching the generated price book name.
@@ -148,7 +151,7 @@ class Bundle:
             self.steps.append({"sobject": target, "file": filename, "external_id": "View_Key__c"})
 
 
-def map_org(org: str, out: Path, open_stages: bool, load_delivery: bool, load_quote_lines: bool) -> dict:
+def map_org(org: str, out: Path, open_stages: bool, load_delivery: bool, load_quote_lines: bool, engine: bool = False) -> dict:
     if org not in {"cpq", "revenue", "agentforce"}:
         raise SystemExit(f"Unknown org {org}")
     bundle = Bundle(org, out, open_stages, load_delivery, load_quote_lines)
@@ -662,6 +665,11 @@ def map_org(org: str, out: Path, open_stages: bool, load_delivery: bool, load_qu
     missing = [name for name in SOURCE_FILES if name not in covered]
     if missing:
         raise SystemExit(f"Unmapped CSVs: {missing}")
+    engine_report: list[dict] = []
+    if engine and org == "revenue":
+        # P0 engine rows (data/csv/engine): added rows and new objects only, after the seeds.
+        engine_report, engine_steps = map_engine(out, open_stages)
+        bundle.steps.extend(engine_steps)
     plan = {
         "org": org,
         "pricebook": PRICEBOOK_NAME,
@@ -669,6 +677,7 @@ def map_org(org: str, out: Path, open_stages: bool, load_delivery: bool, load_qu
         "load_quote_lines": load_quote_lines,
         "files": bundle.report,
         "steps": bundle.steps,
+        "engine": engine_report,
     }
     out.mkdir(parents=True, exist_ok=True)
     (out / "plan.json").write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
@@ -787,13 +796,23 @@ def load_products(target: str, path: Path) -> None:
         upsert_file(target, "Product2", insert_path)
 
 
-def load_org(org: str, target: str, out: Path, open_stages: bool, load_delivery: bool, load_quote_lines: bool) -> None:
+def claim_seed_by_name(target: str, name: str, key: str) -> None:
+    """If the org already has this seed account without a View key, stamp the key so upsert updates it."""
+    rows = query_csv(target, f"SELECT Id FROM Account WHERE Name = '{name}' AND View_Key__c = null LIMIT 1")
+    if rows:
+        sf(target, ["data", "update", "record", "--sobject", "Account", "--record-id", rows[0]["Id"], "--values", f"View_Key__c='{key}'"])
+        print(f"Matched existing account {name} to {key}.")
+
+
+def load_org(org: str, target: str, out: Path, open_stages: bool, load_delivery: bool, load_quote_lines: bool, engine: bool = False) -> None:
     if org == "agentforce":
         # No seed data in the Agentforce org. Data 360 unifies data from the CPQ and Revenue Cloud orgs.
         print("Skipped: seed data is not loaded into the Agentforce org. Data 360 unifies it from the CPQ and Revenue Cloud orgs.")
         return
-    plan = map_org(org, out, open_stages, load_delivery, load_quote_lines)
+    plan = map_org(org, out, open_stages, load_delivery, load_quote_lines, engine)
     pricebook_id = ensure_pricebooks(target)
+    if engine and org == "revenue":
+        claim_seed_by_name(target, "Capricorn Coffee", "A031")
     if org == "cpq":
         quote_path = out / "SBQQ__Quote__c.csv"
         rows = list(csv.DictReader(quote_path.open(newline="", encoding="utf-8")))
@@ -833,8 +852,35 @@ def delete_where(target: str, sobject: str, where: str | None) -> None:
     sf(target, ["data", "delete", "bulk", "--sobject", sobject, "--file", str(path), "--wait", "30"], check=False)
 
 
+def verify_org(target: str) -> int:
+    """Acceptance: View_Key__c row counts per object in view-rc match the engine CSVs."""
+    failures = 0
+    for sobject, expected in expected_org_counts().items():
+        completed = sf(target, ["data", "query", "--query", f"SELECT COUNT() FROM {sobject} WHERE View_Key__c != null", "--json"], check=False)
+        try:
+            actual = int(json.loads(completed.stdout)["result"]["totalSize"])
+        except (ValueError, KeyError, TypeError):
+            actual = -1
+        flag = "ok" if actual == expected else "MISMATCH"
+        failures += flag != "ok"
+        print(f"{sobject:30} expected {expected:6} actual {actual:6} {flag}")
+    return failures
+
+
 def reset_org(org: str, target: str, include_catalog: bool) -> None:
     order = [
+        ("View_Creative__c", None),
+        ("View_Makegood__c", None),
+        ("View_Targeting__c", None),
+        ("View_CreditMemo__c", None),
+        ("View_Campaign__c", None),
+        ("View_Commitment__c", None),
+        ("View_PoliticalRecord__c", None),
+        ("View_RevShareSettlement__c", None),
+        ("View_RevShareTerms__c", None),
+        ("View_AvailHold__c", None),
+        ("View_Brand__c", None),
+        ("View_Quota__c", None),
         ("Delivery_Daily__c", None),
         ("Payment__c", None),
         ("Flight__c", None),
@@ -881,6 +927,7 @@ def build_parser() -> argparse.ArgumentParser:
         command.add_argument("--skip-delivery", action="store_true")
         command.add_argument("--quote-lines", action="store_true")
         command.add_argument("--open-stages-only", action="store_true")
+        command.add_argument("--skip-engine", action="store_true", help="Revenue only: leave out the P0 engine rows in data/csv/engine.")
         if need_target:
             command.add_argument("--target-org", required=True)
 
@@ -896,6 +943,9 @@ def build_parser() -> argparse.ArgumentParser:
     reset_parser.add_argument("--org", required=True, choices=["cpq", "revenue", "agentforce"])
     reset_parser.add_argument("--target-org", required=True)
     reset_parser.add_argument("--include-catalog", action="store_true")
+
+    verify_parser = sub.add_parser("verify", help="Compare View_Key__c row counts in view-rc with the engine CSVs.")
+    verify_parser.add_argument("--target-org", required=True)
     return parser
 
 
@@ -911,14 +961,16 @@ def main(argv: list[str] | None = None) -> None:
     parser = build_parser()
     args = parser.parse_args(argv)
     if args.command == "map":
-        plan = map_org(args.org, Path(args.out), args.open_stages_only, delivery_flag(args), args.quote_lines)
+        plan = map_org(args.org, Path(args.out), args.open_stages_only, delivery_flag(args), args.quote_lines, not args.skip_engine)
         loaded = [step["file"] for step in plan["steps"]]
         print(f"Mapped {args.org}: {len(plan['files'])} report rows, {len(loaded)} load files -> {args.out}")
         return
     if args.command == "load":
         out = Path(args.out) if args.out else ROOT / "build" / "mapped" / args.org
-        load_org(args.org, args.target_org, out, args.open_stages_only, delivery_flag(args), args.quote_lines)
+        load_org(args.org, args.target_org, out, args.open_stages_only, delivery_flag(args), args.quote_lines, not args.skip_engine)
         return
+    if args.command == "verify":
+        raise SystemExit(1 if verify_org(args.target_org) else 0)
     if args.command == "reset":
         reset_org(args.org, args.target_org, args.include_catalog)
         return
