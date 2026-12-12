@@ -178,6 +178,38 @@ async function sbGenerateLink(email, redirectTo) {
   return link;
 }
 
+
+async function sbGenerateOtp(email) {
+  const r = await fetch(sbUrl() + '/auth/v1/admin/generate_link', {
+    method: 'POST',
+    headers: { ...sec(), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ type: 'magiclink', email }),
+  });
+  if (!r.ok) throw new Error('generate_link_' + r.status);
+  const j = await r.json();
+  const otp = j.email_otp || (j.properties && j.properties.email_otp);
+  if (!otp) throw new Error('generate_link_no_otp');
+  return String(otp);
+}
+async function sendCodeEmail(to, code) {
+  const html = '<div style="font:16px system-ui,Arial;color:#111"><p>Your View sign-in code:</p><p style="font-size:32px;letter-spacing:6px;font-weight:bold">' + escHtml(code) + '</p><p>Enter it on the View sign-in page. It expires in 10 minutes. If you did not request this, ignore this email.</p></div>';
+  await smtpSend({ to, subject: 'Your View sign-in code', html });
+}
+// Attempt counter stored in the auth user's admin-only app_metadata (shared across serverless instances).
+async function bumpAttempts(email, nonce, reset) {
+  const user = await sbUserByEmail(email);
+  if (!user) return reset ? 0 : 1;
+  const meta = user.app_metadata || {};
+  const cur = meta.view_otp && meta.view_otp.n === nonce ? meta.view_otp.tries || 0 : 0;
+  const tries = reset ? 0 : cur + 1;
+  await fetch(sbUrl() + '/auth/v1/admin/users/' + user.id, {
+    method: 'PUT',
+    headers: { ...sec(), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ app_metadata: { ...meta, view_otp: { n: nonce, tries } } }),
+  });
+  return tries;
+}
+
 // ---------- Agent API ----------
 let cached = { token: null, exp: 0 };
 async function sfToken() {
@@ -402,47 +434,71 @@ export default async function handler(req, res) {
       });
     }
 
-    // authorize: email form
+    // authorize: email form, then code entry in the same tab (no magic link)
     if (path === '/authorize') {
       const form = req.method === 'POST' ? await parseBody(req) : Object.fromEntries(url.searchParams);
+      const codePage = (ticket, email, msg, status = 200) =>
+        html(status, page('Enter your code', '<h2>Enter your sign-in code</h2>' + (msg ? '<p style="color:#b00020">' + esc(msg) + '</p>' : '') + '<p>If <b>' + esc(email) + '</b> is registered with View, we emailed it a code. Enter it below.</p><form method="post" action="/authorize"><input type="hidden" name="ticket" value="' + esc(ticket) + '"><input name="otp" inputmode="numeric" autocomplete="one-time-code" required autofocus placeholder="Code from the email"><button>Sign in</button></form><small>The code expires in 10 minutes.</small>'));
+
+      // step 2: code submitted
+      if (req.method === 'POST' && form.ticket) {
+        const t = verify(form.ticket, 'otp');
+        if (!t) return html(400, page('Expired', '<h2>This code has expired</h2><p>Go back to your AI app and start the connection again.</p>'));
+        const tries = await bumpAttempts(t.email, t.n, false);
+        if (tries > 5) return codePage(form.ticket, t.email, 'Too many attempts. Go back to your AI app and start again.', 429);
+        const otp = String(form.otp || '').replace(/\s+/g, '');
+        let user = null;
+        if (t.reg && /^\d{6,10}$/.test(otp)) {
+          const vr = await fetch(sbUrl() + '/auth/v1/verify', {
+            method: 'POST',
+            headers: { apikey: process.env.SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ type: 'email', email: t.email, token: otp }),
+          });
+          if (vr.ok) user = (await vr.json()).user;
+        }
+        if (!user || !(await sbBuyer(user))) {
+          const left = Math.max(0, 5 - tries);
+          return codePage(form.ticket, t.email, left ? 'That code is wrong or has expired. ' + left + ' attempt' + (left === 1 ? '' : 's') + ' left.' : 'Too many attempts. Go back to your AI app and start again.', 401);
+        }
+        const code = sign({ t: 'code', sub: user.id, cid: t.cid, ru: t.ru, cc: t.cc }, 300);
+        const sep = t.ru.includes('?') ? '&' : '?';
+        res.statusCode = 302;
+        res.setHeader('Location', t.ru + sep + 'code=' + encodeURIComponent(code) + (t.st ? '&state=' + encodeURIComponent(t.st) : ''));
+        res.setHeader('Cache-Control', 'no-store');
+        return res.end();
+      }
+
+      // step 1: email submitted
       if (req.method === 'POST' && form.ctx) {
         const c = verify(form.ctx, 'ctx');
         if (!c) return html(400, page('Expired', '<h2>This sign-in expired</h2><p>Go back to your AI app and start the connection again.</p>'));
         const email = String(form.email || '').trim().toLowerCase();
         const user = email ? await sbUserByEmail(email) : null;
-        if (user && (await sbBuyer(user))) {
+        const reg = !!(user && (await sbBuyer(user)));
+        const n = crypto.randomUUID();
+        if (reg) {
           try {
-            const link = await sbGenerateLink(email, base() + '/auth/callback?ctx=' + encodeURIComponent(form.ctx));
-            await sendSignInEmail(email, link);
+            const g = await sbGenerateOtp(email);
+            if (!/@viewdemo\.test$/i.test(email)) await sendCodeEmail(email, g); // seeded demo accounts never receive email
+            await bumpAttempts(email, n, true);
           } catch (e) {
-            console.error('sign-in email failed:', String(e && e.message).slice(0, 80));
-            return html(502, page('Email not sent', '<h2>We could not send your sign-in email</h2><p>Please try again in a minute. If it keeps failing, contact View.</p>'));
+            console.error('sign-in code email failed:', String(e && e.message).slice(0, 80));
+            return html(502, page('Email not sent', '<h2>We could not send your sign-in code</h2><p>Please try again in a minute. If it keeps failing, contact View.</p>'));
           }
         }
-        return html(200, page('Check your email', '<h2>Check your email</h2><p>If <b>' + esc(email) + '</b> is registered with View, we sent a sign-in link. Open it on this device to finish connecting.</p><small>The link works once and expires soon.</small>'));
+        const ticket = sign({ t: 'otp', cid: c.cid, ru: c.ru, st: c.st, cc: c.cc, email, reg, n }, 600);
+        return codePage(ticket, email, '');
       }
+
       const cl = verify(form.client_id, 'client');
       if (!cl || !cl.ru.includes(form.redirect_uri)) return html(400, page('Error', '<h2>Unknown app</h2><p>The connection request is not valid.</p>'));
       if (form.response_type !== 'code' || form.code_challenge_method !== 'S256' || !form.code_challenge)
         return html(400, page('Error', '<h2>Unsupported request</h2><p>PKCE (S256) is required.</p>'));
       const ctx = sign({ t: 'ctx', cid: form.client_id, ru: form.redirect_uri, st: form.state || '', cc: form.code_challenge }, 900);
-      return html(200, page('Sign in to View', '<h2>Sign in to View</h2><p>Connect <b>' + esc(cl.n) + '</b> to the View seller desk. Enter the email registered with View.</p><form method="post" action="/authorize"><input type="hidden" name="ctx" value="' + esc(ctx) + '"><input name="email" type="email" required autofocus placeholder="you@company.com"><button>Email me a sign-in link</button></form><small>No Salesforce login needed.</small>'));
+      return html(200, page('Sign in to View', '<h2>Sign in to View</h2><p>Connect <b>' + esc(cl.n) + '</b> to the View seller desk. Enter the email registered with View.</p><form method="post" action="/authorize"><input type="hidden" name="ctx" value="' + esc(ctx) + '"><input name="email" type="email" required autofocus placeholder="you@company.com"><button>Email me a sign-in code</button></form><small>No Salesforce login needed.</small>'));
     }
-    // magic link landing: Supabase puts the session in the URL fragment, so a tiny page posts it back
-    if (path === '/auth/callback') {
-      const ctx = url.searchParams.get('ctx') || '';
-      return html(200, page('Signing in', '<h2 id="m">Signing you in...</h2><script>(function(){var m=document.getElementById("m");var h=new URLSearchParams(location.hash.slice(1));var t=h.get("access_token");history.replaceState(null,"",location.pathname);if(!t){m.textContent=(h.get("error_description")||"This sign-in link is invalid or expired")+". Go back to your AI app and try again.";return}fetch("/auth/complete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ctx:' + JSON.stringify(ctx).replace(/</g, '\\u003c') + ',access_token:t})}).then(function(r){return r.json()}).then(function(j){if(j.redirect){m.textContent="Connected. Returning to your app...";location.href=j.redirect}else{m.textContent=j.error||"Sign-in failed"}}).catch(function(){m.textContent="Sign-in failed"})})()</script>'));
-    }
-    if (path === '/auth/complete' && req.method === 'POST') {
-      const b = await parseBody(req);
-      const c = verify(b.ctx, 'ctx');
-      if (!c) return json(400, { error: 'This sign-in expired. Start again from your AI app.' });
-      const user = await sbUserByToken(String(b.access_token || ''));
-      if (!user || !(await sbBuyer(user))) return json(403, { error: 'This email is not registered as a View buyer.' });
-      const code = sign({ t: 'code', sub: user.id, cid: c.cid, ru: c.ru, cc: c.cc }, 300);
-      const sep = c.ru.includes('?') ? '&' : '?';
-      return json(200, { redirect: c.ru + sep + 'code=' + encodeURIComponent(code) + (c.st ? '&state=' + encodeURIComponent(c.st) : '') });
-    }
+    // Old magic-link landing pages are no longer used.
+    if (path === '/auth/callback' || path === '/auth/complete') return html(410, page('Sign-in changed', '<h2>Sign-in now uses a code</h2><p>Go back to your AI app, connect again, and enter the code from the email.</p>'));
 
     // token
     if (path === '/token' && req.method === 'POST') {

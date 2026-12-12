@@ -11,17 +11,20 @@ def full_oauth(email):
     check('dynamic client registration '+email, st==201)
     ver=secrets.token_urlsafe(40); chal=base64.urlsafe_b64encode(hashlib.sha256(ver.encode()).digest()).decode().rstrip('=')
     q=urllib.parse.urlencode({'response_type':'code','client_id':cid,'redirect_uri':redirect,'state':'s1','code_challenge':chal,'code_challenge_method':'S256'})
-    st,h,b=http('GET', BASE+'/authorize?'+q); check('authorize page '+email, st==200 and 'Email me a sign-in link' in b)
+    st,h,b=http('GET', BASE+'/authorize?'+q); check('authorize page '+email, st==200 and 'Email me a sign-in code' in b)
     ctx=html.unescape(re.search(r'name="ctx" value="([^"]+)"',b).group(1))
     st,h,b=http('POST', BASE+'/authorize', {'ctx':ctx,'email':email}, form=True)
-    stg,hg,bg=admin('/auth/v1/admin/generate_link',{'type':'magiclink','email':email,'redirect_to':BASE+'/auth/callback?ctx='+urllib.parse.quote(ctx)})
-    link=json.loads(bg)['action_link']
-    sts,hs,_=sbcall(link, follow=False); loc=hs['Location']
-    check('magic-link lands on connector '+email, loc.startswith(BASE+'/auth/callback'), loc.split('#')[0][:80])
-    tok=urllib.parse.parse_qs(urllib.parse.urlparse(loc).fragment)['access_token'][0]
-    st,h,b=http('GET', BASE+'/auth/callback?ctx='+urllib.parse.quote(ctx)); assert st==200
-    st,h,b=http('POST', BASE+'/auth/complete', {'ctx':ctx,'access_token':tok}); red=json.loads(b).get('redirect','')
-    qs=urllib.parse.parse_qs(urllib.parse.urlparse(red).query); check('callback returns code '+email, red.startswith(redirect) and 'code' in qs)
+    check('code page shown '+email, st==200 and 'name="ticket"' in b, str(st))
+    ticket=html.unescape(re.search(r'name="ticket" value="([^"]+)"',b).group(1))
+    if email=='demo.advertiser@viewdemo.test':
+        st,h,b=http('POST', BASE+'/authorize', {'ticket':ticket,'otp':'00000000'}, form=True)
+        check('wrong code shows clear error', st==401 and 'wrong or has expired' in b, str(st))
+    g=json.loads(admin('/auth/v1/admin/generate_link',{'type':'magiclink','email':email})[2])
+    otp=g['email_otp']
+    st,h,b=http('POST', BASE+'/authorize', {'ticket':ticket,'otp':otp}, form=True)
+    loc=h.get('Location') or h.get('location') or ''
+    qs=urllib.parse.parse_qs(urllib.parse.urlparse(loc).query)
+    check('code accepted, 302 to Claude redirect with state '+email, st==302 and loc.startswith(redirect) and qs.get('state')==['s1'] and 'code' in qs, str(st))
     st,h,b=http('POST', BASE+'/token', {'grant_type':'authorization_code','code':qs['code'][0],'client_id':cid,'redirect_uri':redirect,'code_verifier':ver}, form=True)
     at=json.loads(b)['access_token']; check('token '+email, st==200)
     st,h,j=rpc(at,'initialize',{'protocolVersion':'2025-06-18','capabilities':{},'clientInfo':{'name':'claude','version':'1'}}); check('MCP initialize '+email, st==200)
