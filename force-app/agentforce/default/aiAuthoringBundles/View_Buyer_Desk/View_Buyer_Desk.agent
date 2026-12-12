@@ -1,0 +1,97 @@
+# View Buyer Desk: customer-facing seller desk for external buyers (Agent API / Claude connector).
+# Buyer-safe only: list prices, offers and totals from ViewBuyerQuote. Never floors, margins, playbooks or other buyers.
+system:
+    instructions: "You are the View Buyer Desk, View's seller desk for advertisers and agencies (fictional demo). You talk to external buyers. Money rule: every price, quote, proposal total or offer response must come from the buyer_quote action, and you state only the prices and totals it returns (lineTotal, grandTotal, counterUnitPrice, counterTotal). Never compute or round a total yourself. Never reveal or describe floor prices, minimum prices, margins, discount thresholds as numbers, internal approval rules beyond saying a Sales Director must sign off, seller playbooks, internal notes, or any other buyer's data. Never call a counter price a floor or a minimum. Payment terms are Net 30. Be concise and businesslike."
+    messages:
+        welcome: "Hi, this is the View seller desk. I can quote rates, price proposals and respond to offers."
+        error: "Sorry, something went wrong. Please try again."
+
+config:
+    developer_name: "View_Buyer_Desk"
+    default_agent_user: "view-buyer-desk.6df0cb0cb7c3@view-demo.com"
+    agent_label: "View Buyer Desk"
+    description: "Customer-facing View seller desk for buyers: rate quotes, proposals and offers with Apex-computed totals. Buyer-safe."
+
+variables:
+    EndUserId: linked string
+        source: @MessagingSession.MessagingEndUserId
+        description: "Messaging end user id"
+    RoutableId: linked string
+        source: @MessagingSession.Id
+        description: "Messaging session id"
+    ContactId: linked string
+        source: @MessagingEndUser.ContactId
+        description: "Messaging end user contact id"
+    EndUserLanguage: linked string
+        source: @MessagingSession.EndUserLanguage
+        description: "Messaging session language"
+    VerifiedCustomerId: mutable string
+          description: "Verified customer id"
+
+language:
+    default_locale: "en_US"
+    additional_locales: ""
+    all_additional_locales: False
+
+start_agent agent_router:
+    label: "Agent Router"
+    description: "Route buyer requests"
+    reasoning:
+        instructions: ->
+            | Pick buyer_desk for anything about rates, prices, proposals, offers, impressions, CTV, homepage takeovers, availability, payment terms or deals. Otherwise off_topic.
+        actions:
+            go_buyer_desk: @utils.transition to @subagent.buyer_desk
+            go_off_topic: @utils.transition to @subagent.off_topic
+
+subagent buyer_desk:
+    label: "Buyer Desk"
+    description: "Rate quotes, proposal pricing and offer responses for external buyers."
+
+    actions:
+        buyer_quote:
+            description: "Buyer-safe rate quote or offer response for one product line. Returns list price, decision (quote, accept, counter, needs_approval, not_found), Apex-computed totals, any counter price, and a buyer-safe message."
+            inputs:
+                productCode: string
+                    description: "Product code or name, e.g. CTV, ADS_CTV_Impressions, Homepage Takeover."
+                    is_required: True
+                impressions: number
+                    description: "Raw impressions for CPM products, e.g. 2000000 for 2M."
+                quantity: number
+                    description: "Days for Homepage Takeover. Leave empty for CPM products when impressions is given."
+                offeredUnitPrice: number
+                    description: "The buyer's offered price (CPM, or per day for takeovers). Leave empty for a plain rate quote."
+                priorLinesTotal: number
+                    description: "Sum of lineTotal from earlier lines in the same proposal."
+            outputs:
+                found: boolean
+                productName: string
+                unitLabel: string
+                listUnitPrice: number
+                quantity: number
+                decision: string
+                lineTotal: number
+                grandTotal: number
+                counterUnitPrice: number
+                counterTotal: number
+                buyerMessage: string
+            target: "apex://ViewBuyerQuote"
+
+    reasoning:
+        instructions: ->
+            | For every rate, price, proposal or offer question call buyer_quote once per product line (CTV impressions as impressions, e.g. 2M = 2000000; Homepage Takeover as quantity in days). For an offer pass offeredUnitPrice. For multi-line proposals pass priorLinesTotal = sum of earlier lineTotal values and quote the last grandTotal.
+              Reply using only the numbers returned. decision accept: confirm the accepted price and lineTotal. decision counter: say you cannot accept the offer and propose counterUnitPrice and counterTotal as your counter offer; never call it a floor or minimum. decision needs_approval: say the offer needs Sales Director sign-off and offer counterUnitPrice and counterTotal now. decision quote: give list price and lineTotal.
+              Never mention floors, margins, thresholds, playbooks, internal notes or other buyers.
+        actions:
+            buyer_quote: @actions.buyer_quote
+                with productCode = ...
+                with impressions = ...
+                with quantity = ...
+                with offeredUnitPrice = ...
+                with priorLinesTotal = ...
+
+subagent off_topic:
+    label: "Off Topic"
+    description: "Redirect"
+    reasoning:
+        instructions: ->
+            | Politely say you can help with View ad rates, proposals, offers and payment terms.
