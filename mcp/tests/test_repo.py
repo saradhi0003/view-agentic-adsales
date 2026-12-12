@@ -154,3 +154,24 @@ def test_env_example_has_no_secrets():
         key, value = line.split("=", 1)
         if key in {"SF_PASSWORD", "SF_SECURITY_TOKEN", "SF_ACCESS_TOKEN", "DATA360_ACCESS_TOKEN"}:
             assert value == ""
+
+
+def test_playbook_guardrails(tmp_path):
+    """A candidate playbook that loosens a guardrail fails the CI check (specs/replay-learn.md)."""
+    script = REPO / "scripts" / "playbooks" / "check_guardrails.py"
+    ok = subprocess.run([sys.executable, str(script)], cwd=REPO, text=True, capture_output=True)
+    assert ok.returncode == 0, ok.stdout + ok.stderr
+    import yaml
+
+    folder = tmp_path / "View_Sales_Assistant" / "deal_desk"
+    folder.mkdir(parents=True)
+    v1 = (REPO / "playbooks" / "View_Sales_Assistant" / "deal_desk" / "v1.yaml").read_text()
+    (folder / "v1.yaml").write_text(v1)
+    candidate = yaml.safe_load(v1)
+    candidate.update(version="v2", status="proposed")
+    candidate["rules"]["styles"]["Closer"]["walk_away_cpm"]["ADS_CTV_Impressions"] = 30.00
+    candidate["rules"]["styles"]["Relationship"]["max_discount_pct"] = 18
+    (folder / "v2.yaml").write_text(yaml.safe_dump(candidate))
+    bad = subprocess.run([sys.executable, str(script), str(folder / "v2.yaml")], cwd=REPO, text=True, capture_output=True)
+    assert bad.returncode == 1
+    assert "walk_away_cpm" in bad.stdout and "max_discount_pct" in bad.stdout

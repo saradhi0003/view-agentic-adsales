@@ -2,8 +2,8 @@
 
 Produced by `evals/write_results.py` from the pytest junit file. Do not type the counts by hand.
 
-- Tests: 35
-- Passed: 35
+- Tests: 38
+- Passed: 38
 - Failed: 0
 - Errors: 0
 - Skipped: 0
@@ -31,12 +31,15 @@ Produced by `evals/write_results.py` from the pytest junit file. Do not type the
 - `tests.test_quote_math::test_rate_card_floor_is_eighty_percent_of_list`
 - `tests.test_quote_math::test_ten_percent_ctv_quote_is_bookable`
 - `tests.test_repo::test_contracts_samples_and_postman`
+- `tests.test_repo::test_engine_counts_match_spec`
+- `tests.test_repo::test_engine_rc_mapping_keeps_seeds`
 - `tests.test_repo::test_env_example_has_no_secrets`
 - `tests.test_repo::test_every_csv_is_mapped_and_orgs_differ`
 - `tests.test_repo::test_generator_is_deterministic`
 - `tests.test_repo::test_ingest_slice_and_revenue_dry_runs`
 - `tests.test_repo::test_metadata_validator`
 - `tests.test_repo::test_mock_routes`
+- `tests.test_repo::test_playbook_guardrails`
 - `tests.test_salesforce_backend::test_missing_salesforce_env_raises`
 - `tests.test_salesforce_backend::test_salesforce_backend_prices_and_logs`
 - `tests.test_scenarios::test_aggressive_discount_scenario_is_rejected`
