@@ -1,0 +1,71 @@
+BrandKey,AccountKey,Name,Category,SafetyTier
+BR001,A009,Acme Motors Core,Automotive,3
+BR002,A009,Acme Motors Plus,CPG,1
+BR003,A009,Acme Motors Select,Telecom,1
+BR004,A010,Fresh Basket Grocers Core,Retail,3
+BR005,A010,Fresh Basket Grocers Plus,Travel,2
+BR006,A011,Lumen Telecom Core,Travel,1
+BR007,A011,Lumen Telecom Plus,Education,1
+BR008,A012,Orbit Airlines Core,Education,1
+BR009,A012,Orbit Airlines Plus,Real Estate,3
+BR010,A012,Orbit Airlines Select,Financial Services,1
+BR011,A013,Crestline Bank Core,Automotive,3
+BR012,A013,Crestline Bank Plus,CPG,3
+BR013,A014,Nimbus Software Core,CPG,2
+BR014,A014,Nimbus Software Plus,Telecom,1
+BR015,A015,Verde Beverages Core,Telecom,2
+BR016,A015,Verde Beverages Plus,Healthcare,2
+BR017,A016,Polar Outdoor Gear Core,Healthcare,1
+BR018,A016,Polar Outdoor Gear Plus,Media & Entertainment,1
+BR019,A016,Polar Outdoor Gear Select,Automotive,1
+BR020,A017,Brightside Insurance Core,Real Estate,1
+BR021,A017,Brightside Insurance Plus,Financial Services,1
+BR022,A018,Sparrow Streaming Core,Financial Services,2
+BR023,A018,Sparrow Streaming Plus,Retail,2
+BR024,A019,Atlas Home Improvement Core,Retail,1
+BR025,A019,Atlas Home Improvement Plus,Travel,2
+BR026,A020,Tidewater Cruises Core,Travel,1
+BR027,A020,Tidewater Cruises Plus,Education,3
+BR028,A021,Quill Education Core,Education,3
+BR029,A021,Quill Education Plus,Real Estate,3
+BR030,A022,Halo Health Clinics Core,Real Estate,2
+BR031,A022,Halo Health Clinics Plus,Financial Services,2
+BR032,A023,Kestrel Electronics Core,Financial Services,1
+BR033,A023,Kestrel Electronics Plus,Retail,2
+BR034,A023,Kestrel Electronics Select,Travel,2
+BR035,A024,Juniper Cosmetics Core,Telecom,2
+BR036,A024,Juniper Cosmetics Plus,Healthcare,4
+BR037,A031,Capricorn Coffee Core,Healthcare,4
+BR038,A031,Capricorn Coffee Plus,Media & Entertainment,1
+BR039,A032,Godavari Silks Core,Media & Entertainment,4
+BR040,A032,Godavari Silks Plus,Automotive,4
+BR041,A033,Charminar Foods Core,Automotive,1
+BR042,A033,Charminar Foods Plus,CPG,3
+BR043,A034,Krishna Motors Core,CPG,2
+BR044,A034,Krishna Motors Plus,Telecom,2
+BR045,A035,Deccan Telecom Core,Telecom,2
+BR046,A035,Deccan Telecom Plus,Healthcare,1
+BR047,A036,Lotus Pharma Core,Healthcare,1
+BR048,A036,Lotus Pharma Plus,Media & Entertainment,4
+BR049,A036,Lotus Pharma Select,Automotive,2
+BR050,A037,Monsoon Travels Core,Real Estate,1
+BR051,A037,Monsoon Travels Plus,Financial Services,1
+BR052,A038,Pearl City Realty Core,Financial Services,2
+BR053,A038,Pearl City Realty Plus,Retail,1
+BR054,A039,Saffron Restaurants Core,Retail,2
+BR055,A039,Saffron Restaurants Plus,Travel,4
+BR056,A040,Tank Bund Fitness Core,Travel,2
+BR057,A040,Tank Bund Fitness Plus,Education,2
+BR058,A041,Hitech Learning Core,Education,2
+BR059,A041,Hitech Learning Plus,Real Estate,4
+BR060,A042,Golconda Jewels Core,Real Estate,1
+BR061,A042,Golconda Jewels Plus,Financial Services,3
+BR062,A043,Banjara Fashion Core,Financial Services,2
+BR063,A043,Banjara Fashion Plus,Retail,2
+BR064,A043,Banjara Fashion Select,Travel,1
+BR065,A044,Coastal Cement Core,Telecom,2
+BR066,A044,Coastal Cement Plus,Healthcare,1
+BR067,A045,Nizam Spices Core,Healthcare,2
+BR068,A045,Nizam Spices Plus,Media & Entertainment,2
+BR069,A046,Vizag Ports Logistics Core,Media & Entertainment,4
+BR070,A046,Vizag Ports Logistics Plus,Automotive,3

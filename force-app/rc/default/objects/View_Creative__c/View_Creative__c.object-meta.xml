@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <description>Creative asset for a line item, with spec and approval status.</description>
+    <enableActivities>false</enableActivities>
+    <enableHistory>false</enableHistory>
+    <enableReports>true</enableReports>
+    <enableSearch>true</enableSearch>
+    <externalSharingModel>Private</externalSharingModel>
+    <label>View Creative</label>
+    <nameField>
+        <displayFormat>CRV-{000000}</displayFormat>
+        <label>View Creative Number</label>
+        <type>AutoNumber</type>
+    </nameField>
+    <pluralLabel>View Creatives</pluralLabel>
+    <sharingModel>ReadWrite</sharingModel>
+</CustomObject>

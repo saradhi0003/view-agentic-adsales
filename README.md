@@ -1,7 +1,7 @@
 # View
 
 <!-- eval-badge:start -->
-![MCP evals](https://img.shields.io/badge/mcp_evals-35%2F35_100%25-brightgreen)
+![MCP evals](https://img.shields.io/badge/mcp_evals-38%2F38_100%25-brightgreen)
 <!-- eval-badge:end -->
 
 View is a **fictional** ad-supported news platform. It sells CTV, display, linear, sponsorship, and programmatic inventory to agencies, advertisers, and brand clients. The companies, people, and prices in this repo are invented examples.

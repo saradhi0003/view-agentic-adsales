@@ -290,3 +290,11 @@ json.dump(col, open(GEN_DIR / "postman_collection.json", "w"), indent=2)
 counts["postman/view_external_systems.postman_collection.json"] = "generated separately; see external/postman/"
 json.dump(counts, open(CSV_DIR / "_counts.json", "w"), indent=1)
 print(json.dumps(counts, indent=1))
+
+# ---------- Engine tables (P0, specs/mock-data.md) ----------
+# Separate Random(42) inside data/engine.py, so the CSVs above stay byte-identical.
+import sys
+sys.path.insert(0, str(ROOT))
+import engine
+if engine.main() != 0:
+    raise SystemExit("engine self-check failed")
