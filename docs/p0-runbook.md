@@ -53,32 +53,42 @@ python3 scripts/load/map_and_load.py verify --target-org view-rc
 
 Nothing is loaded into view-af (`load --org agentforce` is a no-op) or into view-cpq.
 
-## 3. Data 360 feeds (view-af)
+## 3. Engine tables and Data 360 feeds: Supabase `view_engine`
 
-1. In Data 360 > Connectors, open the `ViewAdDelivery` Ingestion API source and upload the new `data360/view-ingestion-api.yaml` (1.1.0). If the connector does not accept a schema update, create a second source named `ViewAdEngine` with the same file.
-2. Create one data stream per new object, each with primary key `record_id`: `view_placement`, `view_avail_forecast`, `view_segment`, `view_segment_size`, `view_delivery_log`, `view_measurement`, `view_conversion`, `view_consent_rule`, `view_brand_safety_rule`, `view_event`, `view_decision_log`, `view_playbook_stat`, `view_forecast_snapshot`.
-3. Send the rows (the token goes in your shell only; never commit it):
+view-rc (Developer Edition, 5 MB data) ran out of storage during the P0 load. The engine tables that did not fit, plus all invoices and payments, now live only in the Supabase View demo project, schema `view_engine`. The 13 feeds come from the same schema. Data 360 reads them through its **PostgreSQL connector**. Nothing is copied into view-af as records.
 
-   ```bash
-   cd mcp
-   uv run python ../scripts/data360/ingest.py                 # dry run: counts per feed
-   export DATA360_INGEST_URL="..." DATA360_ACCESS_TOKEN="..."
-   uv run python ../scripts/data360/ingest.py --execute --only view_placement view_avail_forecast view_segment view_segment_size view_delivery_log view_measurement view_conversion view_consent_rule view_brand_safety_rule view_event view_decision_log view_playbook_stat view_forecast_snapshot
-   ```
+Tables in `view_engine` (expected rows):
 
-4. Expected stream counts: placement 36, avail forecast 25,920, segment 48, segment size 5,760, delivery log 21,000, measurement 2,100, conversion 8,400, consent rule 24, brand safety rule 30, event 40, decision log 5,000, playbook stat 120, forecast snapshot 624.
+| Group | Tables |
+|---|---|
+| RC objects that did not fit | `commitment` 20, `creative` 900, `political_record` 42, `credit_memo` 30, `makegood` 48, `revshare_terms` 6, `revshare_settlement` 60, `quota` 54 |
+| Billing (moved out of view-rc) | `invoice` 440, `payment` 400 |
+| Feeds | `view_placement` 36, `view_avail_forecast` 25,920, `view_segment` 48, `view_segment_size` 5,760, `view_delivery_log` 21,000, `view_measurement` 2,100, `view_conversion` 8,400, `view_consent_rule` 24, `view_brand_safety_rule` 30, `view_event` 40, `view_decision_log` 5,000, `view_playbook_stat` 120, `view_forecast_snapshot` 624 |
+
+Every table has `record_id` as primary key and a `last_modified timestamptz` column (default `now()`) for incremental pulls. The RC-object tables keep `view_key` and the Salesforce lookup keys (`account_key`, `insertion_order_key`, `flight_key`, `partner_key`, `invoice_key`, `bill_to_account_key`) so Data 360 can join them to the view-rc streams. RLS is on for every table with no policies, so only server-side roles can read them.
+
+```bash
+python3 scripts/load/map_and_load.py map --org revenue --out build/mapped/revenue
+export VIEW_SUPABASE_DB_URL="..."        # session pooler URI; never commit or print it
+python3 scripts/load/supabase_engine.py migrate
+python3 scripts/load/supabase_engine.py load
+python3 scripts/load/supabase_engine.py verify
+```
+
+The `ViewAdEngine` Ingestion API source and its 13 streams, created on 2026-12-12, are no longer needed and can be retired. `scripts/data360/ingest.py` stays in the repo for reference only.
 
 ## 4. Manual Data 360 UI steps
 
 The Connect API was rejected for these steps before (see `docs/seller-playbook-and-learning.md`), so they are clicks:
 
-1. **CRM streams from view-rc** (existing connection): add the 12 new objects and the new fields on Flight__c, Invoice__c, Payment__c, Insertion_Order__c, Account, Opportunity, Quote and Programmatic_Deal__c to the view-rc streams. Name them `<Object>_ViewRC`, for example `View_Campaign_c_ViewRC`. This brings them over the connection only; no records are copied into view-af.
-2. **Map to DMOs**: one DMO per stream, using the `dmo:` names in `data360/view-semantic-model.yaml` (the entries marked `to-create`). Join on `View_Key_c__c` and the lookup Ids, as listed under `relationships:`.
-3. **Feeds**: map each Ingestion stream to a DMO named after its `stream:`, with key `record_id`.
-4. **Pending from SM-15**: map `Agent_Run_Log` (home org) and `Seller_Playbook_c_ViewRC` to DMOs, then add `Playbook_Version__c`, `Decision_Type__c`, `Outcome_Value__c` and `Shadow__c` to the Agent_Run_Log stream.
-5. **Calculated insights**: `View_Playbook_Stat` (Agent, Segment, Rule → Lift, Samples; weekly), seeded by the `view_playbook_stat` stream. Optional now, required in P2: line pacing from `view_delivery_log` (Delivered / Expected), matching the metric `line_pacing_pct`.
-6. **Segments**: create the 48 native segments in view-af from `view_segment` (definitions only; first-party consent basis).
-7. Check that no CRM object was copied into view-af as records: the new objects should exist only as `_ViewRC` streams and DMOs.
+1. **CRM streams from view-rc** (existing connection): add the new objects that stay in view-rc (for example `View_Campaign__c`, `View_Brand__c`) and the new fields on Flight__c, Insertion_Order__c, Account, Opportunity, Quote and Programmatic_Deal__c to the view-rc streams. Name them `<Object>_ViewRC`, for example `View_Campaign_c_ViewRC`. This brings them over the connection only; no records are copied into view-af. Invoice__c and Payment__c are no longer loaded in view-rc; they come from Supabase (step 2).
+2. **Supabase PostgreSQL connector**: in Data 360 > Connectors, add a PostgreSQL connection to the Supabase View demo project through the session pooler (database `postgres`, schema `view_engine`). Create one data stream per `view_engine` table, primary key `record_id`, incremental on `last_modified`. The tables have RLS with no policies, so the connector must use a role that bypasses RLS or owns the tables (the `postgres` role does).
+3. **Map to DMOs**: one DMO per stream, using the `dmo:` names in `data360/view-semantic-model.yaml` (the entries marked `to-create`). Join on `View_Key_c__c` and the lookup keys (`account_key`, `insertion_order_key`, `flight_key`, `partner_key`, `invoice_key`), as listed under `relationships:`.
+4. **Feeds**: map each `view_engine` feed stream to a DMO named after its `stream:`, with key `record_id`. The `ViewAdEngine` Ingestion API source and its 13 streams can be retired.
+5. **Pending from SM-15**: map `Agent_Run_Log` (home org) and `Seller_Playbook_c_ViewRC` to DMOs, then add `Playbook_Version__c`, `Decision_Type__c`, `Outcome_Value__c` and `Shadow__c` to the Agent_Run_Log stream.
+6. **Calculated insights**: `View_Playbook_Stat` (Agent, Segment, Rule -> Lift, Samples; weekly), seeded by the `view_playbook_stat` stream. Optional now, required in P2: line pacing from `view_delivery_log` (Delivered / Expected), matching the metric `line_pacing_pct`.
+7. **Segments**: create the 48 native segments in view-af from `view_segment` (definitions only; first-party consent basis).
+8. Check that no CRM object was copied into view-af as records: the new objects should exist only as `_ViewRC` or Supabase streams and DMOs.
 
 ## 5. Acceptance tests (run once at the end)
 
