@@ -16,10 +16,17 @@ Streaming endpoint: POST https://<a360 host>/api/v1/ingest/sources/ViewAdEngine/
 body {"data": [...]}, at most 200 rows per request. Upsert by record_id, so re-sending the
 same rows does not create duplicates. Stops at the first failed request (no retries).
 
-Only the 13 view_* feeds exist in the ViewAdEngine 1.1.0 schema. The 10 Revenue Cloud tables
-(commitment, creative, political_record, credit_memo, makegood, revshare_terms,
-revshare_settlement, quota, invoice, payment) need schema objects and streams first; they are
-listed as NOT IN SCHEMA and skipped.
+The 13 view_* feeds are in the ViewAdEngine 1.1.0 schema. The 10 engine tables moved out of
+view-rc (commitment, creative, political_record, credit_memo, makegood, revshare_terms,
+revshare_settlement, quota, invoice, payment) are added in schema 1.2.0. Push them only after
+their streams exist:
+
+    python3 scripts/load/ingest_push.py --tables engine            # dry run of the 10
+    python3 scripts/load/ingest_push.py --tables engine --sample    # plus one sample record each
+    python3 scripts/load/ingest_push.py --tables engine --push
+
+Their CSVs are headerless, in the column order of supabase/migrations/20261212_view_engine.sql.
+last_modified is not in the CSV; it is set to the current UTC time.
 """
 from __future__ import annotations
 
@@ -55,8 +62,21 @@ FEEDS = {
     "view_playbook_stat": [("record_id", "s"), ("Agent", "s"), ("Segment", "s"), ("Rule", "s"), ("Lift", "f"), ("Samples", "i")],
     "view_forecast_snapshot": [("record_id", "s"), ("Week", "s"), ("RepKey", "s"), ("Commit", "f"), ("BestCase", "f"), ("Actual", "f")],
 }
-NOT_IN_SCHEMA = ["commitment", "creative", "political_record", "credit_memo", "makegood",
-                 "revshare_terms", "revshare_settlement", "quota", "invoice", "payment"]
+# Engine tables (schema 1.2.0): headerless CSV, column order from the migration. Types from the schema.
+ENGINE = {
+    "commitment": [("record_id", "s"), ("view_key", "s"), ("account_key", "s"), ("insertion_order_key", "s"), ("commit_amount", "f"), ("period", "s"), ("attainment_pct", "f")],
+    "creative": [("record_id", "s"), ("view_key", "s"), ("flight_key", "s"), ("language", "s"), ("length_sec", "i"), ("spec_status", "s"), ("approval_status", "s")],
+    "political_record": [("record_id", "s"), ("view_key", "s"), ("insertion_order_key", "s"), ("sponsor_type", "s"), ("window", "s"), ("disclosure", "s"), ("rate_check", "s"), ("status", "s")],
+    "credit_memo": [("record_id", "s"), ("view_key", "s"), ("invoice_key", "s"), ("reason", "s"), ("amount", "f")],
+    "makegood": [("record_id", "s"), ("view_key", "s"), ("flight_key", "s"), ("shortfall_imps", "i"), ("remedy", "s"), ("status", "s")],
+    "revshare_terms": [("record_id", "s"), ("view_key", "s"), ("partner_key", "s"), ("share_pct", "f"), ("basis", "s"), ("settle_day", "i")],
+    "revshare_settlement": [("record_id", "s"), ("view_key", "s"), ("partner_key", "s"), ("month", "s"), ("revenue", "f"), ("payable", "f"), ("status", "s")],
+    "quota": [("record_id", "s"), ("view_key", "s"), ("kind", "s"), ("rep_key", "s"), ("rep_name", "s"), ("quarter", "s"), ("quota", "f"), ("territory", "s")],
+    "invoice": [("record_id", "s"), ("view_key", "s"), ("insertion_order_key", "s"), ("bill_to_account_key", "s"), ("erp_invoice_id", "s"), ("invoice_date", "s"), ("due_date", "s"), ("amount", "f"), ("gross", "f"), ("commission", "f"), ("net_due", "f"), ("disputed", "b"), ("billing_basis", "s"), ("status", "s"), ("rev_rec_method", "s")],
+    "payment": [("record_id", "s"), ("view_key", "s"), ("invoice_key", "s"), ("payment_date", "s"), ("amount", "f"), ("method", "s"), ("days_late", "i")],
+}
+TABLES = {**FEEDS, **ENGINE}
+NOW_UTC = dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
 
 def d(s: str) -> dt.date:
@@ -100,6 +120,8 @@ def cast(v: str, t: str):
         return int(float(v))
     if t == "f":
         return float(v)
+    if t == "b":
+        return v.strip().lower() in ("true", "t", "1", "yes")
     return v
 
 
@@ -109,11 +131,14 @@ def read_rows(table: str, plan: str) -> tuple[int, list[dict]]:
     total = len(raw)
     if plan == "trimmed" and table in TRIM:
         raw = TRIM[table](raw)
-    cols = FEEDS[table]
+    cols = TABLES[table]
     out = []
     for r in raw:
         rec = {name: cast(r[i], t) for i, (name, t) in enumerate(cols) if i < len(r)}
-        out.append({k: v for k, v in rec.items() if v is not None})
+        rec = {k: v for k, v in rec.items() if v is not None}
+        if table in ENGINE and "last_modified" not in rec:
+            rec["last_modified"] = NOW_UTC
+        out.append(rec)
     return total, out
 
 
@@ -151,23 +176,23 @@ def main() -> None:
     ap.add_argument("--plan", choices=["trimmed", "full"], default="trimmed")
     ap.add_argument("--tables", default="")
     ap.add_argument("--push", action="store_true")
+    ap.add_argument("--sample", action="store_true", help="print one payload record per table")
     a = ap.parse_args()
-    tables = [t.strip() for t in a.tables.split(",") if t.strip()] or list(FEEDS)
+    names = [t.strip() for t in a.tables.split(",") if t.strip()]
+    tables = []
+    for t in names or list(FEEDS):
+        tables += list(ENGINE) if t == "engine" else [t]
     grand = 0
     plan_rows = {}
     for t in tables:
-        if t in NOT_IN_SCHEMA:
-            print(f"{t:24} NOT IN SCHEMA - skipped")
-            continue
-        if t not in FEEDS:
+        if t not in TABLES:
             sys.exit(f"unknown table {t}")
         total, rows = read_rows(t, a.plan)
         plan_rows[t] = rows
         grand += len(rows)
         print(f"{t:24} source {total:6}  plan {len(rows):6}  requests {-(-len(rows) // BATCH)}")
-    for t in NOT_IN_SCHEMA:
-        n = sum(1 for r in csv.reader((SRC / f"{t}.csv").open()) if r)
-        print(f"{t:24} source {n:6}  NOT IN SCHEMA - skipped")
+        if a.sample and rows:
+            print("    sample:", json.dumps(rows[0]))
     print(f"{'TOTAL':24} plan {grand:6}  requests {-(-grand // BATCH)}  ({a.plan})")
     if not a.push:
         print("dry run: nothing sent")
