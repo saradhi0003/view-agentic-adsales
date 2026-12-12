@@ -273,4 +273,4 @@ access_policies:
     account_filter: account.OwnerId__c IN :teamOwnerIds
   buyer_safe:
     allowed_entities: [delivery_daily, invoice, rate_card_public_list]
-    deny_fields: [Floor_Unit_Price__c, seller_playbook, walk_away, margin, internal_notes]
+    deny_fields: [Floor_Unit_Price__c, seller_playbook, walk_away, margin, internal_notes]
