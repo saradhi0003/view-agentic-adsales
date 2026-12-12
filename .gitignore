@@ -12,3 +12,4 @@ data/generated/
 data/logs/
 evals/junit.xml
 .DS_Store
+.superpowers/
