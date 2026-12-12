@@ -19,16 +19,16 @@ Specs for Claude Code on Raghu's Mac. Design source: the plan Page "View App: ag
 Data 360 unifies data through the existing connection. Never copy CRM data into another org. External reads go through Data 360; direct calls only for write-backs.
 
 ## Lowest-burn design
-1. **Three Agentforce agents, not eleven.**
-   - `View_Sales_Assistant` (existing, Slack): Deal Desk/Proposal, Account Growth, Yield & Inventory.
-   - `View_Buyer_Desk` (existing): unchanged.
-   - `View_Ops_Agent` (new, employee agent): Delivery & Pacing, Ad Ops, Political & Compliance, Audience & Privacy, Partner Revenue, Billing & Reconciliation, RevOps Forecast, Executive Brief.
+1. **Two Agentforce agents (Raghu, 2026-12-12).**
+   - `View_Sales_Assistant` (existing, Slack): the ONE internal front door and orchestrator. Deal Desk/Proposal, Account Growth, Yield & Inventory, plus specialist subagents for Delivery & Pacing, Ad Ops, Political & Compliance, Audience & Privacy, Partner Revenue, Billing & Reconciliation, RevOps Forecast, Executive Brief. It calls every specialist the context needs and returns one answer.
+   - `View_Buyer_Desk` (existing, buyers via the AdSales Vercel connector): separate; escalates to the account's seller/CSM in Slack when needed.
+   - No `View_Ops_Agent`; its topics live inside `View_Sales_Assistant`. See `specs/P2-orchestrator-escalation.md`.
 2. **Deterministic work stays out of the model.** Pacing and makegood math, reconciliation, rev-share and forecasts run as scheduled Flows, Apex and Data 360 calculated insights. The agent explains results, picks the next step and drafts messages.
 3. **Money math only in fixed Apex actions:** `get_rate_card`, `price_lines`, `ViewBuyerQuote`. Three proposed additions are **pending Raghu OK**: makegood/credit (`ViewMakegoodCredit`), billing/commission (`ViewBillingCommission`), rev-share (`ViewRevShare`). Do not build them until he says OK in his own words.
 4. **Share once:** one action library, one Data 360 model (extend `data360/view-semantic-model.yaml`), one prompt template (extend the `View_Proposal_Summary` pattern).
 5. **Mock data:** one Python script writes the CSVs, one bulk load. See `specs/mock-data.md`.
 6. **Lowest-cost model** for agents, prompts and tests.
-7. **Declarative first** (Flows, Data Actions, Prompt Builder, Data 360). Apex only where faster or for money math.
+7. **Apex first** (Raghu, 2026-12-12): actions, routing and escalation in Apex with tests. Data 360 config and agent scripts stay as metadata.
 8. **Replay and learn:** `specs/replay-learn.md`. No fine-tuning.
 
 ## Session rules
@@ -41,6 +41,7 @@ Data 360 unifies data through the existing connection. Never copy CRM data into 
 - Do not invent facts or metrics. Label mock numbers as example data.
 
 ## Spec index
+- Current phase: `specs/P2-orchestrator-escalation.md` (replaces the separate Ops agent in P2-P6).
 - Phases: `specs/P0-foundation.md`, `specs/P1-sell.md`, `specs/P2-deliver.md`, `specs/P3-cash-and-grow.md`, `specs/P4-see.md`, `specs/P5-rules.md`, `specs/P6-partners.md`
 - `specs/replay-learn.md`, `specs/mock-data.md`
-- Agents: `specs/agents/view-sales-assistant.md`, `specs/agents/view-buyer-desk.md`, `specs/agents/view-ops-agent.md`
+- Agents: `specs/agents/view-sales-assistant.md`, `specs/agents/view-buyer-desk.md`, `specs/agents/view-ops-agent.md` (topics now inside View_Sales_Assistant)
