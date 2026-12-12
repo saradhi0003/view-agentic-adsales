@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ExternalClientApplication xmlns="http://soap.sforce.com/2006/04/metadata">
+    <contactEmail>ramaraju.saradhi@gmail.com</contactEmail>
+    <description>Server-to-server Agent API access for the View Buyer connector (client credentials).</description>
+    <distributionState>Local</distributionState>
+    <isProtected>false</isProtected>
+    <label>View Buyer Gateway</label>
+</ExternalClientApplication>
