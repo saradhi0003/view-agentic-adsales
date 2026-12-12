@@ -97,6 +97,9 @@ def test_ingest_slice_and_revenue_dry_runs():
     summary = json.loads(ingest.stdout)
     assert summary["rows"]["delivery_daily"] == 2133
     assert summary["rows"]["bid_logs"] == 1500
+    assert summary["rows"]["view_avail_forecast"] == 25920
+    assert summary["rows"]["view_delivery_log"] == 21000
+    assert summary["total"] - 2133 - 1500 == 63358 + 5744
     assert summary["dry_run"] is True
     slice_run = subprocess.run([sys.executable, "scripts/cpq/apply_slice.py"], cwd=REPO, text=True, capture_output=True)
     assert slice_run.returncode == 0, slice_run.stderr
@@ -107,11 +110,39 @@ def test_ingest_slice_and_revenue_dry_runs():
 
 
 def test_generator_is_deterministic():
-    before = {path.name: path.read_bytes() for path in (REPO / "data" / "csv").glob("*")}
+    files = lambda: {p.relative_to(REPO).as_posix(): p.read_bytes() for p in (REPO / "data" / "csv").rglob("*") if p.is_file()}
+    before = files()
     completed = subprocess.run([sys.executable, "data/generate.py"], cwd=REPO, text=True, capture_output=True)
     assert completed.returncode == 0, completed.stderr
-    after = {path.name: path.read_bytes() for path in (REPO / "data" / "csv").glob("*")}
+    after = files()
     assert before == after
+    assert "Engine self-check OK" in completed.stdout
+
+
+def test_engine_counts_match_spec():
+    """P0: 32 tables (33 files, audience split) and 73,083 rows per specs/mock-data.md."""
+    counts = json.loads((REPO / "data" / "csv" / "engine" / "_counts.json").read_text())
+    assert len(counts["files"]) == 33
+    assert counts["groups"] == {"system_of_record": 3981, "operational_feeds": 63358, "learning_loop": 5744}
+    assert counts["total"] == 73083
+    accounts = {row["Name"]: row["Type"] for row in csv.DictReader((REPO / "data" / "csv" / "engine" / "accounts.csv").open())}
+    assert accounts["Bluepeak Media"] == "Agency" and accounts["Bluepeak Social"] == "Agency"
+    assert "Brightside Insurance" in accounts and "Capricorn Coffee" in accounts
+
+
+def test_engine_rc_mapping_keeps_seeds(tmp_path):
+    mapper = _load_mapper()
+    plan = mapper.map_org("revenue", tmp_path, False, False, False, True)
+    by = {(row["source"], row["output"]): row for row in plan["engine"]}
+    added = list(csv.DictReader((tmp_path / "engine" / "Account_added.csv").open()))
+    assert len(added) == 22
+    base = {row["AccountKey"] for row in csv.DictReader((REPO / "data" / "csv" / "accounts.csv").open())}
+    assert not base & {row["View_Key__c"] for row in added}
+    assert by[("engine/line_items.csv", "engine/Flight__c_added.csv")]["upserted"] == 573
+    targets = {step["sobject"] for step in plan["steps"]}
+    assert {"View_Campaign__c", "View_Creative__c", "View_Makegood__c", "View_Quota__c"} <= targets
+    # cpq and agentforce plans never get engine rows.
+    assert mapper.map_org("agentforce", tmp_path / "af", False, True, False, True)["engine"] == []
 
 
 def test_env_example_has_no_secrets():

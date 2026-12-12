@@ -1,8 +1,11 @@
-# View Ad Sales semantic model (version 1.0.0)
+# View Ad Sales semantic model (version 1.1.0)
+# 1.1.0 (P0): logical tables for the engine RC objects (via the existing view-rc CRM connection) and the
+#   Ingestion API feeds in data360/view-ingestion-api.yaml. DMO names marked "to-create" do not exist until
+#   the Data 360 UI mapping steps in the P0 PR are done.
 # Deploy: replicate in Tableau Semantics / Data Cloud semantic data model UI per docs/fsd-semantic-agent.md.
 # Metadata API: semantic data models are not in this repo's sf deploy path (API 64); this file is the source of truth.
 
-version: "1.0.0"
+version: "1.1.0"
 name: View_Ad_Sales_Semantic
 description: Unified metrics over Data 360 DMOs and org-local agent objects. No CRM copy into orgfarm.
 
@@ -33,7 +36,7 @@ logical_tables:
   agent_run:
     object: Agent_Run_Log__c
     keys: [View_Key__c]
-    attributes: [Topic__c, Outcome__c, Input__c, Guardrail_Hits__c, CreatedDate]
+    attributes: [Topic__c, Outcome__c, Input__c, Guardrail_Hits__c, CreatedDate, Playbook_Version__c, Decision_Type__c, Outcome_Value__c, Shadow__c]
   seller_playbook:
     dmo: Seller_Playbook_c_ViewRC__dlm
     keys: [User_c__c, Role_c__c]
@@ -46,6 +49,119 @@ logical_tables:
     external: supabase.buyer_requests
     description: Optional; ad-server/DSP buyer RFP rows (see supabase/README.md)
 
+  # ---- P0: view-rc system-of-record objects, streamed over the existing CRM connection (no copy into view-af) ----
+  brand:
+    dmo: View_Brand_c_ViewRC__dlm   # to-create
+    keys: [View_Key_c__c]
+    attributes: [Account_c__c, Category_c__c, Safety_Tier_c__c]
+  ad_campaign:
+    dmo: View_Campaign_c_ViewRC__dlm   # to-create
+    keys: [View_Key_c__c]
+    attributes: [Insertion_Order_c__c, Goal_c__c, KPI_c__c]
+  line_item:
+    dmo: Flight_c_ViewRC__dlm   # to-create; extends flight with the P0 fields
+    keys: [View_Key_c__c]
+    attributes: [Insertion_Order_c__c, Engine_Product_Code_c__c, Pricing_Model_c__c, Rate_Tier_c__c, Language_c__c,
+                 Goal_Quantity_c__c, Goal_Impressions_c__c, Rate_c__c, Line_Total_c__c, Start_Date_c__c, End_Date_c__c]
+  commitment:
+    dmo: View_Commitment_c_ViewRC__dlm   # to-create
+    keys: [View_Key_c__c]
+    attributes: [Account_c__c, Commit_Amount_c__c, Attainment_Pct_c__c, Period_c__c]
+  creative:
+    dmo: View_Creative_c_ViewRC__dlm   # to-create
+    keys: [View_Key_c__c]
+    attributes: [Flight_c__c, Language_c__c, Spec_Status_c__c, Approval_Status_c__c]
+  political_record:
+    dmo: View_PoliticalRecord_c_ViewRC__dlm   # to-create
+    keys: [View_Key_c__c]
+    attributes: [Insertion_Order_c__c, Sponsor_Type_c__c, Window_c__c, Disclosure_c__c, Rate_Check_c__c, Status_c__c]
+  payment:
+    dmo: Payment_c_ViewRC__dlm   # to-create
+    keys: [View_Key_c__c]
+    attributes: [Invoice_c__c, Amount_c__c, Payment_Date_c__c, Days_Late_c__c]
+  credit_memo:
+    dmo: View_CreditMemo_c_ViewRC__dlm   # to-create
+    keys: [View_Key_c__c]
+    attributes: [Invoice_c__c, Reason_c__c, Amount_c__c]
+  makegood:
+    dmo: View_Makegood_c_ViewRC__dlm   # to-create
+    keys: [View_Key_c__c]
+    attributes: [Flight_c__c, Shortfall_Imps_c__c, Remedy_c__c, Status_c__c]
+  revshare_terms:
+    dmo: View_RevShareTerms_c_ViewRC__dlm   # to-create
+    keys: [View_Key_c__c]
+    attributes: [Partner_c__c, Share_Pct_c__c, Basis_c__c, Settle_Day_c__c]
+  revshare_settlement:
+    dmo: View_RevShareSettlement_c_ViewRC__dlm   # to-create
+    keys: [View_Key_c__c]
+    attributes: [Partner_c__c, Month_c__c, Revenue_c__c, Payable_c__c, Status_c__c]
+  avail_hold:
+    dmo: View_AvailHold_c_ViewRC__dlm   # to-create
+    keys: [View_Key_c__c]
+    attributes: [Placement_Id_c__c, Daypart_c__c, Held_Impressions_c__c, Expires_On_c__c, Status_c__c]
+  targeting:
+    dmo: View_Targeting_c_ViewRC__dlm   # to-create
+    keys: [View_Key_c__c]
+    attributes: [Flight_c__c, Segment_Id_c__c, Geo_c__c, Language_c__c, Daypart_c__c]
+  quota:
+    dmo: View_Quota_c_ViewRC__dlm   # to-create
+    keys: [View_Key_c__c]
+    attributes: [Kind_c__c, Rep_Key_c__c, Quarter_c__c, Quota_c__c, Territory_c__c]
+
+  # ---- P0: operational feeds and learning loop (Ingestion API source ViewAdDelivery 1.1.0) ----
+  placement:
+    stream: view_placement   # to-create
+    keys: [record_id]
+    attributes: [PlacementId, Surface, Format, Language]
+  avail_forecast:
+    stream: view_avail_forecast   # to-create
+    keys: [record_id]
+    attributes: [PlacementId, Daypart, Date, ForecastImps, Booked, Held]
+  segment:
+    stream: view_segment   # to-create; native Data 360 segments are built from these definitions
+    keys: [record_id]
+    attributes: [SegmentId, Definition, ConsentBasis]
+  segment_size:
+    stream: view_segment_size   # to-create
+    keys: [record_id]
+    attributes: [SegmentId, Date, Size]
+  delivery_log:
+    stream: view_delivery_log   # to-create
+    keys: [record_id]
+    attributes: [LineKey, Date, Expected, Delivered, Completion, AvgFrequency]
+  measurement:
+    stream: view_measurement   # to-create
+    keys: [record_id]
+    attributes: [LineKey, Week, Vendor, FirstPartyImps, ThirdPartyImps, GapPct, Viewability]
+  conversion:
+    stream: view_conversion   # to-create
+    keys: [record_id]
+    attributes: [CampaignKey, Date, ConversionType, Count, AttributedRevenue]
+  consent_rule:
+    stream: view_consent_rule   # to-create
+    keys: [record_id]
+    attributes: [RuleId, Regime, Category, Allowed]
+  brand_safety_rule:
+    stream: view_brand_safety_rule   # to-create
+    keys: [record_id]
+    attributes: [RuleId, Category, Tier, Action]
+  event:
+    stream: view_event   # to-create
+    keys: [record_id]
+    attributes: [EventId, Date, Name, Type, ExpectedLift]
+  decision_log:
+    stream: view_decision_log   # to-create; mock history. Live rows come from agent_run (Agent_Run_Log__c)
+    keys: [record_id]
+    attributes: [DecisionId, Agent, Topic, DecisionType, Outcome, OutcomeValue, PlaybookVersion, Backend, Shadow, Timestamp]
+  playbook_stat:
+    calculated_insight: View_Playbook_Stat   # to-create; seeded once from view_playbook_stat, weekly after P0
+    keys: [Agent, Segment, Rule]
+    attributes: [Lift, Samples]
+  forecast_snapshot:
+    stream: view_forecast_snapshot   # to-create
+    keys: [record_id]
+    attributes: [Week, RepKey, Commit, BestCase, Actual]
+
 relationships:
   - from: insertion_order.AccountId__c
     to: account.Id__c
@@ -55,6 +171,36 @@ relationships:
     to: flight.Id
   - from: invoice.Bill_To_Account__c
     to: account.Id
+  - from: brand.Account_c__c
+    to: account.Id__c
+  - from: ad_campaign.Insertion_Order_c__c
+    to: insertion_order.Id__c
+  - from: line_item.Insertion_Order_c__c
+    to: insertion_order.Id__c
+  - from: creative.Flight_c__c
+    to: line_item.Id__c
+  - from: makegood.Flight_c__c
+    to: line_item.Id__c
+  - from: targeting.Flight_c__c
+    to: line_item.Id__c
+  - from: political_record.Insertion_Order_c__c
+    to: insertion_order.Id__c
+  - from: credit_memo.Invoice_c__c
+    to: invoice.Id__c
+  - from: payment.Invoice_c__c
+    to: invoice.Id__c
+  - from: revshare_settlement.Partner_c__c
+    to: account.Id__c
+  - from: delivery_log.LineKey
+    to: line_item.View_Key_c__c
+  - from: measurement.LineKey
+    to: line_item.View_Key_c__c
+  - from: conversion.CampaignKey
+    to: ad_campaign.View_Key_c__c
+  - from: avail_forecast.PlacementId
+    to: placement.PlacementId
+  - from: segment_size.SegmentId
+    to: segment.SegmentId
 
 metrics:
   pacing_pct:
@@ -95,6 +241,28 @@ metrics:
     formula: external forecast (supabase avails_forecast)
     grain: product, date_range
     buyer_safe: true
+
+  line_pacing_pct:
+    label: Line pacing percent (P0 feed)
+    formula: SUM(delivery_log.Delivered) / SUM(delivery_log.Expected) * 100
+    sources: [delivery_log, line_item]
+    grain: line_item, date
+  measurement_gap_pct:
+    label: Third-party measurement gap
+    formula: (SUM(measurement.FirstPartyImps) - SUM(measurement.ThirdPartyImps)) / SUM(measurement.FirstPartyImps) * 100
+    grain: line_item, week
+  avail_sell_through_pct:
+    label: Avail sell-through
+    formula: (SUM(avail_forecast.Booked) + SUM(avail_forecast.Held)) / SUM(avail_forecast.ForecastImps) * 100
+    grain: placement, daypart, date
+  days_sales_outstanding:
+    label: Days late (average)
+    formula: AVG(payment.Days_Late_c__c)
+    grain: account
+  replay_shadow_win_rate:
+    label: Shadow replay agreement
+    formula: COUNT(agent_run WHERE Shadow__c = true AND Outcome contains 'match') / COUNT(agent_run WHERE Shadow__c = true)
+    grain: agent, topic, playbook_version
 
 access_policies:
   internal_seller:
