@@ -1,0 +1,901 @@
+CreativeKey,LineKey,Language,LengthSec,SpecStatus,ApprovalStatus
+CR0001,FL0001,English,15,Passed,Approved
+CR0002,FL0001,Telugu,15,Passed,Approved
+CR0003,FL0002,English,0,Passed,Approved
+CR0004,FL0003,English,0,Passed,Approved
+CR0005,FL0004,Telugu,30,Passed,Approved
+CR0006,FL0004,Telugu,15,Passed,Approved
+CR0007,FL0005,Telugu,15,Passed,Approved
+CR0008,FL0005,Telugu,30,Passed,Approved
+CR0009,FL0006,English,15,Passed,Approved
+CR0010,FL0006,English,15,Passed,Approved
+CR0011,FL0007,Bilingual,30,Passed,Approved
+CR0012,FL0008,English,15,Passed,Approved
+CR0013,FL0009,Telugu,0,Passed,Approved
+CR0014,FL0010,English,30,Passed,Approved
+CR0015,FL0010,Telugu,30,Failed first upload,Resubmitted
+CR0016,FL0011,English,15,Passed,Approved
+CR0017,FL0011,Telugu,15,Failed first upload,Resubmitted
+CR0018,FL0012,English,15,Passed,Approved
+CR0019,FL0012,Bilingual,15,Passed,Approved
+CR0020,FL0013,Bilingual,0,Failed first upload,Resubmitted
+CR0021,FL0014,English,30,Passed,Approved
+CR0022,FL0015,Bilingual,30,Passed,Approved
+CR0023,FL0015,English,30,Passed,Approved
+CR0024,FL0016,Bilingual,0,Passed,Approved
+CR0025,FL0016,Telugu,0,Passed,Approved
+CR0026,FL0017,English,30,Failed first upload,Resubmitted
+CR0027,FL0017,Bilingual,30,Passed,Approved
+CR0028,FL0018,English,0,Passed,Approved
+CR0029,FL0019,English,30,Passed,Approved
+CR0030,FL0020,Telugu,30,Passed,Approved
+CR0031,FL0021,English,0,Passed,Approved
+CR0032,FL0021,English,0,Passed,Approved
+CR0033,FL0022,Telugu,0,Passed,Approved
+CR0034,FL0022,Telugu,0,Passed,Approved
+CR0035,FL0023,Telugu,30,Passed,Approved
+CR0036,FL0023,English,30,Passed,Approved
+CR0037,FL0024,English,0,Failed first upload,Resubmitted
+CR0038,FL0025,English,30,Failed first upload,Resubmitted
+CR0039,FL0026,Telugu,0,Passed,Approved
+CR0040,FL0026,English,0,Passed,Approved
+CR0041,FL0027,English,0,Failed first upload,Resubmitted
+CR0042,FL0027,Telugu,0,Passed,Approved
+CR0043,FL0028,Bilingual,0,Passed,Approved
+CR0044,FL0028,English,0,Failed first upload,Resubmitted
+CR0045,FL0029,Telugu,30,Passed,Approved
+CR0046,FL0030,Telugu,15,Passed,Approved
+CR0047,FL0031,English,0,Failed first upload,Brand safety review
+CR0048,FL0032,English,30,Passed,Approved
+CR0049,FL0032,English,30,Passed,Approved
+CR0050,FL0033,English,0,Passed,Approved
+CR0051,FL0033,English,0,Passed,Approved
+CR0052,FL0034,English,15,Failed first upload,Resubmitted
+CR0053,FL0034,Telugu,30,Passed,Approved
+CR0054,FL0035,Telugu,0,Passed,Approved
+CR0055,FL0036,Telugu,30,Passed,Approved
+CR0056,FL0037,Telugu,15,Passed,Approved
+CR0057,FL0037,Telugu,15,Failed first upload,Resubmitted
+CR0058,FL0038,Bilingual,15,Failed first upload,Resubmitted
+CR0059,FL0038,English,30,Passed,Approved
+CR0060,FL0039,English,30,Passed,Approved
+CR0061,FL0039,Bilingual,60,Passed,Approved
+CR0062,FL0040,Telugu,0,Passed,Approved
+CR0063,FL0041,Bilingual,15,Passed,Approved
+CR0064,FL0042,English,30,Passed,Approved
+CR0065,FL0043,Telugu,0,Failed first upload,Brand safety review
+CR0066,FL0043,English,0,Passed,Brand safety review
+CR0067,FL0044,English,30,Passed,Approved
+CR0068,FL0044,Telugu,15,Passed,Approved
+CR0069,FL0045,Telugu,30,Passed,Approved
+CR0070,FL0045,English,30,Passed,Approved
+CR0071,FL0046,English,0,Passed,Approved
+CR0072,FL0047,Bilingual,0,Passed,Approved
+CR0073,FL0048,Telugu,30,Passed,Approved
+CR0074,FL0048,English,30,Failed first upload,Resubmitted
+CR0075,FL0049,Bilingual,30,Passed,Approved
+CR0076,FL0049,Telugu,15,Passed,Approved
+CR0077,FL0050,Bilingual,0,Passed,Approved
+CR0078,FL0050,Bilingual,0,Passed,Approved
+CR0079,FL0051,English,0,Passed,Approved
+CR0080,FL0052,English,0,Passed,Approved
+CR0081,FL0053,Bilingual,0,Passed,Approved
+CR0082,FL0054,Bilingual,15,Passed,Approved
+CR0083,FL0054,Telugu,30,Failed first upload,Resubmitted
+CR0084,FL0055,English,15,Passed,Approved
+CR0085,FL0055,English,15,Passed,Approved
+CR0086,FL0056,Telugu,0,Passed,Approved
+CR0087,FL0056,English,0,Failed first upload,Resubmitted
+CR0088,FL0057,Bilingual,30,Passed,Approved
+CR0089,FL0058,Telugu,0,Passed,Approved
+CR0090,FL0059,Telugu,15,Passed,Approved
+CR0091,FL0059,Telugu,30,Passed,Approved
+CR0092,FL0060,Telugu,0,Passed,Approved
+CR0093,FL0060,Telugu,0,Failed first upload,Resubmitted
+CR0094,FL0061,English,30,Passed,Approved
+CR0095,FL0061,English,30,Passed,Approved
+CR0096,FL0062,Bilingual,0,Passed,Approved
+CR0097,FL0063,Bilingual,0,Passed,Approved
+CR0098,FL0064,Telugu,15,Passed,Approved
+CR0099,FL0065,Bilingual,0,Passed,Approved
+CR0100,FL0065,Bilingual,0,Failed first upload,Resubmitted
+CR0101,FL0066,Telugu,0,Passed,Approved
+CR0102,FL0066,English,0,Passed,Approved
+CR0103,FL0067,Telugu,0,Passed,Approved
+CR0104,FL0067,English,0,Passed,Approved
+CR0105,FL0068,English,15,Passed,Approved
+CR0106,FL0069,English,0,Passed,Approved
+CR0107,FL0070,Telugu,0,Passed,Approved
+CR0108,FL0070,Bilingual,0,Passed,Approved
+CR0109,FL0071,Bilingual,30,Passed,Brand safety review
+CR0110,FL0071,Bilingual,15,Failed first upload,Resubmitted
+CR0111,FL0072,English,0,Passed,Approved
+CR0112,FL0072,English,0,Passed,Approved
+CR0113,FL0073,Telugu,0,Passed,Approved
+CR0114,FL0074,Telugu,0,Passed,Approved
+CR0115,FL0075,English,30,Passed,Approved
+CR0116,FL0076,Telugu,0,Passed,Approved
+CR0117,FL0076,Telugu,0,Passed,Brand safety review
+CR0118,FL0077,Bilingual,15,Passed,Approved
+CR0119,FL0077,Telugu,30,Passed,Approved
+CR0120,FL0078,English,30,Passed,Approved
+CR0121,FL0078,Telugu,30,Passed,Approved
+CR0122,FL0079,English,30,Failed first upload,Resubmitted
+CR0123,FL0080,English,30,Passed,Approved
+CR0124,FL0081,English,30,Passed,Brand safety review
+CR0125,FL0081,English,30,Failed first upload,Resubmitted
+CR0126,FL0082,Telugu,30,Passed,Approved
+CR0127,FL0082,English,15,Passed,Approved
+CR0128,FL0083,Bilingual,0,Passed,Approved
+CR0129,FL0083,English,0,Passed,Approved
+CR0130,FL0084,Telugu,0,Passed,Approved
+CR0131,FL0085,Telugu,0,Passed,Approved
+CR0132,FL0086,Bilingual,0,Passed,Approved
+CR0133,FL0087,English,30,Passed,Approved
+CR0134,FL0087,English,30,Failed first upload,Resubmitted
+CR0135,FL0088,Bilingual,0,Passed,Approved
+CR0136,FL0088,Telugu,0,Passed,Approved
+CR0137,FL0089,Telugu,30,Passed,Approved
+CR0138,FL0089,English,30,Passed,Approved
+CR0139,FL0090,English,15,Passed,Approved
+CR0140,FL0091,Telugu,0,Passed,Approved
+CR0141,FL0092,English,15,Passed,Brand safety review
+CR0142,FL0092,Telugu,30,Passed,Approved
+CR0143,FL0093,Bilingual,0,Passed,Approved
+CR0144,FL0093,English,0,Failed first upload,Resubmitted
+CR0145,FL0094,Telugu,0,Failed first upload,Resubmitted
+CR0146,FL0094,English,0,Passed,Approved
+CR0147,FL0095,Telugu,0,Passed,Approved
+CR0148,FL0096,English,60,Passed,Approved
+CR0149,FL0097,Telugu,0,Passed,Approved
+CR0150,FL0098,English,15,Passed,Approved
+CR0151,FL0098,English,30,Passed,Approved
+CR0152,FL0099,Bilingual,15,Passed,Approved
+CR0153,FL0099,Telugu,30,Failed first upload,Resubmitted
+CR0154,FL0100,Bilingual,0,Passed,Approved
+CR0155,FL0100,Bilingual,0,Passed,Approved
+CR0156,FL0101,English,15,Passed,Approved
+CR0157,FL0102,English,15,Passed,Approved
+CR0158,FL0103,English,0,Passed,Approved
+CR0159,FL0103,Bilingual,0,Passed,Approved
+CR0160,FL0104,English,0,Passed,Approved
+CR0161,FL0104,Telugu,0,Passed,Approved
+CR0162,FL0105,Telugu,0,Passed,Approved
+CR0163,FL0105,English,0,Passed,Approved
+CR0164,FL0106,Telugu,30,Passed,Approved
+CR0165,FL0107,English,30,Passed,Approved
+CR0166,FL0108,Telugu,0,Passed,Approved
+CR0167,FL0109,Bilingual,0,Passed,Approved
+CR0168,FL0109,Bilingual,0,Passed,Approved
+CR0169,FL0110,Telugu,30,Passed,Approved
+CR0170,FL0110,English,15,Passed,Approved
+CR0171,FL0111,English,0,Passed,Approved
+CR0172,FL0111,English,0,Passed,Approved
+CR0173,FL0112,Telugu,0,Passed,Approved
+CR0174,FL0113,English,0,Passed,Approved
+CR0175,FL0114,Telugu,60,Failed first upload,Resubmitted
+CR0176,FL0114,Telugu,60,Passed,Approved
+CR0177,FL0115,English,0,Failed first upload,Resubmitted
+CR0178,FL0115,Bilingual,0,Passed,Brand safety review
+CR0179,FL0116,Telugu,30,Passed,Approved
+CR0180,FL0116,Telugu,30,Passed,Approved
+CR0181,FL0117,Telugu,15,Failed first upload,Resubmitted
+CR0182,FL0118,English,0,Passed,Approved
+CR0183,FL0119,Telugu,0,Passed,Approved
+CR0184,FL0120,Telugu,15,Passed,Approved
+CR0185,FL0120,Telugu,15,Passed,Approved
+CR0186,FL0121,English,15,Passed,Approved
+CR0187,FL0121,English,30,Passed,Approved
+CR0188,FL0122,Bilingual,0,Passed,Approved
+CR0189,FL0122,Bilingual,0,Passed,Approved
+CR0190,FL0123,Telugu,30,Passed,Approved
+CR0191,FL0124,Bilingual,30,Passed,Approved
+CR0192,FL0125,English,30,Passed,Approved
+CR0193,FL0125,Telugu,30,Passed,Approved
+CR0194,FL0126,Bilingual,0,Passed,Approved
+CR0195,FL0126,English,0,Failed first upload,Resubmitted
+CR0196,FL0127,Bilingual,30,Failed first upload,Resubmitted
+CR0197,FL0127,Telugu,15,Passed,Approved
+CR0198,FL0128,English,0,Failed first upload,Resubmitted
+CR0199,FL0129,Telugu,0,Passed,Approved
+CR0200,FL0130,Bilingual,15,Passed,Approved
+CR0201,FL0131,English,0,Passed,Approved
+CR0202,FL0131,English,0,Passed,Approved
+CR0203,FL0132,English,30,Passed,Approved
+CR0204,FL0132,Telugu,15,Passed,Approved
+CR0205,FL0133,Telugu,30,Passed,Approved
+CR0206,FL0133,English,15,Passed,Approved
+CR0207,FL0134,English,30,Passed,Approved
+CR0208,FL0135,Telugu,30,Failed first upload,Brand safety review
+CR0209,FL0136,Bilingual,0,Passed,Approved
+CR0210,FL0136,Telugu,0,Passed,Approved
+CR0211,FL0137,English,30,Passed,Approved
+CR0212,FL0137,Telugu,30,Passed,Approved
+CR0213,FL0138,Telugu,30,Passed,Approved
+CR0214,FL0138,Telugu,15,Passed,Approved
+CR0215,FL0139,Telugu,15,Passed,Approved
+CR0216,FL0140,Bilingual,0,Passed,Approved
+CR0217,FL0141,English,0,Failed first upload,Resubmitted
+CR0218,FL0142,English,0,Passed,Approved
+CR0219,FL0142,Bilingual,0,Passed,Brand safety review
+CR0220,FL0143,Bilingual,15,Passed,Approved
+CR0221,FL0143,English,30,Passed,Approved
+CR0222,FL0144,Telugu,0,Passed,Approved
+CR0223,FL0144,Bilingual,0,Passed,Approved
+CR0224,FL0145,Telugu,30,Passed,Approved
+CR0225,FL0146,Telugu,0,Passed,Approved
+CR0226,FL0147,Telugu,0,Passed,Brand safety review
+CR0227,FL0147,English,0,Passed,Approved
+CR0228,FL0148,Telugu,0,Passed,Approved
+CR0229,FL0148,Bilingual,0,Passed,Approved
+CR0230,FL0149,Bilingual,0,Passed,Approved
+CR0231,FL0149,Telugu,0,Passed,Approved
+CR0232,FL0150,Bilingual,0,Passed,Approved
+CR0233,FL0151,English,0,Passed,Approved
+CR0234,FL0152,Telugu,0,Passed,Approved
+CR0235,FL0153,Bilingual,15,Passed,Approved
+CR0236,FL0153,Telugu,30,Passed,Approved
+CR0237,FL0154,English,0,Passed,Approved
+CR0238,FL0154,English,0,Passed,Approved
+CR0239,FL0155,Bilingual,15,Failed first upload,Resubmitted
+CR0240,FL0155,English,30,Passed,Approved
+CR0241,FL0156,Telugu,30,Passed,Approved
+CR0242,FL0157,Telugu,30,Passed,Approved
+CR0243,FL0158,Telugu,30,Passed,Approved
+CR0244,FL0158,English,15,Passed,Approved
+CR0245,FL0159,Telugu,0,Failed first upload,Resubmitted
+CR0246,FL0159,English,0,Passed,Approved
+CR0247,FL0160,Telugu,0,Passed,Approved
+CR0248,FL0160,English,0,Passed,Approved
+CR0249,FL0161,English,15,Failed first upload,Resubmitted
+CR0250,FL0162,Telugu,15,Passed,Approved
+CR0251,FL0163,English,0,Passed,Approved
+CR0252,FL0164,English,0,Passed,Approved
+CR0253,FL0164,Telugu,0,Passed,Approved
+CR0254,FL0165,Telugu,15,Passed,Approved
+CR0255,FL0165,English,15,Passed,Approved
+CR0256,FL0166,English,15,Passed,Approved
+CR0257,FL0166,English,30,Passed,Approved
+CR0258,FL0167,Telugu,0,Passed,Approved
+CR0259,FL0168,English,30,Passed,Approved
+CR0260,FL0169,English,0,Passed,Approved
+CR0261,FL0169,Bilingual,0,Passed,Approved
+CR0262,FL0170,Bilingual,0,Passed,Approved
+CR0263,FL0170,English,0,Passed,Approved
+CR0264,FL0171,Bilingual,15,Passed,Approved
+CR0265,FL0171,English,30,Passed,Approved
+CR0266,FL0172,English,15,Passed,Approved
+CR0267,FL0173,English,0,Passed,Approved
+CR0268,FL0174,Bilingual,15,Passed,Approved
+CR0269,FL0175,English,0,Passed,Approved
+CR0270,FL0175,English,0,Passed,Approved
+CR0271,FL0176,English,0,Passed,Approved
+CR0272,FL0176,English,0,Passed,Approved
+CR0273,FL0177,English,0,Passed,Approved
+CR0274,FL0177,Telugu,0,Passed,Approved
+CR0275,FL0178,English,0,Passed,Approved
+CR0276,FL0179,Bilingual,30,Passed,Approved
+CR0277,FL0180,Telugu,15,Passed,Approved
+CR0278,FL0180,Telugu,15,Passed,Approved
+CR0279,FL0181,English,0,Passed,Approved
+CR0280,FL0181,English,0,Passed,Approved
+CR0281,FL0182,English,0,Passed,Brand safety review
+CR0282,FL0182,English,0,Passed,Approved
+CR0283,FL0183,English,0,Passed,Approved
+CR0284,FL0184,Telugu,15,Passed,Approved
+CR0285,FL0185,English,0,Passed,Approved
+CR0286,FL0186,Telugu,0,Passed,Approved
+CR0287,FL0186,Bilingual,0,Passed,Approved
+CR0288,FL0187,Telugu,15,Passed,Approved
+CR0289,FL0187,English,30,Passed,Approved
+CR0290,FL0188,English,0,Passed,Approved
+CR0291,FL0188,Telugu,0,Passed,Approved
+CR0292,FL0189,Telugu,15,Passed,Approved
+CR0293,FL0190,English,0,Passed,Approved
+CR0294,FL0191,English,0,Passed,Approved
+CR0295,FL0191,Bilingual,0,Passed,Approved
+CR0296,FL0192,English,0,Passed,Approved
+CR0297,FL0192,English,0,Failed first upload,Resubmitted
+CR0298,FL0193,Bilingual,15,Passed,Approved
+CR0299,FL0193,Bilingual,15,Passed,Approved
+CR0300,FL0194,Telugu,0,Passed,Approved
+CR0301,FL0195,English,15,Passed,Approved
+CR0302,FL0196,English,30,Passed,Approved
+CR0303,FL0197,Telugu,0,Passed,Approved
+CR0304,FL0197,Telugu,0,Passed,Approved
+CR0305,FL0198,English,15,Passed,Approved
+CR0306,FL0198,Bilingual,30,Passed,Approved
+CR0307,FL0199,English,60,Failed first upload,Resubmitted
+CR0308,FL0199,Bilingual,30,Passed,Approved
+CR0309,FL0200,Telugu,0,Passed,Approved
+CR0310,FL0201,Bilingual,0,Passed,Approved
+CR0311,FL0202,Bilingual,0,Failed first upload,Resubmitted
+CR0312,FL0202,English,0,Passed,Approved
+CR0313,FL0203,Telugu,15,Passed,Approved
+CR0314,FL0203,Bilingual,15,Passed,Approved
+CR0315,FL0204,English,0,Failed first upload,Resubmitted
+CR0316,FL0204,Bilingual,0,Failed first upload,Resubmitted
+CR0317,FL0205,Bilingual,15,Passed,Approved
+CR0318,FL0206,English,0,Passed,Approved
+CR0319,FL0207,English,60,Passed,Approved
+CR0320,FL0208,Bilingual,0,Passed,Approved
+CR0321,FL0208,English,0,Passed,Approved
+CR0322,FL0209,English,15,Passed,Approved
+CR0323,FL0209,English,30,Passed,Approved
+CR0324,FL0210,Bilingual,0,Passed,Approved
+CR0325,FL0210,Bilingual,0,Passed,Approved
+CR0326,FL0211,English,0,Passed,Approved
+CR0327,FL0212,English,0,Passed,Approved
+CR0328,FL0213,Bilingual,0,Passed,Approved
+CR0329,FL0213,Telugu,0,Passed,Approved
+CR0330,FL0214,English,0,Passed,Brand safety review
+CR0331,FL0214,English,0,Passed,Approved
+CR0332,FL0215,English,30,Passed,Approved
+CR0333,FL0215,English,30,Passed,Brand safety review
+CR0334,FL0216,Telugu,0,Passed,Approved
+CR0335,FL0217,Bilingual,0,Passed,Approved
+CR0336,FL0218,Telugu,0,Passed,Approved
+CR0337,FL0219,English,15,Passed,Approved
+CR0338,FL0219,English,15,Passed,Approved
+CR0339,FL0220,English,15,Passed,Approved
+CR0340,FL0220,Bilingual,15,Passed,Approved
+CR0341,FL0221,Telugu,0,Passed,Approved
+CR0342,FL0221,English,0,Failed first upload,Resubmitted
+CR0343,FL0222,Telugu,0,Passed,Approved
+CR0344,FL0223,Telugu,30,Passed,Brand safety review
+CR0345,FL0224,Bilingual,30,Passed,Approved
+CR0346,FL0224,Bilingual,30,Failed first upload,Brand safety review
+CR0347,FL0225,English,30,Passed,Approved
+CR0348,FL0225,English,60,Failed first upload,Resubmitted
+CR0349,FL0226,English,0,Failed first upload,Resubmitted
+CR0350,FL0226,English,0,Passed,Approved
+CR0351,FL0227,English,30,Passed,Approved
+CR0352,FL0228,Telugu,30,Passed,Approved
+CR0353,FL0229,Bilingual,0,Passed,Approved
+CR0354,FL0230,Telugu,0,Passed,Approved
+CR0355,FL0230,English,0,Passed,Approved
+CR0356,FL0231,Bilingual,15,Passed,Approved
+CR0357,FL0231,Telugu,30,Passed,Approved
+CR0358,FL0232,English,30,Passed,Approved
+CR0359,FL0232,English,15,Passed,Approved
+CR0360,FL0233,English,0,Passed,Approved
+CR0361,FL0234,Bilingual,0,Passed,Approved
+CR0362,FL0235,Telugu,0,Passed,Approved
+CR0363,FL0235,English,0,Passed,Approved
+CR0364,FL0236,English,15,Passed,Approved
+CR0365,FL0236,Bilingual,30,Passed,Approved
+CR0366,FL0237,English,0,Passed,Approved
+CR0367,FL0237,English,0,Passed,Approved
+CR0368,FL0238,Telugu,0,Failed first upload,Resubmitted
+CR0369,FL0239,Bilingual,30,Passed,Approved
+CR0370,FL0240,Bilingual,0,Passed,Approved
+CR0371,FL0241,Telugu,0,Passed,Approved
+CR0372,FL0241,Bilingual,0,Passed,Approved
+CR0373,FL0242,Telugu,0,Passed,Approved
+CR0374,FL0242,English,0,Passed,Approved
+CR0375,FL0243,Telugu,0,Failed first upload,Resubmitted
+CR0376,FL0243,Telugu,0,Passed,Approved
+CR0377,FL0244,Telugu,15,Passed,Approved
+CR0378,FL0245,English,15,Passed,Approved
+CR0379,FL0246,Telugu,0,Passed,Approved
+CR0380,FL0246,Telugu,0,Passed,Approved
+CR0381,FL0247,Bilingual,30,Passed,Approved
+CR0382,FL0247,Telugu,15,Passed,Approved
+CR0383,FL0248,Telugu,0,Passed,Approved
+CR0384,FL0248,Bilingual,0,Passed,Approved
+CR0385,FL0249,Telugu,0,Passed,Approved
+CR0386,FL0250,Telugu,30,Passed,Approved
+CR0387,FL0251,English,0,Passed,Approved
+CR0388,FL0252,English,0,Passed,Approved
+CR0389,FL0252,English,0,Passed,Approved
+CR0390,FL0253,English,0,Passed,Approved
+CR0391,FL0253,English,0,Passed,Approved
+CR0392,FL0254,English,30,Passed,Approved
+CR0393,FL0254,Telugu,15,Passed,Approved
+CR0394,FL0255,Bilingual,30,Failed first upload,Resubmitted
+CR0395,FL0256,Telugu,30,Passed,Approved
+CR0396,FL0257,Bilingual,30,Passed,Approved
+CR0397,FL0257,Telugu,30,Passed,Approved
+CR0398,FL0258,English,30,Passed,Approved
+CR0399,FL0258,Bilingual,30,Failed first upload,Resubmitted
+CR0400,FL0259,English,30,Failed first upload,Resubmitted
+CR0401,FL0259,Telugu,30,Passed,Approved
+CR0402,FL0260,English,15,Passed,Approved
+CR0403,FL0261,English,0,Passed,Approved
+CR0404,FL0262,Telugu,0,Passed,Approved
+CR0405,FL0263,English,15,Passed,Approved
+CR0406,FL0263,English,30,Passed,Approved
+CR0407,FL0264,English,0,Passed,Approved
+CR0408,FL0264,Bilingual,0,Passed,Approved
+CR0409,FL0265,English,15,Passed,Approved
+CR0410,FL0265,Bilingual,15,Passed,Approved
+CR0411,FL0266,English,15,Failed first upload,Resubmitted
+CR0412,FL0267,English,0,Passed,Brand safety review
+CR0413,FL0268,English,15,Passed,Approved
+CR0414,FL0268,Bilingual,30,Passed,Approved
+CR0415,FL0269,English,60,Passed,Approved
+CR0416,FL0269,Telugu,60,Failed first upload,Resubmitted
+CR0417,FL0270,Telugu,0,Passed,Approved
+CR0418,FL0270,Bilingual,0,Passed,Approved
+CR0419,FL0271,Bilingual,0,Passed,Approved
+CR0420,FL0272,English,15,Passed,Approved
+CR0421,FL0273,Bilingual,0,Passed,Approved
+CR0422,FL0274,Telugu,0,Passed,Approved
+CR0423,FL0274,Telugu,0,Passed,Approved
+CR0424,FL0275,Bilingual,0,Passed,Approved
+CR0425,FL0275,English,0,Passed,Approved
+CR0426,FL0276,Telugu,0,Passed,Approved
+CR0427,FL0276,Telugu,0,Passed,Approved
+CR0428,FL0277,Telugu,0,Passed,Approved
+CR0429,FL0278,Telugu,0,Passed,Approved
+CR0430,FL0279,Telugu,0,Passed,Approved
+CR0431,FL0279,English,0,Passed,Approved
+CR0432,FL0280,English,15,Passed,Approved
+CR0433,FL0280,English,30,Passed,Approved
+CR0434,FL0281,Telugu,30,Passed,Approved
+CR0435,FL0281,Bilingual,30,Passed,Approved
+CR0436,FL0282,Telugu,30,Passed,Approved
+CR0437,FL0283,Telugu,0,Passed,Brand safety review
+CR0438,FL0284,English,15,Passed,Approved
+CR0439,FL0285,Telugu,15,Passed,Approved
+CR0440,FL0285,English,30,Passed,Approved
+CR0441,FL0286,English,30,Passed,Approved
+CR0442,FL0286,English,30,Passed,Approved
+CR0443,FL0287,English,0,Passed,Approved
+CR0444,FL0287,English,0,Passed,Approved
+CR0445,FL0288,Telugu,15,Passed,Approved
+CR0446,FL0289,Telugu,30,Passed,Approved
+CR0447,FL0290,Telugu,15,Passed,Approved
+CR0448,FL0290,English,30,Passed,Approved
+CR0449,FL0291,English,0,Failed first upload,Resubmitted
+CR0450,FL0291,Telugu,0,Passed,Approved
+CR0451,FL0292,English,0,Passed,Approved
+CR0452,FL0292,Bilingual,0,Passed,Approved
+CR0453,FL0293,English,30,Passed,Approved
+CR0454,FL0294,English,0,Passed,Approved
+CR0455,FL0295,Bilingual,30,Passed,Approved
+CR0456,FL0296,Telugu,0,Passed,Approved
+CR0457,FL0296,Bilingual,0,Passed,Approved
+CR0458,FL0297,Bilingual,0,Passed,Approved
+CR0459,FL0297,Bilingual,0,Passed,Approved
+CR0460,FL0298,English,30,Passed,Approved
+CR0461,FL0298,Bilingual,15,Failed first upload,Resubmitted
+CR0462,FL0299,Telugu,15,Passed,Approved
+CR0463,FL0300,Telugu,30,Passed,Approved
+CR0464,FL0301,Telugu,30,Passed,Approved
+CR0465,FL0302,Telugu,30,Passed,Approved
+CR0466,FL0302,Telugu,30,Passed,Approved
+CR0467,FL0303,English,60,Passed,Approved
+CR0468,FL0303,English,60,Failed first upload,Resubmitted
+CR0469,FL0304,Telugu,0,Passed,Approved
+CR0470,FL0305,Telugu,15,Failed first upload,Resubmitted
+CR0471,FL0306,Telugu,0,Failed first upload,Resubmitted
+CR0472,FL0307,Bilingual,0,Passed,Approved
+CR0473,FL0307,English,0,Passed,Approved
+CR0474,FL0308,Telugu,15,Passed,Approved
+CR0475,FL0308,Telugu,30,Passed,Approved
+CR0476,FL0309,Telugu,30,Passed,Approved
+CR0477,FL0309,Telugu,15,Passed,Approved
+CR0478,FL0310,Bilingual,0,Passed,Approved
+CR0479,FL0311,English,30,Passed,Approved
+CR0480,FL0312,English,0,Passed,Approved
+CR0481,FL0313,English,30,Passed,Approved
+CR0482,FL0313,Telugu,30,Passed,Approved
+CR0483,FL0314,Telugu,30,Failed first upload,Resubmitted
+CR0484,FL0314,English,30,Passed,Approved
+CR0485,FL0315,Telugu,0,Passed,Approved
+CR0486,FL0316,Telugu,15,Passed,Approved
+CR0487,FL0317,English,15,Passed,Approved
+CR0488,FL0318,Telugu,30,Passed,Approved
+CR0489,FL0318,Bilingual,15,Passed,Approved
+CR0490,FL0319,Telugu,0,Passed,Approved
+CR0491,FL0319,Telugu,0,Passed,Approved
+CR0492,FL0320,Telugu,15,Passed,Approved
+CR0493,FL0320,English,30,Passed,Approved
+CR0494,FL0321,English,0,Failed first upload,Resubmitted
+CR0495,FL0322,English,15,Passed,Approved
+CR0496,FL0323,English,30,Passed,Approved
+CR0497,FL0324,Telugu,30,Passed,Approved
+CR0498,FL0324,Telugu,30,Passed,Approved
+CR0499,FL0325,Telugu,30,Failed first upload,Resubmitted
+CR0500,FL0325,English,30,Passed,Approved
+CR0501,FL0326,Telugu,0,Failed first upload,Resubmitted
+CR0502,FL0327,Bilingual,30,Passed,Approved
+CR0503,FL0328,English,15,Passed,Approved
+CR0504,FL0329,English,0,Passed,Approved
+CR0505,FL0329,Bilingual,0,Passed,Approved
+CR0506,FL0330,English,30,Passed,Approved
+CR0507,FL0330,English,15,Passed,Approved
+CR0508,FL0331,Telugu,0,Passed,Approved
+CR0509,FL0331,English,0,Passed,Approved
+CR0510,FL0332,Telugu,15,Passed,Brand safety review
+CR0511,FL0333,English,30,Passed,Approved
+CR0512,FL0334,Telugu,0,Failed first upload,Resubmitted
+CR0513,FL0335,English,30,Passed,Approved
+CR0514,FL0335,Telugu,30,Passed,Approved
+CR0515,FL0336,English,0,Passed,Approved
+CR0516,FL0336,Telugu,0,Passed,Approved
+CR0517,FL0337,Telugu,30,Passed,Approved
+CR0518,FL0338,English,15,Passed,Approved
+CR0519,FL0339,Bilingual,15,Passed,Approved
+CR0520,FL0340,Telugu,15,Passed,Approved
+CR0521,FL0340,English,30,Passed,Approved
+CR0522,FL0341,English,15,Passed,Approved
+CR0523,FL0341,English,30,Passed,Approved
+CR0524,FL0342,Bilingual,0,Passed,Approved
+CR0525,FL0342,Bilingual,0,Passed,Approved
+CR0526,FL0343,English,0,Passed,Approved
+CR0527,FL0344,Bilingual,15,Passed,Approved
+CR0528,FL0345,Telugu,60,Passed,Approved
+CR0529,FL0346,English,30,Passed,Approved
+CR0530,FL0346,English,30,Passed,Approved
+CR0531,FL0347,English,15,Passed,Approved
+CR0532,FL0347,Bilingual,15,Passed,Approved
+CR0533,FL0348,English,0,Passed,Approved
+CR0534,FL0349,English,30,Passed,Approved
+CR0535,FL0350,Telugu,0,Passed,Approved
+CR0536,FL0351,Telugu,30,Failed first upload,Resubmitted
+CR0537,FL0351,English,15,Passed,Approved
+CR0538,FL0352,English,0,Passed,Approved
+CR0539,FL0352,English,0,Passed,Approved
+CR0540,FL0353,Telugu,0,Passed,Approved
+CR0541,FL0353,Bilingual,0,Passed,Approved
+CR0542,FL0354,Bilingual,30,Passed,Approved
+CR0543,FL0355,Telugu,0,Passed,Approved
+CR0544,FL0356,Telugu,0,Passed,Approved
+CR0545,FL0357,Telugu,15,Passed,Approved
+CR0546,FL0357,Telugu,15,Passed,Approved
+CR0547,FL0358,Bilingual,0,Failed first upload,Resubmitted
+CR0548,FL0358,Bilingual,0,Failed first upload,Resubmitted
+CR0549,FL0359,Bilingual,0,Failed first upload,Resubmitted
+CR0550,FL0360,English,0,Failed first upload,Resubmitted
+CR0551,FL0361,Telugu,30,Passed,Approved
+CR0552,FL0362,English,0,Passed,Approved
+CR0553,FL0362,Telugu,0,Passed,Approved
+CR0554,FL0363,Bilingual,0,Failed first upload,Resubmitted
+CR0555,FL0363,Bilingual,0,Passed,Approved
+CR0556,FL0364,Telugu,0,Passed,Approved
+CR0557,FL0364,English,0,Passed,Approved
+CR0558,FL0365,Bilingual,30,Passed,Approved
+CR0559,FL0366,Bilingual,30,Passed,Brand safety review
+CR0560,FL0367,Bilingual,15,Passed,Approved
+CR0561,FL0368,English,0,Passed,Approved
+CR0562,FL0368,English,0,Passed,Approved
+CR0563,FL0369,English,60,Passed,Approved
+CR0564,FL0369,English,30,Passed,Approved
+CR0565,FL0370,English,30,Passed,Approved
+CR0566,FL0371,English,30,Passed,Approved
+CR0567,FL0372,Telugu,15,Passed,Approved
+CR0568,FL0373,Bilingual,0,Failed first upload,Resubmitted
+CR0569,FL0373,English,0,Passed,Approved
+CR0570,FL0374,English,0,Passed,Approved
+CR0571,FL0374,English,0,Passed,Approved
+CR0572,FL0375,Telugu,30,Passed,Approved
+CR0573,FL0375,Telugu,15,Passed,Approved
+CR0574,FL0376,Bilingual,30,Passed,Approved
+CR0575,FL0377,Telugu,0,Passed,Approved
+CR0576,FL0378,English,15,Passed,Approved
+CR0577,FL0379,English,0,Passed,Approved
+CR0578,FL0379,English,0,Passed,Approved
+CR0579,FL0380,English,15,Passed,Approved
+CR0580,FL0380,English,15,Passed,Approved
+CR0581,FL0381,English,0,Failed first upload,Resubmitted
+CR0582,FL0382,English,0,Passed,Approved
+CR0583,FL0383,Telugu,0,Passed,Approved
+CR0584,FL0384,English,0,Passed,Approved
+CR0585,FL0384,Telugu,0,Passed,Approved
+CR0586,FL0385,English,60,Passed,Approved
+CR0587,FL0385,English,30,Passed,Approved
+CR0588,FL0386,Telugu,15,Passed,Approved
+CR0589,FL0386,English,30,Passed,Approved
+CR0590,FL0387,Telugu,0,Passed,Brand safety review
+CR0591,FL0388,English,0,Passed,Approved
+CR0592,FL0389,Telugu,0,Passed,Approved
+CR0593,FL0390,English,0,Passed,Approved
+CR0594,FL0390,Telugu,0,Failed first upload,Resubmitted
+CR0595,FL0391,Telugu,30,Passed,Approved
+CR0596,FL0391,Telugu,15,Passed,Approved
+CR0597,FL0392,Bilingual,15,Passed,Approved
+CR0598,FL0393,Telugu,0,Passed,Approved
+CR0599,FL0394,English,30,Passed,Approved
+CR0600,FL0395,Telugu,15,Passed,Approved
+CR0601,FL0395,English,15,Passed,Approved
+CR0602,FL0396,Bilingual,0,Passed,Approved
+CR0603,FL0396,English,0,Passed,Approved
+CR0604,FL0397,English,15,Passed,Approved
+CR0605,FL0397,Bilingual,30,Passed,Approved
+CR0606,FL0398,Telugu,0,Passed,Brand safety review
+CR0607,FL0399,Telugu,15,Passed,Approved
+CR0608,FL0400,Telugu,0,Failed first upload,Brand safety review
+CR0609,FL0401,Bilingual,30,Passed,Approved
+CR0610,FL0401,English,15,Passed,Brand safety review
+CR0611,FL0402,Telugu,30,Passed,Approved
+CR0612,FL0402,Bilingual,30,Passed,Approved
+CR0613,FL0403,English,30,Passed,Approved
+CR0614,FL0404,English,0,Passed,Approved
+CR0615,FL0405,Bilingual,15,Passed,Approved
+CR0616,FL0406,English,0,Passed,Approved
+CR0617,FL0406,English,0,Passed,Approved
+CR0618,FL0407,Bilingual,30,Passed,Approved
+CR0619,FL0407,Telugu,30,Passed,Approved
+CR0620,FL0408,English,15,Passed,Approved
+CR0621,FL0408,English,15,Passed,Approved
+CR0622,FL0409,English,15,Passed,Approved
+CR0623,FL0410,English,15,Passed,Approved
+CR0624,FL0411,English,0,Passed,Approved
+CR0625,FL0412,Telugu,30,Passed,Approved
+CR0626,FL0412,Telugu,30,Failed first upload,Resubmitted
+CR0627,FL0413,Telugu,0,Passed,Approved
+CR0628,FL0413,Telugu,0,Passed,Approved
+CR0629,FL0414,English,15,Passed,Approved
+CR0630,FL0415,Bilingual,60,Passed,Approved
+CR0631,FL0416,Telugu,15,Passed,Brand safety review
+CR0632,FL0417,Telugu,0,Passed,Approved
+CR0633,FL0417,English,0,Passed,Approved
+CR0634,FL0418,Telugu,0,Failed first upload,Resubmitted
+CR0635,FL0418,Bilingual,0,Passed,Approved
+CR0636,FL0419,Telugu,30,Passed,Approved
+CR0637,FL0419,Bilingual,30,Passed,Approved
+CR0638,FL0420,English,15,Passed,Approved
+CR0639,FL0421,English,15,Passed,Approved
+CR0640,FL0422,Telugu,30,Passed,Approved
+CR0641,FL0423,Bilingual,0,Passed,Approved
+CR0642,FL0423,Telugu,0,Passed,Approved
+CR0643,FL0424,Telugu,0,Passed,Approved
+CR0644,FL0424,English,0,Passed,Approved
+CR0645,FL0425,English,0,Passed,Approved
+CR0646,FL0426,English,0,Failed first upload,Resubmitted
+CR0647,FL0427,Bilingual,15,Passed,Approved
+CR0648,FL0428,Telugu,30,Failed first upload,Resubmitted
+CR0649,FL0428,Telugu,30,Passed,Approved
+CR0650,FL0429,Bilingual,30,Passed,Approved
+CR0651,FL0429,English,30,Passed,Approved
+CR0652,FL0430,Bilingual,0,Passed,Approved
+CR0653,FL0430,Bilingual,0,Passed,Approved
+CR0654,FL0431,Telugu,0,Passed,Approved
+CR0655,FL0432,Bilingual,30,Passed,Approved
+CR0656,FL0433,Telugu,0,Passed,Approved
+CR0657,FL0434,English,0,Passed,Approved
+CR0658,FL0434,Bilingual,0,Passed,Approved
+CR0659,FL0435,English,0,Failed first upload,Resubmitted
+CR0660,FL0435,English,0,Passed,Approved
+CR0661,FL0436,Telugu,30,Passed,Approved
+CR0662,FL0437,English,15,Passed,Approved
+CR0663,FL0438,English,0,Failed first upload,Resubmitted
+CR0664,FL0439,Telugu,30,Failed first upload,Resubmitted
+CR0665,FL0439,English,15,Failed first upload,Resubmitted
+CR0666,FL0440,English,30,Passed,Approved
+CR0667,FL0440,English,15,Passed,Approved
+CR0668,FL0441,Telugu,30,Passed,Approved
+CR0669,FL0441,English,30,Passed,Approved
+CR0670,FL0442,English,0,Failed first upload,Resubmitted
+CR0671,FL0443,English,15,Passed,Approved
+CR0672,FL0444,Bilingual,30,Passed,Approved
+CR0673,FL0445,English,30,Passed,Approved
+CR0674,FL0445,Telugu,30,Passed,Approved
+CR0675,FL0446,English,0,Passed,Approved
+CR0676,FL0446,Telugu,0,Passed,Approved
+CR0677,FL0447,English,0,Failed first upload,Resubmitted
+CR0678,FL0448,Bilingual,0,Passed,Approved
+CR0679,FL0449,English,0,Passed,Approved
+CR0680,FL0450,Bilingual,0,Passed,Approved
+CR0681,FL0450,English,0,Passed,Approved
+CR0682,FL0451,English,30,Passed,Approved
+CR0683,FL0451,English,30,Passed,Approved
+CR0684,FL0452,English,15,Failed first upload,Resubmitted
+CR0685,FL0452,Telugu,15,Passed,Approved
+CR0686,FL0453,Bilingual,30,Passed,Approved
+CR0687,FL0454,Telugu,0,Passed,Approved
+CR0688,FL0455,English,15,Passed,Approved
+CR0689,FL0456,Telugu,0,Passed,Approved
+CR0690,FL0456,English,0,Passed,Approved
+CR0691,FL0457,Bilingual,30,Passed,Approved
+CR0692,FL0457,English,60,Passed,Approved
+CR0693,FL0458,Telugu,0,Passed,Approved
+CR0694,FL0459,Telugu,15,Passed,Approved
+CR0695,FL0460,English,0,Failed first upload,Brand safety review
+CR0696,FL0461,English,15,Passed,Approved
+CR0697,FL0461,Bilingual,15,Passed,Approved
+CR0698,FL0462,Bilingual,0,Passed,Approved
+CR0699,FL0462,English,0,Failed first upload,Resubmitted
+CR0700,FL0463,English,30,Passed,Approved
+CR0701,FL0463,Bilingual,30,Passed,Brand safety review
+CR0702,FL0464,Telugu,0,Passed,Approved
+CR0703,FL0465,English,30,Passed,Approved
+CR0704,FL0466,Bilingual,15,Passed,Approved
+CR0705,FL0467,Bilingual,0,Passed,Approved
+CR0706,FL0467,English,0,Failed first upload,Resubmitted
+CR0707,FL0468,English,60,Passed,Approved
+CR0708,FL0468,English,30,Passed,Approved
+CR0709,FL0469,Telugu,30,Passed,Approved
+CR0710,FL0470,English,15,Passed,Approved
+CR0711,FL0471,Telugu,30,Passed,Approved
+CR0712,FL0472,Telugu,15,Passed,Approved
+CR0713,FL0472,English,15,Failed first upload,Resubmitted
+CR0714,FL0473,Telugu,15,Passed,Approved
+CR0715,FL0473,English,15,Passed,Approved
+CR0716,FL0474,English,0,Passed,Approved
+CR0717,FL0474,English,0,Passed,Approved
+CR0718,FL0475,Bilingual,0,Passed,Approved
+CR0719,FL0476,English,15,Failed first upload,Resubmitted
+CR0720,FL0477,Bilingual,30,Passed,Approved
+CR0721,FL0478,Bilingual,30,Passed,Approved
+CR0722,FL0478,English,30,Passed,Approved
+CR0723,FL0479,English,0,Passed,Approved
+CR0724,FL0479,Telugu,0,Passed,Approved
+CR0725,FL0480,English,60,Passed,Approved
+CR0726,FL0481,Telugu,15,Passed,Approved
+CR0727,FL0482,English,0,Passed,Approved
+CR0728,FL0483,English,30,Passed,Approved
+CR0729,FL0483,English,30,Passed,Approved
+CR0730,FL0484,Bilingual,30,Passed,Approved
+CR0731,FL0484,English,30,Passed,Approved
+CR0732,FL0485,Telugu,30,Passed,Approved
+CR0733,FL0485,Telugu,30,Passed,Approved
+CR0734,FL0486,English,30,Passed,Approved
+CR0735,FL0487,Telugu,15,Passed,Approved
+CR0736,FL0488,English,30,Passed,Approved
+CR0737,FL0489,English,15,Passed,Approved
+CR0738,FL0489,Telugu,15,Failed first upload,Resubmitted
+CR0739,FL0490,Telugu,60,Failed first upload,Resubmitted
+CR0740,FL0490,English,30,Passed,Approved
+CR0741,FL0491,Telugu,0,Passed,Approved
+CR0742,FL0492,English,0,Passed,Approved
+CR0743,FL0493,Telugu,15,Passed,Approved
+CR0744,FL0494,Telugu,30,Passed,Approved
+CR0745,FL0494,English,30,Passed,Approved
+CR0746,FL0495,English,60,Passed,Approved
+CR0747,FL0495,Bilingual,60,Passed,Approved
+CR0748,FL0496,Telugu,60,Passed,Approved
+CR0749,FL0496,Telugu,30,Passed,Approved
+CR0750,FL0497,English,15,Passed,Approved
+CR0751,FL0498,English,15,Passed,Approved
+CR0752,FL0499,Bilingual,0,Passed,Approved
+CR0753,FL0500,Telugu,30,Failed first upload,Resubmitted
+CR0754,FL0500,Bilingual,15,Failed first upload,Resubmitted
+CR0755,FL0501,Telugu,0,Passed,Approved
+CR0756,FL0501,Telugu,0,Passed,Brand safety review
+CR0757,FL0502,Bilingual,30,Passed,Approved
+CR0758,FL0503,Telugu,30,Passed,Approved
+CR0759,FL0504,Telugu,30,Failed first upload,Resubmitted
+CR0760,FL0505,English,15,Passed,Approved
+CR0761,FL0505,English,15,Passed,Approved
+CR0762,FL0506,English,30,Passed,Approved
+CR0763,FL0506,Telugu,30,Passed,Approved
+CR0764,FL0507,Bilingual,30,Passed,Approved
+CR0765,FL0507,English,15,Passed,Approved
+CR0766,FL0508,Telugu,60,Passed,Approved
+CR0767,FL0509,Bilingual,0,Passed,Approved
+CR0768,FL0510,English,30,Passed,Approved
+CR0769,FL0511,Telugu,30,Passed,Approved
+CR0770,FL0511,English,30,Passed,Approved
+CR0771,FL0512,Bilingual,15,Passed,Approved
+CR0772,FL0512,English,15,Passed,Approved
+CR0773,FL0513,Telugu,15,Passed,Approved
+CR0774,FL0514,Telugu,30,Passed,Approved
+CR0775,FL0515,Telugu,30,Passed,Approved
+CR0776,FL0516,Telugu,30,Passed,Approved
+CR0777,FL0516,Telugu,15,Passed,Approved
+CR0778,FL0517,English,15,Passed,Approved
+CR0779,FL0517,Telugu,30,Failed first upload,Resubmitted
+CR0780,FL0518,Telugu,15,Passed,Approved
+CR0781,FL0518,English,30,Passed,Approved
+CR0782,FL0519,English,0,Passed,Approved
+CR0783,FL0520,English,15,Passed,Brand safety review
+CR0784,FL0521,English,0,Passed,Approved
+CR0785,FL0522,Telugu,30,Failed first upload,Resubmitted
+CR0786,FL0522,English,30,Passed,Approved
+CR0787,FL0523,Telugu,60,Passed,Approved
+CR0788,FL0523,Telugu,60,Passed,Approved
+CR0789,FL0524,Telugu,60,Passed,Approved
+CR0790,FL0525,Bilingual,0,Passed,Approved
+CR0791,FL0526,English,0,Passed,Approved
+CR0792,FL0527,Telugu,30,Passed,Approved
+CR0793,FL0527,English,15,Passed,Approved
+CR0794,FL0528,English,30,Passed,Approved
+CR0795,FL0528,English,30,Passed,Approved
+CR0796,FL0529,English,0,Passed,Approved
+CR0797,FL0529,Telugu,0,Passed,Approved
+CR0798,FL0530,English,15,Passed,Approved
+CR0799,FL0531,English,0,Failed first upload,Resubmitted
+CR0800,FL0532,Telugu,15,Passed,Approved
+CR0801,FL0533,English,0,Passed,Approved
+CR0802,FL0533,Telugu,0,Passed,Approved
+CR0803,FL0534,Telugu,30,Passed,Approved
+CR0804,FL0534,English,30,Passed,Approved
+CR0805,FL0535,Telugu,30,Passed,Approved
+CR0806,FL0536,Telugu,30,Passed,Approved
+CR0807,FL0537,Telugu,15,Failed first upload,Resubmitted
+CR0808,FL0538,Telugu,0,Passed,Approved
+CR0809,FL0538,English,0,Passed,Approved
+CR0810,FL0539,English,15,Passed,Approved
+CR0811,FL0539,Telugu,30,Passed,Approved
+CR0812,FL0540,Telugu,30,Failed first upload,Resubmitted
+CR0813,FL0540,English,30,Passed,Brand safety review
+CR0814,FL0541,Bilingual,15,Passed,Approved
+CR0815,FL0542,Telugu,0,Passed,Approved
+CR0816,FL0543,English,15,Passed,Approved
+CR0817,FL0544,Telugu,30,Passed,Approved
+CR0818,FL0544,English,15,Passed,Approved
+CR0819,FL0545,Telugu,0,Passed,Brand safety review
+CR0820,FL0545,English,0,Passed,Approved
+CR0821,FL0546,English,15,Passed,Approved
+CR0822,FL0547,Telugu,0,Passed,Approved
+CR0823,FL0548,Bilingual,30,Passed,Approved
+CR0824,FL0549,Telugu,15,Passed,Brand safety review
+CR0825,FL0549,Bilingual,15,Failed first upload,Resubmitted
+CR0826,FL0550,English,15,Passed,Approved
+CR0827,FL0550,Telugu,15,Passed,Approved
+CR0828,FL0551,Telugu,15,Passed,Approved
+CR0829,FL0551,Bilingual,30,Passed,Approved
+CR0830,FL0552,English,15,Passed,Approved
+CR0831,FL0553,English,15,Passed,Brand safety review
+CR0832,FL0554,Bilingual,0,Failed first upload,Resubmitted
+CR0833,FL0555,Bilingual,0,Passed,Approved
+CR0834,FL0555,English,0,Passed,Approved
+CR0835,FL0556,English,0,Failed first upload,Resubmitted
+CR0836,FL0556,Telugu,0,Passed,Approved
+CR0837,FL0557,Bilingual,30,Passed,Approved
+CR0838,FL0558,Telugu,0,Failed first upload,Brand safety review
+CR0839,FL0559,English,0,Passed,Approved
+CR0840,FL0560,English,30,Passed,Approved
+CR0841,FL0560,English,15,Passed,Approved
+CR0842,FL0561,Telugu,0,Passed,Approved
+CR0843,FL0561,English,0,Passed,Approved
+CR0844,FL0562,Telugu,30,Passed,Approved
+CR0845,FL0562,Bilingual,30,Passed,Approved
+CR0846,FL0563,Bilingual,30,Passed,Approved
+CR0847,FL0564,Bilingual,0,Failed first upload,Resubmitted
+CR0848,FL0565,English,15,Passed,Approved
+CR0849,FL0566,English,0,Passed,Approved
+CR0850,FL0566,Telugu,0,Passed,Approved
+CR0851,FL0567,Bilingual,0,Passed,Approved
+CR0852,FL0567,Bilingual,0,Passed,Approved
+CR0853,FL0568,Telugu,30,Passed,Approved
+CR0854,FL0569,Telugu,30,Passed,Approved
+CR0855,FL0570,English,30,Passed,Approved
+CR0856,FL0571,Bilingual,15,Passed,Brand safety review
+CR0857,FL0571,English,30,Passed,Brand safety review
+CR0858,FL0572,English,0,Failed first upload,Resubmitted
+CR0859,FL0572,Bilingual,0,Passed,Approved
+CR0860,FL0573,English,0,Passed,Approved
+CR0861,FL0573,Bilingual,0,Passed,Approved
+CR0862,FL0574,Telugu,0,Failed first upload,Resubmitted
+CR0863,FL0575,Bilingual,0,Passed,Approved
+CR0864,FL0576,English,0,Passed,Approved
+CR0865,FL0577,English,0,Passed,Approved
+CR0866,FL0577,Telugu,0,Passed,Approved
+CR0867,FL0578,English,30,Passed,Approved
+CR0868,FL0578,Telugu,15,Passed,Approved
+CR0869,FL0579,English,0,Passed,Approved
+CR0870,FL0580,English,0,Passed,Approved
+CR0871,FL0581,English,15,Passed,Approved
+CR0872,FL0582,English,15,Passed,Approved
+CR0873,FL0582,English,30,Passed,Approved
+CR0874,FL0583,Bilingual,60,Failed first upload,Resubmitted
+CR0875,FL0583,English,30,Passed,Approved
+CR0876,FL0584,English,0,Passed,Approved
+CR0877,FL0584,Telugu,0,Passed,Approved
+CR0878,FL0585,English,30,Passed,Approved
+CR0879,FL0586,Telugu,0,Passed,Approved
+CR0880,FL0587,Telugu,0,Passed,Approved
+CR0881,FL0588,Bilingual,30,Passed,Approved
+CR0882,FL0588,English,15,Passed,Approved
+CR0883,FL0589,Telugu,0,Passed,Approved
+CR0884,FL0589,Telugu,0,Passed,Approved
+CR0885,FL0590,Bilingual,0,Passed,Approved
+CR0886,FL0591,Telugu,15,Passed,Approved
+CR0887,FL0592,English,0,Passed,Approved
+CR0888,FL0593,English,15,Failed first upload,Resubmitted
+CR0889,FL0593,Telugu,30,Passed,Approved
+CR0890,FL0594,English,30,Passed,Approved
+CR0891,FL0594,Bilingual,30,Passed,Approved
+CR0892,FL0595,Bilingual,0,Passed,Approved
+CR0893,FL0595,English,0,Passed,Approved
+CR0894,FL0596,Telugu,15,Failed first upload,Resubmitted
+CR0895,FL0597,English,30,Passed,Approved
+CR0896,FL0598,English,15,Passed,Approved
+CR0897,FL0599,English,30,Passed,Approved
+CR0898,FL0599,Bilingual,15,Passed,Approved
+CR0899,FL0600,English,0,Passed,Approved
+CR0900,FL0600,English,0,Passed,Approved
