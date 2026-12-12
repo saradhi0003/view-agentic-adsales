@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <description>Credit memo or ADU credit against an invoice.</description>
+    <enableActivities>false</enableActivities>
+    <enableHistory>false</enableHistory>
+    <enableReports>true</enableReports>
+    <enableSearch>true</enableSearch>
+    <externalSharingModel>Private</externalSharingModel>
+    <label>View Credit Memo</label>
+    <nameField>
+        <displayFormat>CMO-{000000}</displayFormat>
+        <label>View Credit Memo Number</label>
+        <type>AutoNumber</type>
+    </nameField>
+    <pluralLabel>View Credit Memos</pluralLabel>
+    <sharingModel>ReadWrite</sharingModel>
+</CustomObject>
