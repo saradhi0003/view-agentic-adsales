@@ -32,6 +32,15 @@
         <object>View_Escalation__c</object>
         <viewAllRecords>false</viewAllRecords>
     </objectPermissions>
+    <!-- Slack bot principal, in the documented element order (before fieldPermissions). The token
+         itself is never in this repo: Raghu sets it in Setup > External Credentials > View Slack Auth
+         > Principals > View_Slack_Bot as the authentication parameter the custom Authorization header
+         reads. If the principal does not exist yet, this one block is what fails; remove it, deploy,
+         add the principal, then re-add it. -->
+    <externalCredentialPrincipalAccesses>
+        <enabled>true</enabled>
+        <externalCredentialPrincipal>View_Slack_Auth-View_Slack_Bot</externalCredentialPrincipal>
+    </externalCredentialPrincipalAccesses>
     <fieldPermissions>
         <editable>true</editable>
         <field>View_Escalation__c.Escalation_Key__c</field>
@@ -152,12 +161,4 @@
         <field>View_Escalation__c.Replied_At__c</field>
         <readable>true</readable>
     </fieldPermissions>
-    <!-- Slack bot principal. The token itself is never in this repo: Raghu sets it in Setup >
-         External Credentials > View Slack Auth > Principals > View_Slack_Bot as the authentication
-         parameter the custom Authorization header reads. If the principal does not exist yet, this
-         one block is what fails; remove it, deploy, add the principal, then re-add it. -->
-    <externalCredentialPrincipalAccess>
-        <enabled>true</enabled>
-        <externalCredentialPrincipal>View_Slack_Auth-View_Slack_Bot</externalCredentialPrincipal>
-    </externalCredentialPrincipalAccess>
 </PermissionSet>
