@@ -4,9 +4,17 @@
  * Data 360 names a data lake object after its stream plus a connector hash
  * (ViewAdEngine_<table>_<hash>__dll), and the Supabase PostgreSQL connector adds column suffixes,
  * so neither the object nor the field API names are known at build time. This class resolves both
- * from the global describe at runtime, caches the result, and hands callers untyped Row maps.
- * Every specialist action therefore depends on the logical table and column names in
- * data360/view-ingestion-api.yaml, never on a DLO API name.
+ * at runtime, caches the result, and hands callers untyped Row maps. Every specialist action
+ * therefore depends on the logical table and column names in data360/view-ingestion-api.yaml,
+ * never on a DLO API name.
+ *
+ * Resolution order for one logical table, cheapest first, cached per transaction either way:
+ *   1. the static cache, which also remembers that a stream is not mapped;
+ *   2. a View_Engine_Table__mdt record, when an admin has pinned the DLO name;
+ *   3. the exact stream name, through a single targeted describe;
+ *   4. the __dll / __dlm index, built from ONE Schema.getGlobalDescribe() per transaction.
+ * Nothing here calls Schema.getGlobalDescribe() or getDescribe() per object name: view-af holds
+ * thousands of objects, and doing that burned the whole Apex CPU limit on its own.
  *
  * Read only. Nothing here writes, and no engine or CRM record is copied into view-af.
  * A missing stream degrades to an empty list, exactly like ViewSellerContext.
@@ -112,18 +120,127 @@ public with sharing class ViewEngineData {
         stubbed.clear();
     }
 
+    // One entry per logical table per transaction. Nulls are cached too, so a stream that is not
+    // mapped yet is looked up once and every later read of it costs a map lookup.
     static Map<String, String> resolvedObjects = new Map<String, String>();
-    static Map<String, Schema.SObjectType> globalByLowerName;
+    static Map<String, Schema.SObjectType> resolvedTokens = new Map<String, Schema.SObjectType>();
+    static Map<String, Map<String, String>> fieldsByObject = new Map<String, Map<String, String>>();
+    static Map<String, String> mappedTables;
+    static Map<String, Schema.SObjectType> lakeObjects;
 
-    /** Global describe keyed by lower-case API name, built once per transaction. */
-    static Map<String, Schema.SObjectType> globalDescribe() {
-        if (globalByLowerName == null) {
-            globalByLowerName = new Map<String, Schema.SObjectType>();
-            for (String name : Schema.getGlobalDescribe().keySet()) {
-                globalByLowerName.put(name.toLowerCase(), Schema.getGlobalDescribe().get(name));
+    /** Test seam: pin a logical table the way a View_Engine_Table__mdt record would. */
+    @TestVisible
+    static void mapTable(String table, String objectApiName) {
+        tableMappings();
+        String key = table.toLowerCase();
+        mappedTables.put(key, objectApiName);
+        resolvedObjects.remove(key);
+        resolvedTokens.remove(key);
+    }
+
+    @TestVisible
+    static void clearResolution() {
+        resolvedObjects.clear();
+        resolvedTokens.clear();
+        fieldsByObject.clear();
+        mappedTables = null;
+        lakeObjects = null;
+    }
+
+    /**
+     * Admin mapping of a logical table to the DLO API name Data 360 actually created, which skips the
+     * describe scan below entirely. getAll() costs no query. No mapping record ships with this repo, so
+     * an org without one resolves exactly as it did before.
+     */
+    static Map<String, String> tableMappings() {
+        if (mappedTables == null) {
+            mappedTables = new Map<String, String>();
+            for (View_Engine_Table__mdt mapping : View_Engine_Table__mdt.getAll().values()) {
+                String table = String.isNotBlank(mapping.Logical_Table__c)
+                    ? mapping.Logical_Table__c
+                    : mapping.DeveloperName;
+                if (String.isNotBlank(table) && String.isNotBlank(mapping.Object_API_Name__c)) {
+                    mappedTables.put(table.trim().toLowerCase(), mapping.Object_API_Name__c.trim());
+                }
             }
         }
-        return globalByLowerName;
+        return mappedTables;
+    }
+
+    /**
+     * The org's data lake and data model objects only, keyed by lower-case API name. Built from one
+     * Schema.getGlobalDescribe() per transaction, with no getDescribe() call while scanning: that pair
+     * of mistakes is what blew the CPU limit in view-af. An org with no streams mapped yields an empty
+     * map, which is cached, so the scan below runs at most once per transaction.
+     */
+    static Map<String, Schema.SObjectType> lakeIndex() {
+        if (lakeObjects == null) {
+            lakeObjects = new Map<String, Schema.SObjectType>();
+            Map<String, Schema.SObjectType> everyObject = Schema.getGlobalDescribe();
+            for (String name : everyObject.keySet()) {
+                String lower = name.toLowerCase();
+                if (lower.endsWith('__dll') || lower.endsWith('__dlm')) {
+                    lakeObjects.put(lower, everyObject.get(name));
+                }
+            }
+        }
+        return lakeObjects;
+    }
+
+    /** Token for one exact API name, without a global describe. Null when this org has no such object. */
+    static Schema.SObjectType exactToken(String apiName) {
+        if (String.isBlank(apiName)) {
+            return null;
+        }
+        try {
+            // DEFERRED: only the token is wanted here. Fields are described later, once, and only for
+            // an object a specialist actually reads.
+            List<Schema.DescribeSObjectResult> described = Schema.describeSObjects(
+                new List<String>{ apiName },
+                SObjectDescribeOptions.DEFERRED
+            );
+            return described.isEmpty() ? null : described[0].getSObjectType();
+        } catch (Exception e) {
+            // Nothing in this org answers to that name, so the stream is not mapped under it.
+            return null;
+        }
+    }
+
+    /** Resolved token for a logical table, or null when the stream is not mapped yet. */
+    static Schema.SObjectType resolveToken(String table) {
+        if (String.isBlank(table)) {
+            return null;
+        }
+        String key = table.toLowerCase();
+        if (resolvedTokens.containsKey(key)) {
+            return resolvedTokens.get(key);
+        }
+        Schema.SObjectType found = exactToken(tableMappings().get(key));
+        if (found == null) {
+            found = exactToken(table);
+        }
+        if (found == null) {
+            // The plain <table>__dll / <table>__dlm name, then ViewAdEngine_<table>_<hash>__dll or
+            // <table>_<hash>__dll from the PostgreSQL connector. getDescribe() runs on the one match.
+            Map<String, Schema.SObjectType> lake = lakeIndex();
+            if (lake.containsKey(key + '__dll')) {
+                found = lake.get(key + '__dll');
+            } else if (lake.containsKey(key + '__dlm')) {
+                found = lake.get(key + '__dlm');
+            } else {
+                String enginePrefix = 'viewadengine_' + key + '_';
+                String plainPrefix = key + '_';
+                for (String name : lake.keySet()) {
+                    if (name.startsWith(enginePrefix) || name.startsWith(plainPrefix)) {
+                        found = lake.get(name);
+                        break;
+                    }
+                }
+            }
+        }
+        resolvedTokens.put(key, found);
+        resolvedObjects.put(key, found == null ? null : String.valueOf(found.getDescribe().getName()));
+        return found;
     }
 
     /** Resolved DLO/DMO API name for a logical table, or null when the stream is not mapped yet. */
@@ -132,37 +249,10 @@ public with sharing class ViewEngineData {
             return null;
         }
         String key = table.toLowerCase();
-        if (resolvedObjects.containsKey(key)) {
-            return resolvedObjects.get(key);
+        if (!resolvedObjects.containsKey(key)) {
+            resolveToken(table);
         }
-        String found = null;
-        Map<String, Schema.SObjectType> gd = globalDescribe();
-        for (String candidate : new List<String>{ table, table + '__dll', table + '__dlm' }) {
-            if (gd.containsKey(candidate.toLowerCase())) {
-                found = String.valueOf(gd.get(candidate.toLowerCase()).getDescribe().getName());
-                break;
-            }
-        }
-        if (found == null) {
-            // ViewAdEngine_<table>_<hash>__dll, or <table>_<hash>__dll from the PostgreSQL connector.
-            List<String> prefixes = new List<String>{ 'viewadengine_' + key + '_', key + '_' };
-            for (String name : gd.keySet()) {
-                if (!name.endsWith('__dll') && !name.endsWith('__dlm')) {
-                    continue;
-                }
-                for (String prefix : prefixes) {
-                    if (name.startsWith(prefix)) {
-                        found = String.valueOf(gd.get(name).getDescribe().getName());
-                        break;
-                    }
-                }
-                if (found != null) {
-                    break;
-                }
-            }
-        }
-        resolvedObjects.put(key, found);
-        return found;
+        return resolvedObjects.get(key);
     }
 
     static List<String> variants(String column) {
@@ -177,16 +267,26 @@ public with sharing class ViewEngineData {
         };
     }
 
-    static Map<String, String> fieldsByLowerName(String objectName) {
-        Map<String, String> out = new Map<String, String>();
-        Schema.SObjectType token = globalDescribe().get(objectName.toLowerCase());
+    /**
+     * Field API names keyed lower case. One getDescribe() per object per transaction, and none per
+     * field: String.valueOf(SObjectField) already yields the API name, while field.getDescribe()
+     * inside this loop cost a describe per column on DLOs that carry hundreds of them.
+     */
+    static Map<String, String> fieldsByLowerName(Schema.SObjectType token) {
         if (token == null) {
-            return out;
+            return new Map<String, String>();
         }
-        for (Schema.SObjectField field : token.getDescribe().fields.getMap().values()) {
-            String api = String.valueOf(field.getDescribe().getName());
+        String objectName = String.valueOf(token);
+        if (fieldsByObject.containsKey(objectName)) {
+            return fieldsByObject.get(objectName);
+        }
+        Map<String, String> out = new Map<String, String>();
+        Map<String, Schema.SObjectField> fieldMap = token.getDescribe().fields.getMap();
+        for (String key : fieldMap.keySet()) {
+            String api = String.valueOf(fieldMap.get(key));
             out.put(api.toLowerCase(), api);
         }
+        fieldsByObject.put(objectName, out);
         return out;
     }
 
@@ -205,14 +305,36 @@ public with sharing class ViewEngineData {
      * stream, the object or every requested column is missing.
      */
     public static List<Row> fetch(String table, List<String> columns, Map<String, String> equalFilters, Integer rowLimit) {
-        if (stubbed.containsKey(String.isBlank(table) ? '' : table.toLowerCase())) {
-            return filterStub(stubbed.get(table.toLowerCase()), equalFilters, rowLimit);
+        return query(table, columns, equalFilters, null, rowLimit);
+    }
+
+    /**
+     * Every row whose `column` is one of `values`: the bulk form of fetch, so a caller handling a list
+     * of requests resolves the whole batch in one query instead of one query per request inside a loop.
+     */
+    public static List<Row> fetchIn(String table, List<String> columns, String column, Set<String> values, Integer rowLimit) {
+        if (String.isBlank(column) || values == null || values.isEmpty()) {
+            return new List<Row>();
         }
-        String objectName = resolveObject(table);
+        return query(table, columns, null, new Map<String, Set<String>>{ column => values }, rowLimit);
+    }
+
+    static List<Row> query(
+        String table,
+        List<String> columns,
+        Map<String, String> equalFilters,
+        Map<String, Set<String>> inFilters,
+        Integer rowLimit
+    ) {
+        if (stubbed.containsKey(String.isBlank(table) ? '' : table.toLowerCase())) {
+            return filterStub(stubbed.get(table.toLowerCase()), equalFilters, inFilters, rowLimit);
+        }
+        Schema.SObjectType token = resolveToken(table);
+        String objectName = token == null ? null : resolveObject(table);
         if (objectName == null) {
             return new List<Row>();
         }
-        Map<String, String> fields = fieldsByLowerName(objectName);
+        Map<String, String> fields = fieldsByLowerName(token);
         if (fields.isEmpty()) {
             return new List<Row>();
         }
@@ -235,6 +357,25 @@ public with sharing class ViewEngineData {
                     continue;
                 }
                 wheres.add(api + ' = \'' + String.escapeSingleQuotes(value) + '\'');
+            }
+        }
+        if (inFilters != null) {
+            for (String column : inFilters.keySet()) {
+                String api = resolveField(fields, column);
+                Set<String> values = inFilters.get(column);
+                if (api == null || values == null || values.isEmpty()) {
+                    continue;
+                }
+                List<String> quoted = new List<String>();
+                for (String value : values) {
+                    if (value != null) {
+                        quoted.add('\'' + String.escapeSingleQuotes(value) + '\'');
+                    }
+                }
+                if (quoted.isEmpty()) {
+                    continue;
+                }
+                wheres.add(api + ' IN (' + String.join(quoted, ', ') + ')');
             }
         }
         String soql = 'SELECT ' + String.join(new List<String>(selected.values()), ', ') + ' FROM ' + objectName;
@@ -261,7 +402,12 @@ public with sharing class ViewEngineData {
         return out;
     }
 
-    static List<Row> filterStub(List<Row> rows, Map<String, String> equalFilters, Integer rowLimit) {
+    static List<Row> filterStub(
+        List<Row> rows,
+        Map<String, String> equalFilters,
+        Map<String, Set<String>> inFilters,
+        Integer rowLimit
+    ) {
         List<Row> out = new List<Row>();
         Integer cap = rowLimit == null || rowLimit <= 0 ? 200 : rowLimit;
         for (Row r : rows) {
@@ -274,6 +420,25 @@ public with sharing class ViewEngineData {
                     }
                     String have = r.str(column);
                     if (have == null || have.toLowerCase() != want.toLowerCase()) {
+                        match = false;
+                        break;
+                    }
+                }
+            }
+            if (match && inFilters != null) {
+                for (String column : inFilters.keySet()) {
+                    Set<String> wanted = inFilters.get(column);
+                    if (wanted == null || wanted.isEmpty()) {
+                        continue;
+                    }
+                    Set<String> lowered = new Set<String>();
+                    for (String want : wanted) {
+                        if (want != null) {
+                            lowered.add(want.toLowerCase());
+                        }
+                    }
+                    String have = r.str(column);
+                    if (have == null || !lowered.contains(have.toLowerCase())) {
                         match = false;
                         break;
                     }

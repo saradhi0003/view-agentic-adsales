@@ -106,6 +106,68 @@ private class ViewEngineDataTest {
     }
 
     @IsTest
+    static void recordedMappingResolvesWithoutAScan() {
+        // No View_Engine_Table__mdt record ships with the repo, so the mapping is seeded here exactly
+        // as an admin would record the DLO name Data 360 created. View_Escalation__c stands in for a
+        // DLO because it is the one object this phase deploys alongside the reader.
+        ViewEngineData.mapTable(ViewEngineData.DELIVERY_LOG, 'View_Escalation__c');
+        System.assertEquals(
+            'View_Escalation__c',
+            ViewEngineData.resolveObject(ViewEngineData.DELIVERY_LOG),
+            'a recorded mapping wins over the describe scan'
+        );
+        System.assertEquals(true, ViewEngineData.isAvailable(ViewEngineData.DELIVERY_LOG));
+
+        ViewEngineData.mapTable(ViewEngineData.MAKEGOOD, 'View_No_Such_Dlo__x');
+        System.assertEquals(
+            null,
+            ViewEngineData.resolveObject(ViewEngineData.MAKEGOOD),
+            'a stale mapping degrades to not mapped instead of throwing'
+        );
+        ViewEngineData.clearResolution();
+    }
+
+    @IsTest
+    static void everyEngineTableResolvesInsideOneTransaction() {
+        // The regression this guards: resolving one table used to call Schema.getGlobalDescribe() per
+        // object name and then scan every name again per table, which hit the Apex CPU limit in view-af
+        // (thousands of objects). Resolving all of them, twice, now costs one global describe.
+        List<String> tables = new List<String>{
+            ViewEngineData.DELIVERY_LOG,
+            ViewEngineData.MEASUREMENT,
+            ViewEngineData.MAKEGOOD,
+            ViewEngineData.CREATIVE,
+            ViewEngineData.BRAND_SAFETY_RULE,
+            ViewEngineData.POLITICAL_RECORD,
+            ViewEngineData.SEGMENT,
+            ViewEngineData.SEGMENT_SIZE,
+            ViewEngineData.CONSENT_RULE,
+            ViewEngineData.REVSHARE_TERMS,
+            ViewEngineData.REVSHARE_SETTLEMENT,
+            ViewEngineData.INVOICE,
+            ViewEngineData.PAYMENT,
+            ViewEngineData.CREDIT_MEMO,
+            ViewEngineData.FORECAST_SNAPSHOT,
+            ViewEngineData.QUOTA,
+            ViewEngineData.ACCOUNT_STREAM,
+            ViewEngineData.USER_STREAM
+        };
+        Long before = Limits.getCpuTime();
+        String note = ViewEngineData.sourceNote(tables);
+        for (String table : tables) {
+            System.assert(note.contains(table), 'the source note names ' + table);
+            ViewEngineData.resolveObject(table);
+            ViewEngineData.isAvailable(table);
+        }
+        Long used = Limits.getCpuTime() - before;
+        System.assert(
+            used < Limits.getLimitCpuTime() / 2,
+            'resolving every engine table must stay well inside the CPU limit, used ' + used + 'ms'
+        );
+        ViewEngineData.clearResolution();
+    }
+
+    @IsTest
     static void realQueryPathIsSafeWhenNoDloExists() {
         // Exercises the SOQL branch (no stub). view-af has no engine DLO until the Data 360 streams are
         // mapped, so this must come back empty instead of throwing.
