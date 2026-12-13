@@ -97,6 +97,10 @@ public with sharing class ViewBuyerEscalation {
         List<View_Escalation__c> rows = new List<View_Escalation__c>();
         List<Integer> rowIndexes = new List<Integer>();
 
+        // Whole batch resolved in a fixed number of queries, before the loop: the Data 360 reads used
+        // to run per request, which is a query inside a loop.
+        Map<String, People> peopleByRequest = resolveBatch(reqs);
+
         // Callouts first: Apex cannot call out once this transaction has done DML.
         for (Req r : reqs) {
             Res res = new Res();
@@ -110,7 +114,10 @@ public with sharing class ViewBuyerEscalation {
                 res.internalNote = 'No summary supplied, so nothing was escalated or posted.';
                 continue;
             }
-            People people = resolvePeople(r.accountKey, r.accountLabel);
+            People people = peopleByRequest.get(requestKey(r.accountKey, r.accountLabel));
+            if (people == null) {
+                people = new People();
+            }
             res.sellerFirstName = firstName(people.sellerName);
             String key = newEscalationKey();
             ViewSlackClient.PostResult post = ViewSlackClient.post(
@@ -168,54 +175,138 @@ public with sharing class ViewBuyerEscalation {
         );
     }
 
-    /** Owner and CSM from the read-only view-rc streams. Nothing is written back to CRM. */
-    static People resolvePeople(String accountKey, String accountLabel) {
-        People people = new People();
-        if (String.isBlank(accountKey) && String.isBlank(accountLabel)) {
-            return people;
+    /** Cache key for one request's account, matching the key-then-label precedence of resolveBatch. */
+    static String requestKey(String accountKey, String accountLabel) {
+        return (accountKey == null ? '' : accountKey.toLowerCase())
+            + '|'
+            + (accountLabel == null ? '' : accountLabel.toLowerCase());
+    }
+
+    /**
+     * Owner and CSM for every request in the batch, from the read-only view-rc streams. Two bulk reads
+     * of Account_ViewRC (by id, then by name for the requests the id missed) and one of User_ViewRC,
+     * whatever the batch size, so no query runs inside the escalate loop. Nothing is written to CRM.
+     */
+    static Map<String, People> resolveBatch(List<Req> reqs) {
+        Map<String, People> byRequest = new Map<String, People>();
+        Set<String> accountKeys = new Set<String>();
+        Set<String> accountLabels = new Set<String>();
+        for (Req r : reqs) {
+            if (r == null || String.isBlank(r.summary)) {
+                continue;
+            }
+            if (String.isNotBlank(r.accountKey)) {
+                accountKeys.add(r.accountKey);
+            }
+            if (String.isNotBlank(r.accountLabel)) {
+                accountLabels.add(r.accountLabel);
+            }
         }
+        if (accountKeys.isEmpty() && accountLabels.isEmpty()) {
+            return byRequest;
+        }
+
         List<String> accountColumns = new List<String>{ 'Id__c', 'Name__c', 'OwnerId__c', 'CSM_c__c' };
-        List<ViewEngineData.Row> accounts = new List<ViewEngineData.Row>();
-        if (String.isNotBlank(accountKey)) {
-            accounts = ViewEngineData.fetch(
+        Map<String, ViewEngineData.Row> accountById = new Map<String, ViewEngineData.Row>();
+        for (ViewEngineData.Row a : ViewEngineData.fetchIn(
+            ViewEngineData.ACCOUNT_STREAM,
+            accountColumns,
+            'Id__c',
+            accountKeys,
+            accountKeys.size() + 1
+        )) {
+            String id = a.str('Id__c');
+            if (String.isNotBlank(id)) {
+                accountById.put(id.toLowerCase(), a);
+            }
+        }
+        Map<String, ViewEngineData.Row> accountByName = new Map<String, ViewEngineData.Row>();
+        if (!accountLabels.isEmpty()) {
+            for (ViewEngineData.Row a : ViewEngineData.fetchIn(
                 ViewEngineData.ACCOUNT_STREAM,
                 accountColumns,
-                new Map<String, String>{ 'Id__c' => accountKey },
-                1
-            );
+                'Name__c',
+                accountLabels,
+                accountLabels.size() + 1
+            )) {
+                String name = a.str('Name__c');
+                if (String.isNotBlank(name)) {
+                    accountByName.put(name.toLowerCase(), a);
+                }
+            }
         }
-        if (accounts.isEmpty() && String.isNotBlank(accountLabel)) {
-            accounts = ViewEngineData.fetch(
-                ViewEngineData.ACCOUNT_STREAM,
-                accountColumns,
-                new Map<String, String>{ 'Name__c' => accountLabel },
-                1
-            );
+
+        // Every owner and CSM the matched accounts point at, in one read of User_ViewRC.
+        Set<String> userIds = new Set<String>();
+        for (ViewEngineData.Row a : accountById.values()) {
+            addUserIds(userIds, a);
         }
-        if (accounts.isEmpty()) {
+        for (ViewEngineData.Row a : accountByName.values()) {
+            addUserIds(userIds, a);
+        }
+        Map<String, ViewEngineData.Row> userById = new Map<String, ViewEngineData.Row>();
+        for (ViewEngineData.Row u : ViewEngineData.fetchIn(
+            ViewEngineData.USER_STREAM,
+            new List<String>{ 'Id__c', 'Name__c', 'Email__c' },
+            'Id__c',
+            userIds,
+            userIds.size() + 1
+        )) {
+            String id = u.str('Id__c');
+            if (String.isNotBlank(id)) {
+                userById.put(id.toLowerCase(), u);
+            }
+        }
+
+        for (Req r : reqs) {
+            if (r == null || String.isBlank(r.summary)) {
+                continue;
+            }
+            String key = requestKey(r.accountKey, r.accountLabel);
+            if (byRequest.containsKey(key)) {
+                continue;
+            }
+            // Same precedence as before: the verified account key wins, the label is only a fallback.
+            ViewEngineData.Row account = String.isNotBlank(r.accountKey)
+                ? accountById.get(r.accountKey.toLowerCase())
+                : null;
+            if (account == null && String.isNotBlank(r.accountLabel)) {
+                account = accountByName.get(r.accountLabel.toLowerCase());
+            }
+            byRequest.put(key, toPeople(account, userById));
+        }
+        return byRequest;
+    }
+
+    static void addUserIds(Set<String> userIds, ViewEngineData.Row account) {
+        String ownerId = account.str('OwnerId__c');
+        String csmId = account.str('CSM_c__c');
+        if (String.isNotBlank(ownerId)) {
+            userIds.add(ownerId);
+        }
+        if (String.isNotBlank(csmId)) {
+            userIds.add(csmId);
+        }
+    }
+
+    static People toPeople(ViewEngineData.Row account, Map<String, ViewEngineData.Row> userById) {
+        People people = new People();
+        if (account == null) {
             return people;
         }
-        people.accountName = accounts[0].str('Name__c');
-        String ownerId = accounts[0].str('OwnerId__c');
-        String csmId = accounts[0].str('CSM_c__c');
+        people.accountName = account.str('Name__c');
+        String ownerId = account.str('OwnerId__c');
+        String csmId = account.str('CSM_c__c');
         if (String.isNotBlank(ownerId)) {
-            for (ViewEngineData.Row u : ViewEngineData.fetch(
-                ViewEngineData.USER_STREAM,
-                new List<String>{ 'Id__c', 'Name__c', 'Email__c' },
-                new Map<String, String>{ 'Id__c' => ownerId },
-                1
-            )) {
+            ViewEngineData.Row u = userById.get(ownerId.toLowerCase());
+            if (u != null) {
                 people.sellerName = u.str('Name__c');
                 people.sellerEmail = u.str('Email__c');
             }
         }
         if (String.isNotBlank(csmId)) {
-            for (ViewEngineData.Row u : ViewEngineData.fetch(
-                ViewEngineData.USER_STREAM,
-                new List<String>{ 'Id__c', 'Name__c', 'Email__c' },
-                new Map<String, String>{ 'Id__c' => csmId },
-                1
-            )) {
+            ViewEngineData.Row u = userById.get(csmId.toLowerCase());
+            if (u != null) {
                 people.csmName = u.str('Name__c');
                 people.csmEmail = u.str('Email__c');
             }
