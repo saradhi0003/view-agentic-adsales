@@ -219,8 +219,62 @@ public with sharing class ViewDataAnswer {
         MetricResult mr = new MetricResult();
         mr.confidence = 0.75;
         Date today = r.asOfDate == null ? Date.today() : r.asOfDate;
+
+        // The engine invoice feed in Data 360 is the source of truth in view-af (no CRM invoices are copied
+        // here). Overdue = not paid and past due, or marked Overdue. Amounts are net due as issued.
+        Map<String, String> filters = String.isNotBlank(r.accountKey)
+            ? new Map<String, String>{ 'bill_to_account_key' => r.accountKey }
+            : new Map<String, String>();
+        Map<String, Decimal> byAccount = new Map<String, Decimal>();
         Decimal total = 0;
         Integer cnt = 0;
+        Integer read = 0;
+        for (ViewEngineData.Row row : ViewEngineData.fetch(
+            ViewEngineData.INVOICE,
+            new List<String>{ 'view_key', 'bill_to_account_key', 'status', 'net_due', 'due_date' },
+            filters,
+            2000
+        )) {
+            read++;
+            String status = row.str('status') == null ? '' : row.str('status').trim().toLowerCase();
+            Date due = row.dt('due_date');
+            Boolean overdue = status == 'overdue' || (status != 'paid' && due != null && due < today);
+            if (!overdue) {
+                continue;
+            }
+            Decimal amount = row.dec('net_due') == null ? 0 : row.dec('net_due');
+            String account = String.isBlank(row.str('bill_to_account_key')) ? 'unknown' : row.str('bill_to_account_key');
+            byAccount.put(account, (byAccount.containsKey(account) ? byAccount.get(account) : 0) + amount);
+            total += amount;
+            cnt++;
+        }
+        if (read > 0) {
+            List<String> ranked = new List<String>();
+            for (String account : byAccount.keySet()) {
+                ranked.add(account);
+            }
+            // Largest balance first; a short list, so a simple selection sort keeps it readable.
+            for (Integer i = 0; i < ranked.size(); i++) {
+                for (Integer j = i + 1; j < ranked.size(); j++) {
+                    if (byAccount.get(ranked[j]) > byAccount.get(ranked[i])) {
+                        String t = ranked[i];
+                        ranked[i] = ranked[j];
+                        ranked[j] = t;
+                    }
+                }
+            }
+            List<String> parts = new List<String>();
+            for (Integer i = 0; i < ranked.size() && i < 10; i++) {
+                parts.add(ranked[i] + ' $' + byAccount.get(ranked[i]).setScale(2, RoundingMode.HALF_UP));
+            }
+            evidence.add('{"source":"' + ViewEngineData.INVOICE + '","overdueCount":' + cnt + ',"accounts":' + byAccount.size() + '}');
+            mr.line =
+                'Overdue AR (engine invoice feed, net due as issued, example data): $' +
+                total.setScale(2, RoundingMode.HALF_UP) + ' across ' + cnt + ' invoice(s) and ' + byAccount.size() +
+                ' account(s)' + (parts.isEmpty() ? '.' : '. By account, largest first: ' + String.join(parts, '; ') + '.');
+            return mr;
+        }
+
         for (Invoice__c inv : [
             SELECT Amount__c, Due_Date__c, Status__c, View_Key__c
             FROM Invoice__c
