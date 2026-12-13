@@ -180,7 +180,7 @@ public with sharing class ViewOpsBilling {
                     row.str('view_key') +
                     ': ' +
                     (row.str('reason') == null ? 'no reason recorded' : row.str('reason')) +
-                    (row.dec('amount') == null ? '' : ' for ' + row.dec('amount') + ' as issued')
+                    (row.dec('amount') == null ? '' : ' for ' + cents(row.dec('amount')) + ' as issued')
                 );
             }
         }
@@ -216,7 +216,7 @@ public with sharing class ViewOpsBilling {
             ': status ' +
             (res.invoiceStatus == null ? 'unrecorded' : res.invoiceStatus) +
             ', amount as issued ' +
-            (res.invoiceAmount == null ? 'unrecorded' : String.valueOf(res.invoiceAmount)) +
+            (res.invoiceAmount == null ? 'unrecorded' : cents(res.invoiceAmount)) +
             (res.dueDate == null ? '' : ', due ' + res.dueDate.format()) +
             '. ';
         s += res.paid == true
@@ -233,5 +233,14 @@ public with sharing class ViewOpsBilling {
             s += res.invoicesRead + ' invoices read for this account, ' + res.openInvoiceCount + ' not paid. ';
         }
         return s + 'Collection state: ' + res.collectionState + '. ' + res.moneyNote;
+    }
+
+    /**
+     * Display only: Data 360 stores issued amounts as high-precision numbers (112723.330000000001746...),
+     * so the summary text shows them to the cent. The Decimal output fields keep the value exactly as read.
+     */
+    @TestVisible
+    static String cents(Decimal amount) {
+        return amount == null ? 'unrecorded' : String.valueOf(amount.setScale(2, RoundingMode.HALF_UP));
     }
 }
