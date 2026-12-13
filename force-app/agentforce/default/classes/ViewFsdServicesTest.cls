@@ -71,6 +71,26 @@ private class ViewFsdServicesTest {
         System.assertNotEquals(null, ViewDataAnswer.answer(new List<ViewDataAnswer.Req>{ buyer })[0]);
     }
     @IsTest
+    static void dataAnswerPacingFromEngineFeed() {
+        ViewEngineData.stub(
+            ViewEngineData.DELIVERY_LOG,
+            new List<Map<String, Object>>{
+                new Map<String, Object>{ 'LineKey' => 'FL0001', 'Date' => '2026-03-29', 'Expected' => 1000, 'Delivered' => 900, 'AvgFrequency' => 2.0 }
+            }
+        );
+        ViewDataAnswer.Req r = new ViewDataAnswer.Req();
+        r.question = 'Flight FL0001: are we on pace?';
+        r.scopeMode = 'csm';
+        r.flightKey = 'FL0001';
+        r.asOfDate = Date.newInstance(2026, 12, 10);
+        ViewDataAnswer.Res res = ViewDataAnswer.one(r);
+        System.assert(res.answer.contains('90.0%'), res.answer);
+        ViewDataAnswer.Req s = new ViewDataAnswer.Req();
+        s.question = 'What is delivered spend on FL0001?';
+        s.flightKey = 'FL0001';
+        System.assert(ViewDataAnswer.one(s).answer.contains('not in the delivery feed'), ViewDataAnswer.one(s).answer);
+    }
+    @IsTest
     static void predictService() {
         ViewPredictService.Req r = new ViewPredictService.Req();
         r.productCode = 'ADS_CTV_Impressions';
