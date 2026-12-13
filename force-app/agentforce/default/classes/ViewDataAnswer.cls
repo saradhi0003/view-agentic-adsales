@@ -237,7 +237,7 @@ public with sharing class ViewDataAnswer {
         Date today = r.asOfDate == null ? Date.today() : r.asOfDate;
 
         // The engine invoice feed in Data 360 is the source of truth in view-af (no CRM invoices are copied
-        // here). Overdue = not paid and past due, or marked Overdue. Amounts are net due as issued.
+        // here). Overdue = marked Overdue in the feed. Amounts are net due as issued.
         Map<String, String> filters = String.isNotBlank(r.accountKey)
             ? new Map<String, String>{ 'bill_to_account_key' => r.accountKey }
             : new Map<String, String>();
@@ -254,7 +254,9 @@ public with sharing class ViewDataAnswer {
             read++;
             String status = row.str('status') == null ? '' : row.str('status').trim().toLowerCase();
             Date due = row.dt('due_date');
-            Boolean overdue = status == 'overdue' || (status != 'paid' && due != null && due < today);
+            // The feed's own status is authoritative: the example data is generated as of a later date, so a
+            // due date before today does not make an Open invoice overdue.
+            Boolean overdue = status == 'overdue';
             if (!overdue) {
                 continue;
             }

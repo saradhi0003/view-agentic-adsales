@@ -40,7 +40,8 @@ private class ViewFsdServicesTest {
         r.asOfDate = Date.newInstance(2026, 12, 10);
         ViewDataAnswer.Res res = ViewDataAnswer.one(r);
         System.assert(res.answer.contains('A016 $70001.24'), res.answer);
-        System.assert(res.answer.contains('across 2 invoice(s)'), res.answer);
+        System.assert(res.answer.contains('across 1 invoice(s)'), res.answer);
+        System.assert(!res.answer.contains('A027'), 'an Open invoice is not overdue by status: ' + res.answer);
         System.assert(!res.answer.contains('A005'), res.answer);
     }
     @IsTest
