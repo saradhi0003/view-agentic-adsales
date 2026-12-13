@@ -4,6 +4,10 @@
     <description>Read-only specialist actions behind View_Sales_Assistant, plus read access to the buyer escalation log. No money action: get_rate_card, price_lines and buyer_quote stay in the other permission sets.</description>
     <hasActivationRequired>false</hasActivationRequired>
     <classAccesses>
+        <apexClass>ViewAskSalesAssistant</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>ViewEngineData</apexClass>
         <enabled>true</enabled>
     </classAccesses>

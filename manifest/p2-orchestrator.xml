@@ -15,6 +15,9 @@
         <!-- Orchestrator: deterministic specialist fan-out for View_Sales_Assistant -->
         <members>ViewOrchestrator</members>
         <members>ViewOrchestratorTest</members>
+        <!-- Business-user MCP tool "Ask View Sales Assistant" on the hosted server viewseller -->
+        <members>ViewAskSalesAssistant</members>
+        <members>ViewAskSalesAssistantTest</members>
         <!-- Delivery-side specialists -->
         <members>ViewOpsPacing</members>
         <members>ViewOpsCreativeQA</members>
@@ -86,6 +89,41 @@
         <members>View_Slack_Auth</members>
         <name>ExternalCredential</name>
     </types>
+
+    <!-- Pins each logical engine table to its Data 360 DLO: Apex's global describe does not list DLOs in view-af -->
+    <types>
+        <members>View_Engine_Table.commitment</members>
+        <members>View_Engine_Table.creative</members>
+        <members>View_Engine_Table.credit_memo</members>
+        <members>View_Engine_Table.invoice</members>
+        <members>View_Engine_Table.makegood</members>
+        <members>View_Engine_Table.payment</members>
+        <members>View_Engine_Table.political_record</members>
+        <members>View_Engine_Table.quota</members>
+        <members>View_Engine_Table.revshare_settlement</members>
+        <members>View_Engine_Table.revshare_terms</members>
+        <members>View_Engine_Table.view_avail_forecast</members>
+        <members>View_Engine_Table.view_brand_safety_rule</members>
+        <members>View_Engine_Table.view_consent_rule</members>
+        <members>View_Engine_Table.view_conversion</members>
+        <members>View_Engine_Table.view_decision_log</members>
+        <members>View_Engine_Table.view_delivery_log</members>
+        <members>View_Engine_Table.view_event</members>
+        <members>View_Engine_Table.view_forecast_snapshot</members>
+        <members>View_Engine_Table.view_measurement</members>
+        <members>View_Engine_Table.view_placement</members>
+        <members>View_Engine_Table.view_playbook_stat</members>
+        <members>View_Engine_Table.view_segment</members>
+        <members>View_Engine_Table.view_segment_size</members>
+        <members>View_Engine_Table.Account_ViewRC</members>
+        <members>View_Engine_Table.User_ViewRC</members>
+        <name>CustomMetadata</name>
+    </types>
+    <!--
+      The hosted MCP server viewseller (mcpServerDefinitions/viewseller) is NOT in this manifest: McpServerDefinition
+      is not deployable at API 64.0. Deploy it after this manifest, once ViewAskSalesAssistant exists:
+      manifest/p2-mcp.xml (version 68.0).
+    -->
 
     <types>
         <members>View_Agent_Orchestrator</members>
