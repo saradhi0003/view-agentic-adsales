@@ -164,6 +164,17 @@ public with sharing class ViewDataAnswer {
         ViewPacingService.Result p = ViewPacingService.pace(new List<ViewPacingService.Request>{ pr })[0];
         MetricResult mr = new MetricResult();
         if (p.found != true) {
+            // view-af holds no copied CRM flights; the engine delivery feed in Data 360 has the line.
+            ViewOpsPacing.Req q = new ViewOpsPacing.Req();
+            q.lineKey = r.flightKey;
+            q.asOfDate = r.asOfDate;
+            ViewOpsPacing.Res engine = ViewOpsPacing.one(q);
+            if (engine.found == true) {
+                evidence.add('{"source":"' + ViewEngineData.DELIVERY_LOG + '","flight":"' + r.flightKey + '","pacingPct":' + engine.pacingPct + '}');
+                mr.confidence = 0.8;
+                mr.line = engine.summary;
+                return mr;
+            }
             mr.line = 'Flight ' + r.flightKey + ' not found for pacing.';
             return mr;
         }
@@ -196,7 +207,12 @@ public with sharing class ViewDataAnswer {
         ViewPacingService.Result p = ViewPacingService.pace(new List<ViewPacingService.Request>{ pr })[0];
         MetricResult mr = new MetricResult();
         if (p.found != true) {
-            return null;
+            // The engine delivery feed carries impressions only, so no spend is computed or guessed here.
+            mr.confidence = 0.6;
+            mr.line =
+                'Delivered spend for flight ' + r.flightKey + ' is not in the delivery feed (it carries impressions, ' +
+                'not spend); invoiced amounts are in billing.';
+            return mr;
         }
         mr.confidence = 0.8;
         evidence.add('{"source":"ViewPacingService","flight":"' + r.flightKey + '","spend":' + p.deliveredSpend + '}');
