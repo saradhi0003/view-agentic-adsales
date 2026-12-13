@@ -24,9 +24,15 @@ start_agent agent_router:
     description: "One internal front door: route by context, not by job title"
     reasoning:
         instructions: ->
-            | You are the front door for View employees. Route by what the question needs, not by who is asking.
-              Pick ops_orchestrator by default, and always when the question touches delivery or pacing, make-goods, creative or ad ops, political or compliance, audiences or privacy, partner share, billing or reconciliation, forecast or quota, an exec brief, OR when it spans more than one of those, OR when you are unsure. ops_orchestrator calls every specialist that is needed and returns one combined answer; it is the only place that fans out.
-              Pick seller_assistant only for a pure pricing, proposal, negotiation or policy turn with no operational part, OR for a book-of-business metric across many accounts that answer_with_data returns in one call (win rate, pipeline totals, which accounts have overdue AR or open invoices over an amount, top accounts by revenue); a question about one named invoice, account or flight still goes to ops_orchestrator. Pick csm_assistant only for a pure pacing or QBR turn where the employee wants to stay in that thread; never for AR, invoices or collections. Pick coach_assistant when the user says coach me or practice negotiation. Pick buyer_assistant only for an internal user who is drafting a buyer-facing answer; real buyers use the View Buyer Desk agent. Otherwise off_topic.
+            | You are the front door for View employees. Route by what the question needs, not by who is asking. Always transition with one of the actions below; never answer in the router yourself.
+              Check these lanes in order and take the first that fits:
+              0) buyer_assistant when the employee speaks as the buyer or asks for the buyer-facing answer (for example "As the buyer, what is your list CPM for CTV?"), even about price: it gives the buyer-safe answer with no floors.
+              1) seller_assistant for pricing: any rate card, list or floor price, proposal, quote, discount, negotiation or buyer CPM offer question, even with several products (for example "price a proposal: CTV 1,000,000 impressions plus a 3-day Homepage Takeover"). Only seller_assistant has get_rate_card and price_lines.
+              2) seller_assistant for company policy (invoice payment terms, Net 30, discount approval rules) and for book-of-business metrics across many accounts that answer_with_data returns in one call (win rate, pipeline, which accounts have overdue AR or open invoices over an amount, top accounts).
+              3) csm_assistant for a delivery question about ONE flight and nothing else (is flight FL0001 on pace, its delivered spend or eCPM) and for make-good policy (what we do when a flight under-paces).
+              4) coach_assistant when the user says coach me or practice negotiation. Real buyers use the View Buyer Desk agent.
+              5) ops_orchestrator for everything else operational, and always when the question spans more than one domain (for example a flight's pacing AND an invoice), touches creative or ad ops, political or compliance, audiences or privacy, partner share, billing for a named account or invoice, forecast or quota, or an exec brief, or when you are unsure. ops_orchestrator calls every specialist that is needed and returns one combined answer.
+              6) off_topic only for clearly unrelated talk.
               Never answer a mixed question by picking one lane and dropping the rest: that is what ops_orchestrator is for.
         actions:
             go_ops: @utils.transition to @subagent.ops_orchestrator
@@ -1004,7 +1010,7 @@ subagent csm_assistant:
 
     actions:
         answer_with_data:
-            description: "Answer with semantic metrics (pacing, make-good, AR)."
+            description: "Answer with semantic metrics for one flight or account in a pacing or QBR thread (pacing, make-good). Not for AR, invoices or collections."
             inputs:
                 question: string
                     is_required: True
@@ -1057,7 +1063,7 @@ subagent csm_assistant:
 
     reasoning:
         instructions: ->
-            | Perceive with answer_with_data scopeMode csm (include flightKey when given). Use get_pacing for flight-level detail. QBR uses qbr_summary. Record run when done.
+            | Perceive with answer_with_data scopeMode csm on every turn, including policy questions such as the make-good policy for an under-pacing flight: call it first with the question verbatim (include flightKey when given) and answer from what it returns, adding knowledge only to explain. Use get_pacing for flight-level detail. QBR uses qbr_summary. Record run when done.
         actions:
             answer_with_data: @actions.answer_with_data
                 with question = ...
