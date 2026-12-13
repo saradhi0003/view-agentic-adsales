@@ -3,7 +3,7 @@ src=open('/workspace/af-agent/e2e.py').read()
 # reuse helpers and checks up to the shared-key check, then custom buyer calls
 head=src.split("# unauthorized email")[0]
 exec(head)
-st,h,j=rpc(KEY,'initialize',{'protocolVersion':'2025-06-18','capabilities':{},'clientInfo':{'name':'t','version':'1'}}); check('MCP initialize (shared key)', st==200 and j['result']['serverInfo']['name']=='view-buyer')
+st,h,j=rpc(KEY,'initialize',{'protocolVersion':'2025-06-18','capabilities':{},'clientInfo':{'name':'t','version':'1'}}); check('MCP initialize (shared key)', st==200 and j['result']['serverInfo']['name']=='view-connector')
 
 def full_oauth(email):
     redirect='https://claude.ai/api/mcp/auth_callback'
