@@ -1,8 +1,13 @@
-// View Buyer connector: remote MCP server + OAuth 2.1 authorization server for Claude / ChatGPT / Gemini.
-// Buyers sign in with an email magic link (Supabase Auth). The verified buyer's type and allowed Salesforce
-// Account Ids are passed to the customer-facing Agentforce agent View_Buyer_Desk as session variables.
+// View connector: remote MCP server + OAuth 2.1 authorization server for Claude / ChatGPT / Gemini. One front door
+// for every persona. Users sign in with an emailed code (Supabase Auth); identity is that email.
+// - Buyers (buyer_users -> buyer_orgs -> buyer_accounts): tool ask_view_seller -> Agentforce agent View_Buyer_Desk, with the
+//   buyer's type and allowed Salesforce Account Ids as session variables.
+// - Internal View team (public.team_users, persona seller | sales_manager | ops | finance | executive): tool
+//   ask_view_sales_assistant -> View_Sales_Assistant, with a one-line persona prefix on every message (no variables).
+// One sign-in may hold both identities and then sees both tools.
 // Stateless: client ids, auth codes and tokens are HMAC-signed JWTs. Env: PUBLIC_BASE, JWT_SECRET, SUPABASE_URL,
-// SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY, SF_DOMAIN, SF_CLIENT_ID, SF_CLIENT_SECRET, SF_AGENT_ID, VIEW_CONNECTOR_KEY.
+// SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY, SF_DOMAIN, SF_CLIENT_ID, SF_CLIENT_SECRET, SF_AGENT_ID (View_Buyer_Desk),
+// SF_SALES_AGENT_ID (View_Sales_Assistant), VIEW_CONNECTOR_KEY, GMAIL_SMTP_USER, GMAIL_APP_PASSWORD.
 import crypto from 'node:crypto';
 
 const API = 'https://api.salesforce.com/einstein/ai-agent/v1';
@@ -78,6 +83,29 @@ async function sbBuyer(user) {
     if (t.found) return t.buyer;
   } catch {}
   return buyerOf(user);
+}
+// Internal team identity from public.team_users (read on every call, so setting active=false revokes access).
+async function sbTeam(user) {
+  const email = String((user && user.email) || '').toLowerCase();
+  if (!email) return null;
+  try {
+    const r = await fetch(
+      sbUrl() + '/rest/v1/team_users?select=display_name,persona,business_unit&email=eq.' + encodeURIComponent(email) + '&active=eq.true',
+      { headers: sec() },
+    );
+    if (!r.ok) return null; // table missing or unreadable: no team identity
+    const rows = await r.json();
+    if (!Array.isArray(rows) || !rows.length) return null;
+    return { persona: String(rows[0].persona), name: String(rows[0].display_name), unit: rows[0].business_unit ? String(rows[0].business_unit) : '' };
+  } catch {
+    return null;
+  }
+}
+// A sign-in is allowed when the user is an active buyer OR an active team user.
+async function sbAccess(user) {
+  if (!user) return null;
+  const [buyer, team] = await Promise.all([sbBuyer(user), sbTeam(user)]);
+  return buyer || team ? { buyer, team } : null;
 }
 async function sbUserByEmail(email) {
   const r = await fetch(sbUrl() + '/auth/v1/admin/users?per_page=1000', { headers: sec() });
@@ -224,20 +252,24 @@ async function sfToken() {
   return cached.token;
 }
 const clean = (s) => String(s).replace(/[;|]/g, ' ').trim();
-async function newSession(tok, buyer) {
-  const r = await fetch(API + '/agents/' + process.env.SF_AGENT_ID + '/sessions', {
+const buyerVariables = (buyer) => [
+  { name: 'BuyerType', type: 'Text', value: buyer.type },
+  { name: 'AllowedAccounts', type: 'Text', value: buyer.accounts.map((a) => a.id + '|' + clean(a.label)).join(';') },
+];
+// variables === null: the session is created with no variables field at all (View_Sales_Assistant declares none, and
+// the Agent API rejects unknown variables).
+async function newSession(tok, agentId, variables) {
+  const body = {
+    externalSessionKey: crypto.randomUUID(),
+    instanceConfig: { endpoint: process.env.SF_DOMAIN },
+    streamingCapabilities: { chunkTypes: ['Text'] },
+    bypassUser: true,
+  };
+  if (variables) body.variables = variables;
+  const r = await fetch(API + '/agents/' + agentId + '/sessions', {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      externalSessionKey: crypto.randomUUID(),
-      instanceConfig: { endpoint: process.env.SF_DOMAIN },
-      streamingCapabilities: { chunkTypes: ['Text'] },
-      bypassUser: true,
-      variables: [
-        { name: 'BuyerType', type: 'Text', value: buyer.type },
-        { name: 'AllowedAccounts', type: 'Text', value: buyer.accounts.map((a) => a.id + '|' + clean(a.label)).join(';') },
-      ],
-    }),
+    body: JSON.stringify(body),
   });
   if (!r.ok) throw new Error('Agent session failed (' + r.status + ')');
   return (await r.json()).sessionId;
@@ -248,28 +280,50 @@ const send = (tok, sid, text) =>
     headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
     body: JSON.stringify({ message: { sequenceId: Date.now(), type: 'Text', text }, variables: [] }),
   });
-// A session handle only works for the buyer it was issued to.
-const handleFor = (sid, subject) => sid + '.' + hmac('sh|' + sid + '|' + subject).slice(0, 22);
-function sidFromHandle(handle, subject) {
-  const i = String(handle || '').lastIndexOf('.');
+// A session handle only works for the sign-in AND the tool it was issued to, so a buyer-desk handle can't be replayed
+// on the sales-assistant tool and vice versa.
+const handleFor = (sid, subject, tool) => sid + '.' + hmac('sh|' + sid + '|' + subject + '|' + tool).slice(0, 22);
+function sidFromHandle(handle, subject, tool) {
+  const h = String(handle || '');
+  const i = h.lastIndexOf('.');
   if (i < 1) return null;
-  const sid = handle.slice(0, i);
-  return handleFor(sid, subject) === handle ? sid : null;
+  const sid = h.slice(0, i);
+  const want = handleFor(sid, subject, tool);
+  return want.length === h.length && crypto.timingSafeEqual(Buffer.from(want), Buffer.from(h)) ? sid : null;
 }
-export async function askViewSeller(message, handle, who) {
+async function askAgent({ tool, agentId, variables, text, handle, who }) {
   const tok = await sfToken();
-  let sid = handle ? sidFromHandle(handle, who.subject) : null;
+  let sid = handle ? sidFromHandle(handle, who.subject, tool) : null;
   if (handle && !sid) throw new Error('That session_id is not valid for this sign-in. Leave it out to start a new conversation.');
-  if (!sid) sid = await newSession(tok, who.buyer);
-  let r = await send(tok, sid, message);
+  if (!sid) sid = await newSession(tok, agentId, variables);
+  let r = await send(tok, sid, text);
   if (r.status === 404 || r.status === 410) {
-    sid = await newSession(tok, who.buyer);
-    r = await send(tok, sid, message);
+    sid = await newSession(tok, agentId, variables);
+    r = await send(tok, sid, text);
   }
   if (!r.ok) throw new Error('Agent message failed (' + r.status + ')');
   const j = await r.json();
   const reply = (j.messages || []).map((m) => m.message).filter(Boolean).join('\n\n');
-  return { reply, session_id: handleFor(sid, who.subject) };
+  return { reply, session_id: handleFor(sid, who.subject, tool) };
+}
+export function askViewSeller(message, handle, who) {
+  return askAgent({ tool: 'ask_view_seller', agentId: process.env.SF_AGENT_ID, variables: buyerVariables(who.buyer), text: message, handle, who });
+}
+// One line of persona context in front of every message to View_Sales_Assistant. Brackets, pipes and line breaks are
+// stripped from the stored values so the line can't be broken out of.
+const ctxVal = (s, dflt) => String(s || '').replace(/[\[\]|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim() || dflt;
+export const personaLine = (who) =>
+  '[View user: ' + ctxVal(who.team.name, 'unknown') + ' ' + ctxVal(who.email, 'unknown') + ' | persona: ' + ctxVal(who.team.persona, 'unknown') +
+  ' | unit: ' + ctxVal(who.team.unit, 'none') + ']';
+export function askViewSalesAssistant(message, handle, who) {
+  return askAgent({
+    tool: 'ask_view_sales_assistant',
+    agentId: process.env.SF_SALES_AGENT_ID,
+    variables: null,
+    text: personaLine(who) + '\n' + message,
+    handle,
+    who,
+  });
 }
 
 // ---------- identity for /mcp ----------
@@ -286,19 +340,20 @@ const TESTER = {
 async function identify(req, url) {
   const h = req.headers['authorization'] || '';
   const key = process.env.VIEW_CONNECTOR_KEY;
-  if (key && (h === 'Bearer ' + key || url.searchParams.get('key') === key)) return { subject: 'shared-key', buyer: TESTER };
+  if (key && (h === 'Bearer ' + key || url.searchParams.get('key') === key)) return { subject: 'shared-key', email: null, buyer: TESTER, team: null };
   if (h.startsWith('Bearer ')) {
     const t = verify(h.slice(7), 'at');
     if (t) {
-      const buyer = await sbBuyer(await sbUserById(t.sub));
-      if (buyer) return { subject: t.sub, buyer };
+      const user = await sbUserById(t.sub);
+      const a = await sbAccess(user);
+      if (a) return { subject: t.sub, email: String(user.email || '').toLowerCase(), buyer: a.buyer, team: a.team };
     }
   }
   return null;
 }
 
 // ---------- MCP ----------
-const TOOL = {
+const SELLER_TOOL = {
   name: 'ask_view_seller',
   title: 'Ask the View seller desk',
   description:
@@ -313,6 +368,37 @@ const TOOL = {
     required: ['message'],
   },
 };
+const SALES_TOOL = {
+  name: 'ask_view_sales_assistant',
+  title: 'Ask View Sales Assistant',
+  description:
+    'For internal View business users (sellers, sales managers, ad ops, finance, executives; View ad sales, fictional demo): ask View Sales Assistant ' +
+    'about accounts, flight pacing, invoices and AR, makegoods, forecasts, deal desk and pricing. It pulls in every specialist the question needs and ' +
+    'returns one answer. Prices come only from View pricing rules. Pass the returned session_id on later calls to keep the same conversation going.',
+  inputSchema: {
+    type: 'object',
+    properties: {
+      message: { type: 'string', description: 'What the View team member asks.' },
+      session_id: { type: 'string', description: 'session_id from a previous reply, to continue the same conversation.' },
+    },
+    required: ['message'],
+  },
+};
+// Each tool: who may hold it, how to call it, and the label used in error text.
+const TOOLS = [
+  { def: SELLER_TOOL, holds: (who) => !!who.buyer, call: askViewSeller, label: 'Seller desk', ready: () => true },
+  { def: SALES_TOOL, holds: (who) => !!who.team, call: askViewSalesAssistant, label: 'Sales assistant', ready: () => !!process.env.SF_SALES_AGENT_ID },
+];
+const toolsFor = (who) => TOOLS.filter((t) => t.holds(who));
+function instructionsFor(who) {
+  const lines = [];
+  for (const t of toolsFor(who)) {
+    if (t.def === SELLER_TOOL) lines.push('Use ask_view_seller to talk to the View seller desk as a buyer. Agencies: name the client.');
+    if (t.def === SALES_TOOL) lines.push('Use ask_view_sales_assistant for internal View questions (accounts, pacing, invoices, makegoods, forecasts, deal desk, pricing).');
+  }
+  if (!lines.length) return 'No tools are available for this sign-in.';
+  return lines.join(' ') + ' Keep passing session_id.';
+}
 async function rpc(msg, who) {
   const { id, method, params } = msg;
   if (id === undefined || id === null) return null;
@@ -322,22 +408,25 @@ async function rpc(msg, who) {
       return ok({
         protocolVersion: params?.protocolVersion || PROTOCOL,
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: 'view-buyer', version: '0.2.0' },
-        instructions: 'Use ask_view_seller to talk to the View seller desk. Keep passing session_id. Agencies: name the client.',
+        serverInfo: { name: 'view-connector', version: '0.3.0' },
+        instructions: instructionsFor(who),
       });
     case 'ping':
       return ok({});
     case 'tools/list':
-      return ok({ tools: [TOOL] });
+      return ok({ tools: toolsFor(who).map((t) => t.def) });
     case 'tools/call': {
-      if (params?.name !== TOOL.name) return { jsonrpc: '2.0', id, error: { code: -32602, message: 'Unknown tool' } };
+      const t = TOOLS.find((x) => x.def.name === params?.name);
+      if (!t) return { jsonrpc: '2.0', id, error: { code: -32602, message: 'Unknown tool' } };
+      if (!t.holds(who)) return { jsonrpc: '2.0', id, error: { code: -32602, message: 'Not allowed for this sign-in' } };
       const a = params.arguments || {};
       if (!a.message) return ok({ content: [{ type: 'text', text: 'message is required' }], isError: true });
+      if (!t.ready()) return ok({ content: [{ type: 'text', text: t.label + ' not configured' }], isError: true });
       try {
-        const out = await askViewSeller(String(a.message), a.session_id ? String(a.session_id) : undefined, who);
+        const out = await t.call(String(a.message), a.session_id ? String(a.session_id) : undefined, who);
         return ok({ content: [{ type: 'text', text: out.reply + '\n\n(session_id: ' + out.session_id + ')' }], structuredContent: out });
       } catch (e) {
-        return ok({ content: [{ type: 'text', text: 'Seller desk unavailable: ' + e.message }], isError: true });
+        return ok({ content: [{ type: 'text', text: t.label + ' unavailable: ' + e.message }], isError: true });
       }
     }
     default:
@@ -456,7 +545,7 @@ export default async function handler(req, res) {
           });
           if (vr.ok) user = (await vr.json()).user;
         }
-        if (!user || !(await sbBuyer(user))) {
+        if (!user || !(await sbAccess(user))) {
           const left = Math.max(0, 5 - tries);
           return codePage(form.ticket, t.email, left ? 'That code is wrong or has expired. ' + left + ' attempt' + (left === 1 ? '' : 's') + ' left.' : 'Too many attempts. Go back to your AI app and start again.', 401);
         }
@@ -474,7 +563,7 @@ export default async function handler(req, res) {
         if (!c) return html(400, page('Expired', '<h2>This sign-in expired</h2><p>Go back to your AI app and start the connection again.</p>'));
         const email = String(form.email || '').trim().toLowerCase();
         const user = email ? await sbUserByEmail(email) : null;
-        const reg = !!(user && (await sbBuyer(user)));
+        const reg = !!(user && (await sbAccess(user)));
         const n = crypto.randomUUID();
         if (reg) {
           try {
@@ -520,7 +609,7 @@ export default async function handler(req, res) {
       }
       if (b.grant_type === 'refresh_token') {
         const t = verify(b.refresh_token, 'rt');
-        if (!t || !await sbBuyer(await sbUserById(t.sub))) return json(400, { error: 'invalid_grant' });
+        if (!t || !(await sbAccess(await sbUserById(t.sub)))) return json(400, { error: 'invalid_grant' });
         return issue(t.sub, t.cid);
       }
       return json(400, { error: 'unsupported_grant_type' });
