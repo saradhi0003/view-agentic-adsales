@@ -54,3 +54,22 @@ sf agent activate --api-name View_Sales_Assistant -o view-af
 
 The agentforce org holds no Product2 or PricebookEntry rate card (only the demo GenWatt product), and no Data 360 stream brings Product2 or PricebookEntry in, so the rate-card flow found nothing. `View_Get_Rate_Card` now does a Get Records on custom metadata `View_Rate_Card__mdt` (config, 20 rows, deployed from `force-app/agentforce/default/customMetadata`): list and floor per product, with quantity tiers (Homepage Takeover 12,000 / 10,000 / 8,000 per day for 1-2 / 3-6 / 7+ days, floor 80% of list; CTV 42.00 list, 33.60 floor per 1,000 impressions). It takes `quantity` as input. Swap to a Data 360 Product/PriceBookEntry DMO later if a stream is added.
 The agent also has the knowledge retriever in Proposal_Pricing, Negotiation and CSM_Pacing, and the Negotiation rule now says 15% or more needs Sales Director approval.
+
+## View_Team_Desk (service-agent copy for the View connector)
+
+`View_Team_Desk` (Bot 0Xxg5000001uLFhCAM, ExternalCopilot / EinsteinServiceAgent) is a copy of View_Sales_Assistant v15 for the
+connector's `ask_view_sales_assistant` tool: the client-credentials Agent API can't run an employee agent (412 "No access to
+Einstein Copilot"). Source: `force-app/agentforce/default/aiAuthoringBundles/View_Team_Desk/`. Same subagents, actions and Apex
+classes; differences: runs as the View Buyer Desk Einstein Agent User, standard messaging-linked variables, no Slack
+connection (service agents can't use it), `record_run` logs AgentName "View Team Desk", and system instructions add the
+persona line rule and an explicit amount-threshold rule. When View_Sales_Assistant changes, re-copy and keep those differences.
+Runtime access: permission set `View_Team_Desk_Access` on the agent user (the action classes, the run-log flow, Agent_Run_Log__c create).
+
+```
+sf project deploy start -o view-af -m PermissionSet:View_Team_Desk_Access
+cp -r force-app/agentforce/default/aiAuthoringBundles force-app/main/default/
+sf agent validate authoring-bundle --api-name View_Team_Desk -o view-af
+sf agent publish authoring-bundle --api-name View_Team_Desk -o view-af
+rm -rf force-app/main/default/aiAuthoringBundles force-app/main/main
+sf agent activate --api-name View_Team_Desk --version <n> -o view-af   # pass --version: without it the CLI can wait on a prompt
+```
