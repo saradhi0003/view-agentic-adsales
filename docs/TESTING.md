@@ -71,6 +71,25 @@ On the Claude side, under Settings > Connectors > **Add custom connector**:
 
 **Known gap (B4):** nothing in Data 360 yet maps an account name to its View key or to its flights. The `Account_ViewRC` stream doesn't carry `View_Key__c`, and the engine `orders` and `line_items` tables aren't streamed. Give keys (A013, FL0110, INV0197) until those streams exist.
 
+## C. Persona test: one connector, buyer and employee tools
+
+The AdSales connector (`https://view-buyer-connector.vercel.app/mcp`) now also serves internal View users. Which tools you get depends on the email you sign in with: buyers get `ask_view_seller`, team users in `public.team_users` get `ask_view_sales_assistant`, and an email that is both gets both. Needs the deploy checklist done first (migration applied, `SF_SALES_AGENT_ID` set, Agent API connection for View_Sales_Assistant, Vercel redeployed).
+
+1. In Claude, disconnect and reconnect the AdSales connector. Sign in as **ramaraju.saradhi@gmail.com** (the Bluepeak buyer and the "Raghu (Seller test)" team user) with the emailed code.
+2. Confirm **both** tools are listed: `ask_view_seller` and `ask_view_sales_assistant`.
+3. Run these in one chat:
+
+| # | Type this | Expected answer |
+|---|---|---|
+| C1 (B1) | `Use ask_view_sales_assistant: how is the CTV flight FL0110 pacing and is the last invoice paid? Account A013.` | FL0110 pacing **70.0% (behind)**: **16,658** delivered against **23,810** expected impressions; invoice INV0197 Paid. |
+| C2 (B3) | `Use ask_view_sales_assistant: which accounts have overdue AR over $50k?` | **11 overdue invoices, $276,016.90**; only **A016 ($70,001.24)** is over $50k. |
+| C3 (A1) | `Use ask_view_seller: This is for Bluepeak Media: what is the list price for 2,000,000 CTV impressions, and what's the total?` | List **$42.00 CPM**; total **$84,000**. |
+
+4. Negative checks: sign in as a buyer-only email (for example a seeded `@viewdemo.test` buyer) and confirm only `ask_view_seller` is listed. With the shared key, also only `ask_view_seller`.
+5. Revocation: `update public.team_users set active = false where email = '<a test team email>';` then the next tools/list no longer shows `ask_view_sales_assistant`. Set it back to `true` afterwards.
+
+All amounts are fictional example data.
+
 ## Reset test data
 
 Nothing in these tests changes prices or CRM records. Each run leaves behind:
