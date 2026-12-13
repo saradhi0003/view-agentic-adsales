@@ -37,12 +37,19 @@
         <name>ApexClass</name>
     </types>
 
-    <!-- Buyer escalation log. view-af only; no CRM or engine record is copied here. -->
+    <!--
+      Buyer escalation log. view-af only; no CRM or engine record is copied here.
+      View_Engine_Table__mdt is the optional DLO-name mapping ViewEngineData reads, and ViewEngineData
+      will not compile without it, so deploy the two together (no mapping record is needed).
+    -->
     <types>
         <members>View_Escalation__c</members>
+        <members>View_Engine_Table__mdt</members>
         <name>CustomObject</name>
     </types>
     <types>
+        <members>View_Engine_Table__mdt.Logical_Table__c</members>
+        <members>View_Engine_Table__mdt.Object_API_Name__c</members>
         <members>View_Escalation__c.Account_Key__c</members>
         <members>View_Escalation__c.Account_Label__c</members>
         <members>View_Escalation__c.Buyer_Id__c</members>
