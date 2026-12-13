@@ -49,3 +49,10 @@ Edit `force-app/agentforce/default/aiAuthoringBundles/View_Sales_Assistant/View_
 
 ## 4. Done when
 PR open with Apex, tests, agent metadata and a short results table (deploy result, test pass counts, the 3 smoke results). No secrets in code, logs or PR.
+
+## As built (2026-12-13)
+
+- In the `View_Buyer_Desk` script the escalation actions are named **`hand_to_seller`** (Apex `ViewBuyerEscalation`) and **`check_seller_reply`** (Apex `ViewEscalationStatus`). Actions named `escalate_*` or `escalation_*` were never offered to the model at runtime (agent traces listed only `buyer_quote`), so a custom package was countered instead of escalated. The Apex class comments still say escalate_to_human / escalation_status: same actions.
+- The buyer id passed to both actions is the connector-set `AllowedAccounts` value, not the messaging-only `EndUserId`: the AdSales connector uses the Agent API, which has no Messaging session.
+- The Buyer Desk agent user needs both `View_Buyer_Desk_Access` and `View_Escalation_Desk` (assigned 2026-12-13).
+- Business-user MCP tool: `ViewAskSalesAssistant` ("Ask View Sales Assistant", tool `ask_view_sales_assistant` on `viewseller`). A separate global class, because `ViewOrchestrator`'s single invocable slot is `route` (route_request).
