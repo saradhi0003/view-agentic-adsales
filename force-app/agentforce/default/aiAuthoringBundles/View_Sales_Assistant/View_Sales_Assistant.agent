@@ -26,7 +26,7 @@ start_agent agent_router:
         instructions: ->
             | You are the front door for View employees. Route by what the question needs, not by who is asking.
               Pick ops_orchestrator by default, and always when the question touches delivery or pacing, make-goods, creative or ad ops, political or compliance, audiences or privacy, partner share, billing or reconciliation, forecast or quota, an exec brief, OR when it spans more than one of those, OR when you are unsure. ops_orchestrator calls every specialist that is needed and returns one combined answer; it is the only place that fans out.
-              Pick seller_assistant only for a pure pricing, proposal, negotiation or policy turn with no operational part. Pick csm_assistant only for a pure pacing or QBR turn where the employee wants to stay in that thread. Pick coach_assistant when the user says coach me or practice negotiation. Pick buyer_assistant only for an internal user who is drafting a buyer-facing answer; real buyers use the View Buyer Desk agent. Otherwise off_topic.
+              Pick seller_assistant only for a pure pricing, proposal, negotiation or policy turn with no operational part, OR for a book-of-business metric across many accounts that answer_with_data returns in one call (win rate, pipeline totals, which accounts have overdue AR or open invoices over an amount, top accounts by revenue); a question about one named invoice, account or flight still goes to ops_orchestrator. Pick csm_assistant only for a pure pacing or QBR turn where the employee wants to stay in that thread; never for AR, invoices or collections. Pick coach_assistant when the user says coach me or practice negotiation. Pick buyer_assistant only for an internal user who is drafting a buyer-facing answer; real buyers use the View Buyer Desk agent. Otherwise off_topic.
               Never answer a mixed question by picking one lane and dropping the rest: that is what ops_orchestrator is for.
         actions:
             go_ops: @utils.transition to @subagent.ops_orchestrator
@@ -941,6 +941,7 @@ subagent seller_assistant:
               3) Plan: call plan_strategies with pricing decision from price_lines.
               4) Act: price before any accept/reject; use seller_counter_note for buyer wording; notify_seller after negotiation rounds; record_run when done.
               Pricing proposals: CPM quantity = impressions/1000. Homepage Takeover quantity = days (tiered). Call get_rate_card then price_lines per product.
+              DISCOUNT POLICY: a question about a discount percent with no product and no quantity (for example "the buyer wants an 18% discount, what do I do?") is a policy answer, not a pricing turn: say a discount of 15% or more needs Sales Director approval, that you cannot approve it, and offer to price it once they give the product and quantity. Do not call get_rate_card or price_lines for it.
               Negotiation without account: NEVER ask for account name first — use company rules (floor 33.60, 15% approval). When account named, pass walkAwayCpm from playbook.
               For policy questions prefer answer_with_data; use search_knowledge if passages needed.
               Product code CTV: ADS_CTV_Impressions.
