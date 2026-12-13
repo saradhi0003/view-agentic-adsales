@@ -136,23 +136,23 @@ public with sharing class ViewEngineData {
             return resolvedObjects.get(key);
         }
         String found = null;
-        Map<String, Schema.SObjectType> global = globalDescribe();
+        Map<String, Schema.SObjectType> gd = globalDescribe();
         for (String candidate : new List<String>{ table, table + '__dll', table + '__dlm' }) {
-            if (global.containsKey(candidate.toLowerCase())) {
-                found = String.valueOf(global.get(candidate.toLowerCase()).getDescribe().getName());
+            if (gd.containsKey(candidate.toLowerCase())) {
+                found = String.valueOf(gd.get(candidate.toLowerCase()).getDescribe().getName());
                 break;
             }
         }
         if (found == null) {
             // ViewAdEngine_<table>_<hash>__dll, or <table>_<hash>__dll from the PostgreSQL connector.
             List<String> prefixes = new List<String>{ 'viewadengine_' + key + '_', key + '_' };
-            for (String name : global.keySet()) {
+            for (String name : gd.keySet()) {
                 if (!name.endsWith('__dll') && !name.endsWith('__dlm')) {
                     continue;
                 }
                 for (String prefix : prefixes) {
                     if (name.startsWith(prefix)) {
-                        found = String.valueOf(global.get(name).getDescribe().getName());
+                        found = String.valueOf(gd.get(name).getDescribe().getName());
                         break;
                     }
                 }

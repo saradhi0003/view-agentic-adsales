@@ -161,10 +161,10 @@ private class ViewOpsRevenueTest {
         System.assertEquals(1, res.openInvoiceCount);
         System.assert(res.summary.contains('39 day(s) past due'));
 
-        ViewOpsBilling.Req future = new ViewOpsBilling.Req();
-        future.invoiceKey = 'INV0202';
-        future.asOfDate = Date.newInstance(2026, 10, 15);
-        ViewOpsBilling.Res open = ViewOpsBilling.one(future);
+        ViewOpsBilling.Req beforeDue = new ViewOpsBilling.Req();
+        beforeDue.invoiceKey = 'INV0202';
+        beforeDue.asOfDate = Date.newInstance(2026, 10, 15);
+        ViewOpsBilling.Res open = ViewOpsBilling.one(beforeDue);
         System.assertEquals(0, open.daysLate);
         System.assertEquals('open', open.collectionState);
         ViewEngineData.clearStubs();

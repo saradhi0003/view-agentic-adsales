@@ -87,12 +87,13 @@
         <name>PermissionSet</name>
     </types>
 
-    <!-- Agent scripts: the orchestrator and the Buyer Desk escalation actions -->
-    <types>
-        <members>View_Sales_Assistant</members>
-        <members>View_Buyer_Desk</members>
-        <name>AiAuthoringBundle</name>
-    </types>
+    <!--
+      Agent scripts (View_Sales_Assistant, View_Buyer_Desk) are deliberately NOT in this manifest:
+      AiAuthoringBundle is not deployable through the metadata API at v64. Publish each bundle after
+      this deploy with "sf agent publish authoring-bundle", passing the api-name flag for
+      View_Sales_Assistant and then View_Buyer_Desk, with view-af as the target org.
+      See docs/agentforce.md.
+    -->
 
     <version>64.0</version>
 </Package>
