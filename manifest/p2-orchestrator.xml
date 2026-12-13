@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  P2-O: one internal orchestrator + Buyer Desk Slack escalation.
+  Target org: view-af. Deploy with: sf project deploy start -x manifest/p2-orchestrator.xml -o view-af
+  (pass the dry-run flag first; see the PR body and DEPLOY.md).
+  Every component new or changed by P2-O. No money action is in here: get_rate_card
+  (ViewGetRateCard / ViewRateCardLookup), price_lines (ViewPricingService) and ViewBuyerQuote
+  are untouched by this phase and are deployed from force-app/main as before.
+-->
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <!-- Shared engine reader: the one place that resolves the ViewAdEngine DLO API names -->
+    <types>
+        <members>ViewEngineData</members>
+        <members>ViewEngineDataTest</members>
+        <!-- Orchestrator: deterministic specialist fan-out for View_Sales_Assistant -->
+        <members>ViewOrchestrator</members>
+        <members>ViewOrchestratorTest</members>
+        <!-- Delivery-side specialists -->
+        <members>ViewOpsPacing</members>
+        <members>ViewOpsCreativeQA</members>
+        <members>ViewOpsPolitical</members>
+        <members>ViewOpsAudience</members>
+        <members>ViewOpsSpecialistsTest</members>
+        <!-- Revenue-side specialists -->
+        <members>ViewOpsPartner</members>
+        <members>ViewOpsBilling</members>
+        <members>ViewOpsForecast</members>
+        <members>ViewOpsBrief</members>
+        <members>ViewOpsRevenueTest</members>
+        <!-- Buyer Desk escalation to a human -->
+        <members>ViewSlackClient</members>
+        <members>ViewBuyerEscalation</members>
+        <members>ViewEscalationStatus</members>
+        <members>ViewEscalationReply</members>
+        <members>ViewBuyerEscalationTest</members>
+        <members>ViewEscalationReplyTest</members>
+        <name>ApexClass</name>
+    </types>
+
+    <!-- Buyer escalation log. view-af only; no CRM or engine record is copied here. -->
+    <types>
+        <members>View_Escalation__c</members>
+        <name>CustomObject</name>
+    </types>
+    <types>
+        <members>View_Escalation__c.Account_Key__c</members>
+        <members>View_Escalation__c.Account_Label__c</members>
+        <members>View_Escalation__c.Buyer_Id__c</members>
+        <members>View_Escalation__c.Buyer_Reply__c</members>
+        <members>View_Escalation__c.CSM_Email__c</members>
+        <members>View_Escalation__c.CSM_Name__c</members>
+        <members>View_Escalation__c.Escalation_Key__c</members>
+        <members>View_Escalation__c.Internal_Note__c</members>
+        <members>View_Escalation__c.Product_Code__c</members>
+        <members>View_Escalation__c.Replied_At__c</members>
+        <members>View_Escalation__c.Replied_By__c</members>
+        <members>View_Escalation__c.Reply_Text__c</members>
+        <members>View_Escalation__c.Request_Type__c</members>
+        <members>View_Escalation__c.Requested_Quantity__c</members>
+        <members>View_Escalation__c.Requested_Unit_Price__c</members>
+        <members>View_Escalation__c.Seller_Email__c</members>
+        <members>View_Escalation__c.Seller_Name__c</members>
+        <members>View_Escalation__c.Session_Key__c</members>
+        <members>View_Escalation__c.Slack_Channel__c</members>
+        <members>View_Escalation__c.Slack_Error__c</members>
+        <members>View_Escalation__c.Slack_Posted__c</members>
+        <members>View_Escalation__c.Slack_Thread_Ts__c</members>
+        <members>View_Escalation__c.Status__c</members>
+        <members>View_Escalation__c.Summary__c</members>
+        <name>CustomField</name>
+    </types>
+
+    <!-- Slack placeholders. Raghu adds the bot token in Setup; no secret is in the repo. -->
+    <types>
+        <members>View_Slack</members>
+        <name>NamedCredential</name>
+    </types>
+    <types>
+        <members>View_Slack_Auth</members>
+        <name>ExternalCredential</name>
+    </types>
+
+    <types>
+        <members>View_Agent_Orchestrator</members>
+        <members>View_Escalation_Desk</members>
+        <members>View_Buyer_Desk_Access</members>
+        <name>PermissionSet</name>
+    </types>
+
+    <!-- Agent scripts: the orchestrator and the Buyer Desk escalation actions -->
+    <types>
+        <members>View_Sales_Assistant</members>
+        <members>View_Buyer_Desk</members>
+        <name>AiAuthoringBundle</name>
+    </types>
+
+    <version>64.0</version>
+</Package>
