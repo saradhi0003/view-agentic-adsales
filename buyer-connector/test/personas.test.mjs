@@ -93,12 +93,12 @@ test('buyer-only sign-in lists only ask_view_seller', async () => {
   assert.deepEqual(await toolNames(bearer('u_buyer')), ['ask_view_seller']);
 });
 
-test('team-only sign-in lists only ask_view_sales_assistant', async () => {
-  assert.deepEqual(await toolNames(bearer('u_team')), ['ask_view_sales_assistant']);
+test('team-only sign-in lists only the team tools', async () => {
+  assert.deepEqual(await toolNames(bearer('u_team')), ['ask_view_sales_assistant', 'ask_view_metrics']);
 });
 
-test('buyer + team sign-in lists both tools, ask_view_seller first', async () => {
-  assert.deepEqual(await toolNames(bearer('u_both')), ['ask_view_seller', 'ask_view_sales_assistant']);
+test('buyer + team sign-in lists every tool, ask_view_seller first', async () => {
+  assert.deepEqual(await toolNames(bearer('u_both')), ['ask_view_seller', 'ask_view_sales_assistant', 'ask_view_metrics']);
   const init = await mcp(bearer('u_both'), 'initialize', {});
   assert.equal(init.json.result.serverInfo.name, 'view-connector');
   assert.equal(init.json.result.serverInfo.version, '0.3.0');
