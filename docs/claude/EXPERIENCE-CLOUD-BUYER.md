@@ -45,3 +45,8 @@ Buyers are Contacts under their Account (e.g. Bluepeak) with an **Experience Clo
 - Sharing: external users see only their own Account's records (sharing sets / external OWD Private).
 - Live check adds: log in as the test buyer and ask for "my campaign pacing" -> only Bluepeak data; as guest the same question -> asked to log in or escalated.
 - Include license prerequisites and the user-creation steps in docs/EXPERIENCE-CLOUD-BUYER-SETUP.md.
+
+## FINAL (supersedes the addendum's license and test-user lines)
+- Test buyer license: **Customer Community Plus** (not External Identity). It creates a role for the account under the account owner's role, so make sure the Bluepeak account owner has a role first.
+- Test buyer: Contact under the existing **Bluepeak** account, email **saradi.sfdc@gmail.com**. Raghu uses this login himself. Send the Salesforce welcome email; never set or print a password.
+- Ignore any duplicate/garbled terminal messages about the test user; this section is the source of truth.
