@@ -1,0 +1,20 @@
+# Optional conversation intelligence (Gong-class). No fabricated transcripts in repo.
+version: "1.0.0"
+index_name: View_Conversation_Intel
+retriever_api_name: View_Conversation_Intel_Retriever
+source_documents:
+  description: Call transcripts and meeting notes ingested as unstructured text
+  fields:
+    - account_key
+    - call_date
+    - participants
+    - transcript_text
+ingestion:
+  - When Gong (or similar) is available, export transcripts to secured storage
+  - Create Data 360 unstructured data stream + search index (Setup > Einstein Search / Data Library)
+  - Map account_key to Account_ViewRC View_Key or Name for scoped retrieval
+agent_wiring:
+  - Bind retriever in Agent Builder OR call apex ViewConversationIntel until retriever is live
+  - ViewConversationIntel.cls returns not-configured until index exists
+privacy:
+  - Internal sellers/CSMs only; never expose to buyer-safe scope

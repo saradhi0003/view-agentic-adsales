@@ -1,0 +1,25 @@
+RuleId,Regime,Category,Allowed
+CR001,CCPA,Opt-out of sale,false
+CR002,CCPA,Sensitive data,false
+CR003,CCPA,Precise location,false
+CR004,CCPA,Minors 13-16,false
+CR005,CCPA,Health,false
+CR006,CCPA,Financial,false
+CR007,COPPA,Under 13,false
+CR008,COPPA,Child-directed app,false
+CR009,COPPA,Persistent identifiers,false
+CR010,COPPA,Behavioral ads,false
+CR011,COPPA,Contextual ads,Contextual only
+CR012,COPPA,Parental consent,Contextual only
+CR013,Sensitive categories,Religion,false
+CR014,Sensitive categories,Caste,false
+CR015,Sensitive categories,Health condition,false
+CR016,Sensitive categories,Sexual orientation,false
+CR017,Sensitive categories,Political affiliation,false
+CR018,Sensitive categories,Union membership,false
+CR019,Political limits,Micro-targeting below district,false
+CR020,Political limits,Issue ads disclosure,Contextual only
+CR021,Political limits,Blackout 48h,false
+CR022,Political limits,Foreign sponsor,false
+CR023,Political limits,Lowest unit rate,Contextual only
+CR024,Political limits,Record retention,Contextual only

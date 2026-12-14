@@ -85,4 +85,27 @@ private class ViewPricingServiceTest {
         request.discountPct = 0;
         return request;
     }
+    @IsTest
+    static void rateCardOfferAndProposalTotalsComeFromApex() {
+        ViewPricingService.LineRequest offer = new ViewPricingService.LineRequest();
+        offer.productCode = 'ADS_CTV_Impressions';
+        offer.impressions = 2000000;
+        offer.offeredUnitPrice = 36.12;
+        ViewPricingService.LineRequest ctv = new ViewPricingService.LineRequest();
+        ctv.productCode = 'CTV';
+        ctv.quantity = 1000;
+        ViewPricingService.LineRequest takeover = new ViewPricingService.LineRequest();
+        takeover.productCode = 'Homepage Takeover';
+        takeover.quantity = 3;
+        takeover.priorLinesTotal = 42000;
+        List<ViewPricingService.LineResult> res = ViewPricingService.priceLines(
+            new List<ViewPricingService.LineRequest>{ offer, ctv, takeover }
+        );
+        System.assertEquals('accept', res[0].decision);
+        System.assertEquals(36.12, res[0].netUnitPrice);
+        System.assertEquals(72240, res[0].lineTotal);
+        System.assertEquals(42000, res[1].lineTotal);
+        System.assertEquals(30000, res[2].lineTotal);
+        System.assertEquals(72000, res[2].grandTotal);
+    }
 }

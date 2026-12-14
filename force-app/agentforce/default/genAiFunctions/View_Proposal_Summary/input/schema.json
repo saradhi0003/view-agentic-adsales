@@ -1,0 +1,19 @@
+{
+  "required": [
+    "Input:Quote"
+  ],
+  "unevaluatedProperties": false,
+  "properties": {
+    "Input:Quote": {
+      "title": "Quote",
+      "description": "The quote to summarise.",
+      "lightning:isPII": false,
+      "copilotAction:isUserInput": false,
+      "lightning:type": "lightning__recordInfoType",
+      "lightning:sObjectInfo": {
+        "apiName": "Quote"
+      }
+    }
+  },
+  "lightning:type": "lightning__objectType"
+}

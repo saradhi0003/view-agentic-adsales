@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Logical_Table__c</fullName>
+    <description>Logical engine table name from data360/view-ingestion-api.yaml, for example view_delivery_log. Leave blank to use the record developer name.</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Logical Table</label>
+    <length>80</length>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

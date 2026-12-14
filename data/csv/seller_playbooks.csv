@@ -1,0 +1,6 @@
+Is_Template__c,User__c,Role__c,Style__c,Opening_Discount_Pct__c,Max_Concession_Per_Round_Pct__c,Max_Discount_Pct__c,Walk_Away_CPM__c,Walk_Away_Product__c,Tone__c,Preferred_Bundles__c,Notes__c,Active__c
+true,,Seller,Closer,0,2,10,37.80,ADS_CTV_Impressions,"Direct and confident. Anchor at list, small fast concessions, ask for the close every round.",Homepage Takeover,Style template,true
+true,,Seller,Consultative,5,3,14,35.70,ADS_CTV_Impressions,"Curious and value-led. Ask about goals first, trade any concession for scope (longer flight, more formats).",CTV Always-On Bundle; Measurement Add-on,Style template,true
+true,,Seller,Relationship,8,4,14,34.50,ADS_CTV_Impressions,"Warm and long-term. Protect the relationship, offer add-ons and renewal value before price.",Brand Safety Add-on; Newsletter Sponsorship,Style template,true
+false,005fj00000UlZ4HAAV,Seller,Consultative,5,3,14,35.70,ADS_CTV_Impressions,"Value-led and friendly; lead with the CTV Always-On bundle and measurement.",CTV Always-On Bundle; Measurement Add-on,Raghu's seller playbook (demo),true
+false,005fj00000UlZ4HAAV,CSM,Relationship,0,2,10,37.80,ADS_CTV_Impressions,"Supportive and proactive; renewals and make-goods before discounts.",Brand Lift Study,Raghu's CSM playbook (demo),true

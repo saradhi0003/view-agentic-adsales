@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 NS = {"md": "http://soap.sforce.com/2006/04/metadata"}
-PACKAGES = [ROOT / "force-app" / "main", ROOT / "force-app" / "cpq", ROOT / "force-app" / "agentforce"]
+PACKAGES = [ROOT / "force-app" / "main", ROOT / "force-app" / "cpq", ROOT / "force-app" / "agentforce", ROOT / "force-app" / "rc"]
 
 
 def local(tag: str) -> str:
@@ -45,6 +45,12 @@ def main() -> int:
         if kind == "CustomObject":
             api = path.parent.name
             objects[api] = path
+            if api.endswith("__mdt"):
+                # Custom metadata types: the org rejects deploymentStatus, sharingModel and nameField.
+                for required in ("label", "pluralLabel"):
+                    if not text(root, required):
+                        errors.append(f"{relative} missing {required}")
+                continue
             for required in ("deploymentStatus", "label", "pluralLabel", "sharingModel"):
                 if not text(root, required):
                     errors.append(f"{relative} missing {required}")

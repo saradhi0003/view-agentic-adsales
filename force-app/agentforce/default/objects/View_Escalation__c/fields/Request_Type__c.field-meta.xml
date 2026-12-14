@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Request_Type__c</fullName>
+    <description>Why the Buyer Desk handed this to a person.</description>
+    <label>Request Type</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Below floor</fullName>
+                <default>false</default>
+                <label>Below floor</label>
+            </value>
+            <value>
+                <fullName>Off rate card</fullName>
+                <default>false</default>
+                <label>Off rate card</label>
+            </value>
+            <value>
+                <fullName>Custom package</fullName>
+                <default>false</default>
+                <label>Custom package</label>
+            </value>
+            <value>
+                <fullName>Delivery complaint</fullName>
+                <default>false</default>
+                <label>Delivery complaint</label>
+            </value>
+            <value>
+                <fullName>Creative complaint</fullName>
+                <default>false</default>
+                <label>Creative complaint</label>
+            </value>
+            <value>
+                <fullName>Asked for a person</fullName>
+                <default>false</default>
+                <label>Asked for a person</label>
+            </value>
+            <value>
+                <fullName>Other</fullName>
+                <default>false</default>
+                <label>Other</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
