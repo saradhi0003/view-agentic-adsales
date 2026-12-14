@@ -9,7 +9,7 @@ description: Use when someone asks the View seller desk for rates, a price quote
 - View connector (MCP):
   - `ask_view_seller`: the buyer-facing seller desk. Use when the signed-in user is acting as a buyer.
   - `ask_view_sales_assistant`: internal View team questions about pricing, deal desk and quotes.
-- Atlassian connector (internal users only): Confluence "Negotiation Rules", "Rate Card", "Custom Packages" under "View Company Knowledge".
+- Atlassian connector (internal users only): Confluence "Negotiation and Counter-Offer Rules", "Rate Card and List Pricing", "Custom Packages and Seller Hand-off" under "View Company Knowledge".
 
 ## Steps
 1. Decide who is asking. If `ask_view_seller` is the tool available and the user is a buyer, use `ask_view_seller`. If the user is internal, use `ask_view_sales_assistant`.

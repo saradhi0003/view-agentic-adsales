@@ -3,12 +3,14 @@
 // - Buyers (buyer_users -> buyer_orgs -> buyer_accounts): tool ask_view_seller -> Agentforce agent View_Buyer_Desk, with the
 //   buyer's type and allowed Salesforce Account Ids as session variables.
 // - Internal View team (public.team_users, persona seller | sales_manager | ops | finance | executive): tool
-//   ask_view_sales_assistant -> View_Sales_Assistant, with a one-line persona prefix on every message (no variables).
-// One sign-in may hold both identities and then sees both tools.
+//   ask_view_sales_assistant -> View_Sales_Assistant, with a one-line persona prefix on every message (no variables), and
+//   ask_view_metrics -> read-only Data 360 metrics, scoped by persona (lib/metrics.js).
+// One sign-in may hold both identities and then sees all of them.
 // Stateless: client ids, auth codes and tokens are HMAC-signed JWTs. Env: PUBLIC_BASE, JWT_SECRET, SUPABASE_URL,
 // SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY, SF_DOMAIN, SF_CLIENT_ID, SF_CLIENT_SECRET, SF_AGENT_ID (View_Buyer_Desk),
 // SF_SALES_AGENT_ID (View_Sales_Assistant), VIEW_CONNECTOR_KEY, GMAIL_SMTP_USER, GMAIL_APP_PASSWORD.
 import crypto from 'node:crypto';
+import { METRICS_TOOL, askViewMetrics } from '../lib/metrics.js';
 
 const API = 'https://api.salesforce.com/einstein/ai-agent/v1';
 const PROTOCOL = '2025-06-18';
@@ -384,10 +386,17 @@ const SALES_TOOL = {
     required: ['message'],
   },
 };
-// Each tool: who may hold it, how to call it, and the label used in error text.
+// Each tool: who may hold it, how to call it, and the label used in error text. A `query` tool takes structured
+// arguments and returns data; the others take a message and return an agent reply.
 const TOOLS = [
   { def: SELLER_TOOL, holds: (who) => !!who.buyer, call: askViewSeller, label: 'Seller desk', ready: () => true },
   { def: SALES_TOOL, holds: (who) => !!who.team, call: askViewSalesAssistant, label: 'Sales assistant', ready: () => !!process.env.SF_SALES_AGENT_ID },
+  {
+    def: METRICS_TOOL,
+    holds: (who) => !!who.team,
+    query: (args, who) => askViewMetrics(args, who, { domain: process.env.SF_DOMAIN, getToken: sfToken }),
+    label: 'Metrics',
+  },
 ];
 const toolsFor = (who) => TOOLS.filter((t) => t.holds(who));
 function instructionsFor(who) {
@@ -395,6 +404,7 @@ function instructionsFor(who) {
   for (const t of toolsFor(who)) {
     if (t.def === SELLER_TOOL) lines.push('Use ask_view_seller to talk to the View seller desk as a buyer. Agencies: name the client.');
     if (t.def === SALES_TOOL) lines.push('Use ask_view_sales_assistant for internal View questions (accounts, pacing, invoices, makegoods, forecasts, deal desk, pricing).');
+    if (t.def === METRICS_TOOL) lines.push('Use ask_view_metrics for exact numbers: booked revenue, pacing, overdue AR, sell-through, effective CPM.');
   }
   if (!lines.length) return 'No tools are available for this sign-in.';
   return lines.join(' ') + ' Keep passing session_id.';
@@ -420,6 +430,14 @@ async function rpc(msg, who) {
       if (!t) return { jsonrpc: '2.0', id, error: { code: -32602, message: 'Unknown tool' } };
       if (!t.holds(who)) return { jsonrpc: '2.0', id, error: { code: -32602, message: 'Not allowed for this sign-in' } };
       const a = params.arguments || {};
+      if (t.query) {
+        try {
+          const out = await t.query(a, who);
+          return ok({ content: [{ type: 'text', text: JSON.stringify(out) }], structuredContent: out });
+        } catch (e) {
+          return ok({ content: [{ type: 'text', text: t.label + ' error: ' + e.message }], isError: true });
+        }
+      }
       if (!a.message) return ok({ content: [{ type: 'text', text: 'message is required' }], isError: true });
       if (!t.ready()) return ok({ content: [{ type: 'text', text: t.label + ' not configured' }], isError: true });
       try {
