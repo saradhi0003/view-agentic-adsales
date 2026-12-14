@@ -1,0 +1,633 @@
+openapi: 3.0.3
+info:
+  title: ViewAdDelivery
+  version: 1.2.0
+  description: >
+    Ingestion API schema for the fictional View ad business.
+    Upload this file when you create the Ingestion API connector.
+    Primary keys are set in the data stream UI: delivery_id, bid_id, and record_id for the P0 engine feeds.
+    Impression and bid logs stay out of core CRM.
+paths: {}
+components:
+  schemas:
+    delivery_daily:
+      type: object
+      description: One day of delivery for one flight.
+      properties:
+        delivery_id:
+          type: string
+          description: Primary key. Flight key plus the delivery date.
+        flight_id:
+          type: string
+        ad_server_line_item_id:
+          type: string
+        order_id:
+          type: string
+        product_code:
+          type: string
+        delivery_date:
+          type: string
+          format: date-time
+        impressions:
+          type: integer
+        clicks:
+          type: integer
+        completed_views:
+          type: integer
+        viewable_impressions:
+          type: integer
+        spend:
+          type: number
+      required:
+        - delivery_id
+        - flight_id
+        - delivery_date
+        - impressions
+        - spend
+    bid_logs:
+      type: object
+      description: One bid from the DSP mock.
+      properties:
+        bid_id:
+          type: string
+          description: Primary key.
+        deal_id:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        dsp:
+          type: string
+        ssp:
+          type: string
+        bid_cpm:
+          type: number
+        floor_cpm:
+          type: number
+        won:
+          type: string
+        clearing_cpm:
+          type: string
+        placement:
+          type: string
+      required:
+        - bid_id
+        - deal_id
+        - timestamp
+        - bid_cpm
+        - floor_cpm
+        - won
+
+    # ---- P0 engine feeds (data/csv/engine). record_id is built by scripts/data360/ingest.py from the key columns. ----
+    view_placement:
+      type: object
+      description: "Inventory placement (CTV, app, web). Key: PlacementId."
+      properties:
+        record_id:
+          type: string
+          description: Primary key.
+        PlacementId:
+          type: string
+        Surface:
+          type: string
+        Format:
+          type: string
+        Language:
+          type: string
+      required:
+        - record_id
+        - PlacementId
+    view_avail_forecast:
+      type: object
+      description: "Forward avails per placement, daypart and day (120 days). Key: PlacementId + Daypart + Date."
+      properties:
+        record_id:
+          type: string
+          description: Primary key.
+        PlacementId:
+          type: string
+        Daypart:
+          type: string
+        Date:
+          type: string
+          format: date
+        ForecastImps:
+          type: integer
+        Booked:
+          type: integer
+        Held:
+          type: integer
+      required:
+        - record_id
+        - PlacementId
+        - Daypart
+        - Date
+    view_segment:
+      type: object
+      description: "Audience segment definition. First-party only; no person-level data. Key: SegmentId."
+      properties:
+        record_id:
+          type: string
+          description: Primary key.
+        SegmentId:
+          type: string
+        Definition:
+          type: string
+        ConsentBasis:
+          type: string
+      required:
+        - record_id
+        - SegmentId
+    view_segment_size:
+      type: object
+      description: "Daily audience segment size. Key: SegmentId + Date."
+      properties:
+        record_id:
+          type: string
+          description: Primary key.
+        SegmentId:
+          type: string
+        Date:
+          type: string
+          format: date
+        Size:
+          type: integer
+      required:
+        - record_id
+        - SegmentId
+        - Date
+    view_delivery_log:
+      type: object
+      description: "Daily delivery per line item: expected vs delivered. Key: LineKey + Date."
+      properties:
+        record_id:
+          type: string
+          description: Primary key.
+        LineKey:
+          type: string
+        Date:
+          type: string
+          format: date
+        Expected:
+          type: integer
+        Delivered:
+          type: integer
+        Completion:
+          type: number
+        AvgFrequency:
+          type: number
+      required:
+        - record_id
+        - LineKey
+        - Date
+    view_measurement:
+      type: object
+      description: "Weekly third-party measurement vs first-party impressions. Key: LineKey + Week + Vendor."
+      properties:
+        record_id:
+          type: string
+          description: Primary key.
+        LineKey:
+          type: string
+        Week:
+          type: string
+          format: date
+        Vendor:
+          type: string
+        FirstPartyImps:
+          type: integer
+        ThirdPartyImps:
+          type: integer
+        GapPct:
+          type: number
+        Viewability:
+          type: number
+      required:
+        - record_id
+        - LineKey
+        - Week
+        - Vendor
+    view_conversion:
+      type: object
+      description: "Daily aggregated conversions per campaign. No person-level events. Key: CampaignKey + Date + ConversionType."
+      properties:
+        record_id:
+          type: string
+          description: Primary key.
+        CampaignKey:
+          type: string
+        Date:
+          type: string
+          format: date
+        ConversionType:
+          type: string
+        Count:
+          type: integer
+        AttributedRevenue:
+          type: number
+      required:
+        - record_id
+        - CampaignKey
+        - Date
+        - ConversionType
+    view_consent_rule:
+      type: object
+      description: "Consent policy rule (CCPA, COPPA, sensitive categories, political limits). Key: RuleId."
+      properties:
+        record_id:
+          type: string
+          description: Primary key.
+        RuleId:
+          type: string
+        Regime:
+          type: string
+        Category:
+          type: string
+        Allowed:
+          type: string
+      required:
+        - record_id
+        - RuleId
+    view_brand_safety_rule:
+      type: object
+      description: "Brand safety rule by category and tier. Key: RuleId."
+      properties:
+        record_id:
+          type: string
+          description: Primary key.
+        RuleId:
+          type: string
+        Category:
+          type: string
+        Tier:
+          type: integer
+        Action:
+          type: string
+      required:
+        - record_id
+        - RuleId
+    view_event:
+      type: object
+      description: "Event calendar (elections, budget day, cricket, festivals, awards). Key: EventId."
+      properties:
+        record_id:
+          type: string
+          description: Primary key.
+        EventId:
+          type: string
+        Date:
+          type: string
+          format: date
+        Name:
+          type: string
+        Type:
+          type: string
+        ExpectedLift:
+          type: number
+      required:
+        - record_id
+        - EventId
+    view_decision_log:
+      type: object
+      description: "Historical agent decisions (mock backfill of Agent_Run_Log__c shape). Key: DecisionId."
+      properties:
+        record_id:
+          type: string
+          description: Primary key.
+        DecisionId:
+          type: string
+        Agent:
+          type: string
+        Topic:
+          type: string
+        DecisionType:
+          type: string
+        Context:
+          type: string
+        Action:
+          type: string
+        Outcome:
+          type: string
+        OutcomeValue:
+          type: number
+        PlaybookVersion:
+          type: string
+        Backend:
+          type: string
+        Shadow:
+          type: string
+        Timestamp:
+          type: string
+          format: date-time
+      required:
+        - record_id
+        - DecisionId
+    view_playbook_stat:
+      type: object
+      description: "Playbook statistic seed; a weekly calculated insight replaces it after P0. Key: Agent + Segment + Rule."
+      properties:
+        record_id:
+          type: string
+          description: Primary key.
+        Agent:
+          type: string
+        Segment:
+          type: string
+        Rule:
+          type: string
+        Lift:
+          type: number
+        Samples:
+          type: integer
+      required:
+        - record_id
+        - Agent
+        - Segment
+        - Rule
+    view_forecast_snapshot:
+      type: object
+      description: "Weekly forecast snapshot per rep. Key: Week + RepKey."
+      properties:
+        record_id:
+          type: string
+          description: Primary key.
+        Week:
+          type: string
+          format: date
+        RepKey:
+          type: string
+        Commit:
+          type: number
+        BestCase:
+          type: number
+        Actual:
+          type: number
+      required:
+        - record_id
+        - Week
+        - RepKey
+    commitment:
+      type: object
+      description: "Engine table view_engine.commitment (moved out of view-rc). Key: record_id."
+      properties:
+        record_id:
+          type: string
+          description: Primary key.
+        view_key:
+          type: string
+        account_key:
+          type: string
+        insertion_order_key:
+          type: string
+        commit_amount:
+          type: number
+        period:
+          type: string
+        attainment_pct:
+          type: number
+        last_modified:
+          type: string
+          format: date-time
+          description: Record modified datetime.
+      required:
+        - record_id
+    creative:
+      type: object
+      description: "Engine table view_engine.creative (moved out of view-rc). Key: record_id."
+      properties:
+        record_id:
+          type: string
+          description: Primary key.
+        view_key:
+          type: string
+        flight_key:
+          type: string
+        language:
+          type: string
+        length_sec:
+          type: integer
+        spec_status:
+          type: string
+        approval_status:
+          type: string
+        last_modified:
+          type: string
+          format: date-time
+          description: Record modified datetime.
+      required:
+        - record_id
+    political_record:
+      type: object
+      description: "Engine table view_engine.political_record (moved out of view-rc). Key: record_id."
+      properties:
+        record_id:
+          type: string
+          description: Primary key.
+        view_key:
+          type: string
+        insertion_order_key:
+          type: string
+        sponsor_type:
+          type: string
+        window:
+          type: string
+        disclosure:
+          type: string
+        rate_check:
+          type: string
+        status:
+          type: string
+        last_modified:
+          type: string
+          format: date-time
+          description: Record modified datetime.
+      required:
+        - record_id
+    credit_memo:
+      type: object
+      description: "Engine table view_engine.credit_memo (moved out of view-rc). Key: record_id."
+      properties:
+        record_id:
+          type: string
+          description: Primary key.
+        view_key:
+          type: string
+        invoice_key:
+          type: string
+        reason:
+          type: string
+        amount:
+          type: number
+        last_modified:
+          type: string
+          format: date-time
+          description: Record modified datetime.
+      required:
+        - record_id
+    makegood:
+      type: object
+      description: "Engine table view_engine.makegood (moved out of view-rc). Key: record_id."
+      properties:
+        record_id:
+          type: string
+          description: Primary key.
+        view_key:
+          type: string
+        flight_key:
+          type: string
+        shortfall_imps:
+          type: integer
+        remedy:
+          type: string
+        status:
+          type: string
+        last_modified:
+          type: string
+          format: date-time
+          description: Record modified datetime.
+      required:
+        - record_id
+    revshare_terms:
+      type: object
+      description: "Engine table view_engine.revshare_terms (moved out of view-rc). Key: record_id."
+      properties:
+        record_id:
+          type: string
+          description: Primary key.
+        view_key:
+          type: string
+        partner_key:
+          type: string
+        share_pct:
+          type: number
+        basis:
+          type: string
+        settle_day:
+          type: integer
+        last_modified:
+          type: string
+          format: date-time
+          description: Record modified datetime.
+      required:
+        - record_id
+    revshare_settlement:
+      type: object
+      description: "Engine table view_engine.revshare_settlement (moved out of view-rc). Key: record_id."
+      properties:
+        record_id:
+          type: string
+          description: Primary key.
+        view_key:
+          type: string
+        partner_key:
+          type: string
+        month:
+          type: string
+        revenue:
+          type: number
+        payable:
+          type: number
+        status:
+          type: string
+        last_modified:
+          type: string
+          format: date-time
+          description: Record modified datetime.
+      required:
+        - record_id
+    quota:
+      type: object
+      description: "Engine table view_engine.quota (moved out of view-rc). Key: record_id."
+      properties:
+        record_id:
+          type: string
+          description: Primary key.
+        view_key:
+          type: string
+        kind:
+          type: string
+        rep_key:
+          type: string
+        rep_name:
+          type: string
+        quarter:
+          type: string
+        quota:
+          type: number
+        territory:
+          type: string
+        last_modified:
+          type: string
+          format: date-time
+          description: Record modified datetime.
+      required:
+        - record_id
+    invoice:
+      type: object
+      description: "Engine table view_engine.invoice (moved out of view-rc). Key: record_id."
+      properties:
+        record_id:
+          type: string
+          description: Primary key.
+        view_key:
+          type: string
+        insertion_order_key:
+          type: string
+        bill_to_account_key:
+          type: string
+        erp_invoice_id:
+          type: string
+        invoice_date:
+          type: string
+          format: date
+        due_date:
+          type: string
+          format: date
+        amount:
+          type: number
+        gross:
+          type: number
+        commission:
+          type: number
+        net_due:
+          type: number
+        disputed:
+          type: boolean
+        billing_basis:
+          type: string
+        status:
+          type: string
+        rev_rec_method:
+          type: string
+        last_modified:
+          type: string
+          format: date-time
+          description: Record modified datetime.
+      required:
+        - record_id
+    payment:
+      type: object
+      description: "Engine table view_engine.payment (moved out of view-rc). Key: record_id."
+      properties:
+        record_id:
+          type: string
+          description: Primary key.
+        view_key:
+          type: string
+        invoice_key:
+          type: string
+        payment_date:
+          type: string
+          format: date
+        amount:
+          type: number
+        method:
+          type: string
+        days_late:
+          type: integer
+        last_modified:
+          type: string
+          format: date-time
+          description: Record modified datetime.
+      required:
+        - record_id

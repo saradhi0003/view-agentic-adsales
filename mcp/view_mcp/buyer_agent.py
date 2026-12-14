@@ -52,6 +52,7 @@ async def negotiate() -> dict:
             listed = await session.list_tools()
             names = sorted(tool.name for tool in listed.tools)
             expected = [
+                "ask_view",
                 "check_avails",
                 "draft_quote",
                 "get_pacing",

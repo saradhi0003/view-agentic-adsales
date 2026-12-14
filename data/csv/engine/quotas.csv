@@ -1,0 +1,55 @@
+QuotaKey,Kind,RepKey,RepName,Quarter,Quota,Territory
+QT-U001-2026Q1,Quota,U001,Maya Chen,2026-Q1,400000,Hyderabad Metro
+QT-U001-2026Q2,Quota,U001,Maya Chen,2026-Q2,500000,Hyderabad Metro
+QT-U001-2026Q3,Quota,U001,Maya Chen,2026-Q3,400000,Hyderabad Metro
+QT-U001-2026Q4,Quota,U001,Maya Chen,2026-Q4,500000,Hyderabad Metro
+QT-U002-2026Q1,Quota,U002,Leo Ortiz,2026-Q1,750000,Andhra Coast
+QT-U002-2026Q2,Quota,U002,Leo Ortiz,2026-Q2,400000,Andhra Coast
+QT-U002-2026Q3,Quota,U002,Leo Ortiz,2026-Q3,400000,Andhra Coast
+QT-U002-2026Q4,Quota,U002,Leo Ortiz,2026-Q4,900000,Andhra Coast
+QT-U003-2026Q1,Quota,U003,Priya Nair,2026-Q1,400000,Telangana North
+QT-U003-2026Q2,Quota,U003,Priya Nair,2026-Q2,750000,Telangana North
+QT-U003-2026Q3,Quota,U003,Priya Nair,2026-Q3,400000,Telangana North
+QT-U003-2026Q4,Quota,U003,Priya Nair,2026-Q4,400000,Telangana North
+QT-U004-2026Q1,Quota,U004,Sam Walker,2026-Q1,500000,National Agencies
+QT-U004-2026Q2,Quota,U004,Sam Walker,2026-Q2,900000,National Agencies
+QT-U004-2026Q3,Quota,U004,Sam Walker,2026-Q3,750000,National Agencies
+QT-U004-2026Q4,Quota,U004,Sam Walker,2026-Q4,750000,National Agencies
+QT-R005-2026Q1,Quota,R005,Arjun Rao,2026-Q1,600000,Programmatic
+QT-R005-2026Q2,Quota,R005,Arjun Rao,2026-Q2,750000,Programmatic
+QT-R005-2026Q3,Quota,R005,Arjun Rao,2026-Q3,900000,Programmatic
+QT-R005-2026Q4,Quota,R005,Arjun Rao,2026-Q4,750000,Programmatic
+QT-R006-2026Q1,Quota,R006,Meera Iyer,2026-Q1,750000,Political & Gov
+QT-R006-2026Q2,Quota,R006,Meera Iyer,2026-Q2,900000,Political & Gov
+QT-R006-2026Q3,Quota,R006,Meera Iyer,2026-Q3,400000,Political & Gov
+QT-R006-2026Q4,Quota,R006,Meera Iyer,2026-Q4,500000,Political & Gov
+QT-R007-2026Q1,Quota,R007,Kiran Reddy,2026-Q1,600000,Hyderabad Metro
+QT-R007-2026Q2,Quota,R007,Kiran Reddy,2026-Q2,900000,Hyderabad Metro
+QT-R007-2026Q3,Quota,R007,Kiran Reddy,2026-Q3,500000,Hyderabad Metro
+QT-R007-2026Q4,Quota,R007,Kiran Reddy,2026-Q4,400000,Hyderabad Metro
+QT-R008-2026Q1,Quota,R008,Sana Qureshi,2026-Q1,750000,Andhra Coast
+QT-R008-2026Q2,Quota,R008,Sana Qureshi,2026-Q2,500000,Andhra Coast
+QT-R008-2026Q3,Quota,R008,Sana Qureshi,2026-Q3,900000,Andhra Coast
+QT-R008-2026Q4,Quota,R008,Sana Qureshi,2026-Q4,500000,Andhra Coast
+QT-R009-2026Q1,Quota,R009,Vikram Shetty,2026-Q1,600000,Telangana North
+QT-R009-2026Q2,Quota,R009,Vikram Shetty,2026-Q2,900000,Telangana North
+QT-R009-2026Q3,Quota,R009,Vikram Shetty,2026-Q3,500000,Telangana North
+QT-R009-2026Q4,Quota,R009,Vikram Shetty,2026-Q4,600000,Telangana North
+QT-R010-2026Q1,Quota,R010,Divya Menon,2026-Q1,600000,National Agencies
+QT-R010-2026Q2,Quota,R010,Divya Menon,2026-Q2,750000,National Agencies
+QT-R010-2026Q3,Quota,R010,Divya Menon,2026-Q3,600000,National Agencies
+QT-R010-2026Q4,Quota,R010,Divya Menon,2026-Q4,900000,National Agencies
+QT-R011-2026Q1,Quota,R011,Rahul Varma,2026-Q1,400000,Programmatic
+QT-R011-2026Q2,Quota,R011,Rahul Varma,2026-Q2,900000,Programmatic
+QT-R011-2026Q3,Quota,R011,Rahul Varma,2026-Q3,600000,Programmatic
+QT-R011-2026Q4,Quota,R011,Rahul Varma,2026-Q4,750000,Programmatic
+QT-R012-2026Q1,Quota,R012,Anika Das,2026-Q1,600000,Political & Gov
+QT-R012-2026Q2,Quota,R012,Anika Das,2026-Q2,750000,Political & Gov
+QT-R012-2026Q3,Quota,R012,Anika Das,2026-Q3,400000,Political & Gov
+QT-R012-2026Q4,Quota,R012,Anika Das,2026-Q4,750000,Political & Gov
+TR-Hyderabad_Metro,Territory,,,,,Hyderabad Metro
+TR-Andhra_Coast,Territory,,,,,Andhra Coast
+TR-Telangana_North,Territory,,,,,Telangana North
+TR-National_Agencies,Territory,,,,,National Agencies
+TR-Programmatic,Territory,,,,,Programmatic
+TR-Political_and_Gov,Territory,,,,,Political & Gov

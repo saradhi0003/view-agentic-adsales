@@ -1,0 +1,15 @@
+ProductCode,Name,Format,Surface,Unit,Language,MapsToProductCode,Spec
+VW_CTV_PREROLL,CTV pre-roll :15/:30,CTV,CTV,impression,English,ADS_CTV_Impressions,Example spec v1
+VW_CTV_MIDROLL,CTV mid-roll :30,CTV,CTV,impression,English,ADS_CTV_Impressions,Example spec v1
+VW_CTV_TELUGU,CTV Telugu originals pre-roll,CTV,CTV,impression,Telugu,ADS_CTV_Impressions,Example spec v1
+VW_CTV_PAUSE,CTV pause ad,CTV,CTV,impression,Bilingual,ADS_CTV_Impressions,Example spec v1
+VW_APP_DISPLAY,In-app display 320x50/300x250,Display,App,impression,Bilingual,ADS_Display_Impressions,Example spec v1
+VW_APP_VIDEO,In-app rewarded video,Video,App,impression,Bilingual,ADS_Video_Impressions,Example spec v1
+VW_APP_INSTALL,In-app install campaign,Display,App,install,Bilingual,ADS_Display_Impressions,Example spec v1
+VW_WEB_DISPLAY,Web display standard IAB,Display,Web,impression,English,ADS_Display_Impressions,Example spec v1
+VW_WEB_NATIVE,Web native article,Native,Web,click,English,ADS_Native_Impressions,Example spec v1
+VW_WEB_LEADGEN,Web lead-gen native,Native,Web,lead,Telugu,ADS_Native_Impressions,Example spec v1
+VW_WEB_VIDEO,Web outstream video,Video,Web,impression,English,ADS_Video_Impressions,Example spec v1
+VW_PODCAST,Podcast audio insertion,Audio,Other,impression,Telugu,ADS_Podcast_Audio_Impressions,Example spec v1
+VW_SPON_HOMEPAGE,Homepage takeover (per day),Sponsorship,Web,day,Bilingual,ADS_Homepage_Takeover,Example spec v1
+VW_SPON_NEWSLETTER,Newsletter sponsorship (per send),Sponsorship,Web,send,Bilingual,ADS_Newsletter_Sponsorship,Example spec v1

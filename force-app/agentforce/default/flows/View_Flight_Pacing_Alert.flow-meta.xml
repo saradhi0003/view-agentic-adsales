@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>64.0</apiVersion>
+    <description>Data 360-triggered: when the View Flight Pacing calculated insight shows pacing below 90% (delivered / goal, a ratio), opens a make-good Case and a follow-up Task for the CSM.</description>
+    <environments>Default</environments>
+    <formulas>
+        <name>DetailText</name>
+        <dataType>String</dataType>
+        <expression>"Flight " &amp; {!$Record.flight_id__c} &amp; " is pacing at " &amp; TEXT(ROUND({!$Record.pacing_pct__c} * 100, 1)) &amp; "% of its goal impressions (delivered " &amp; TEXT({!$Record.delivered_impressions__c}) &amp; "). Review for a make-good."</expression>
+    </formulas>
+    <interviewLabel>View Flight Pacing Alert {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>View Flight Pacing Alert</label>
+    <processType>AutoLaunchedFlow</processType>
+    <recordCreates>
+        <name>Create_MakeGood_Case</name>
+        <label>Create Make-Good Case</label>
+        <locationX>176</locationX>
+        <locationY>323</locationY>
+        <connector><targetReference>Create_CSM_Task</targetReference></connector>
+        <inputAssignments><field>Subject</field><value><stringValue>Make-good: flight under-pacing</stringValue></value></inputAssignments>
+        <inputAssignments><field>Description</field><value><elementReference>DetailText</elementReference></value></inputAssignments>
+        <inputAssignments><field>Status</field><value><stringValue>New</stringValue></value></inputAssignments>
+        <inputAssignments><field>Priority</field><value><stringValue>High</stringValue></value></inputAssignments>
+        <inputAssignments><field>Origin</field><value><stringValue>Web</stringValue></value></inputAssignments>
+        <inputAssignments><field>RecordTypeId</field><value><stringValue>012g5000001IhU9AAK</stringValue></value></inputAssignments>
+        <object>Case</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <recordCreates>
+        <name>Create_CSM_Task</name>
+        <label>Create CSM Task</label>
+        <locationX>176</locationX>
+        <locationY>431</locationY>
+        <inputAssignments><field>Subject</field><value><stringValue>Review under-pacing flight and make-good</stringValue></value></inputAssignments>
+        <inputAssignments><field>Description</field><value><elementReference>DetailText</elementReference></value></inputAssignments>
+        <inputAssignments><field>WhatId</field><value><elementReference>Create_MakeGood_Case</elementReference></value></inputAssignments>
+        <inputAssignments><field>Status</field><value><stringValue>Not Started</stringValue></value></inputAssignments>
+        <inputAssignments><field>Priority</field><value><stringValue>High</stringValue></value></inputAssignments>
+        <object>Task</object>
+    </recordCreates>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector><targetReference>Create_MakeGood_Case</targetReference></connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>pacing_pct__c</field>
+            <operator>LessThan</operator>
+            <value><numberValue>0.9</numberValue></value>
+        </filters>
+        <object>View_Flight_Pacing__cio</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>DataCloudDataChange</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>

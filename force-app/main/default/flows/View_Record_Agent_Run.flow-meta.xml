@@ -89,8 +89,8 @@
                 <elementReference>ViewKey</elementReference>
             </value>
         </inputAssignments>
+        <assignRecordIdToReference>recordId</assignRecordIdToReference>
         <object>Agent_Run_Log__c</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordCreates>
     <start>
         <locationX>50</locationX>
@@ -170,5 +170,12 @@
         <isCollection>false</isCollection>
         <isInput>true</isInput>
         <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>recordId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
     </variables>
 </Flow>

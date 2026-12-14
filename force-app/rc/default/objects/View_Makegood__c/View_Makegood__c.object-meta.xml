@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <description>Makegood for an under-delivered line: shortfall and remedy (in-kind or credit).</description>
+    <enableActivities>false</enableActivities>
+    <enableHistory>false</enableHistory>
+    <enableReports>true</enableReports>
+    <enableSearch>true</enableSearch>
+    <externalSharingModel>Private</externalSharingModel>
+    <label>View Makegood</label>
+    <nameField>
+        <displayFormat>MKG-{000000}</displayFormat>
+        <label>View Makegood Number</label>
+        <type>AutoNumber</type>
+    </nameField>
+    <pluralLabel>View Makegoods</pluralLabel>
+    <sharingModel>ReadWrite</sharingModel>
+</CustomObject>

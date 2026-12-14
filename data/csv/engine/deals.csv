@@ -1,0 +1,58 @@
+DealKey,Type,OrderKey,Floor,PartnerSSP,Guaranteed,Source
+DL001,PG,,26,Pixel Exchange,true,existing
+DL002,PMP,,22,Pixel Exchange,false,existing
+DL003,PMP,,18,Pixel Exchange,false,existing
+DL004,PMP,,14,Pixel Exchange,false,existing
+DL005,PMP,,18,Pixel Exchange,false,existing
+DL006,PG,,28,Pixel Exchange,true,existing
+DL007,PG,,28,Pixel Exchange,true,existing
+DL008,PMP,,14,Pixel Exchange,false,existing
+DL009,PMP,,14,Pixel Exchange,false,existing
+DL010,PG,,30,Pixel Exchange,true,existing
+DL011,PG,,28,Pixel Exchange,true,existing
+DL012,PG,,30,Pixel Exchange,true,existing
+DL013,PG,IO010,28,Pixel Exchange,true,engine
+DL014,PG,IO013,32,Pixel Exchange,true,engine
+DL015,PG,IO044,30,Pixel Exchange,true,engine
+DL016,PG,IO047,28,Pixel Exchange,true,engine
+DL017,PG,IO051,32,Pixel Exchange,true,engine
+DL018,PG,IO057,30,Pixel Exchange,true,engine
+DL019,PG,IO059,32,Pixel Exchange,true,engine
+DL020,PG,IO081,30,Pixel Exchange,true,engine
+DL021,PG,IO086,32,Bidwise SSP Connect,true,engine
+DL022,PG,IO089,30,Bidwise SSP Connect,true,engine
+DL023,PG,IO092,26,Pixel Exchange,true,engine
+DL024,PG,IO093,30,Pixel Exchange,true,engine
+DL025,PG,IO100,30,Pixel Exchange,true,engine
+DL026,PG,IO113,30,Pixel Exchange,true,engine
+DL027,PG,IO123,26,Pixel Exchange,true,engine
+DL028,PG,IO139,32,Pixel Exchange,true,engine
+DL029,PG,IO158,28,Bidwise SSP Connect,true,engine
+DL030,PG,IO171,28,Bidwise SSP Connect,true,engine
+DL031,PG,IO186,30,Bidwise SSP Connect,true,engine
+DL032,PG,IO194,28,Pixel Exchange,true,engine
+DL033,PG,IO212,26,Bidwise SSP Connect,true,engine
+DL034,PMP,IO014,14,Pixel Exchange,false,engine
+DL035,PMP,IO020,14,Pixel Exchange,false,engine
+DL036,PMP,IO061,14,Bidwise SSP Connect,false,engine
+DL037,PMP,IO087,14,Bidwise SSP Connect,false,engine
+DL038,PMP,IO096,22,Pixel Exchange,false,engine
+DL039,PMP,IO098,16,Bidwise SSP Connect,false,engine
+DL040,PMP,IO115,18,Pixel Exchange,false,engine
+DL041,PMP,IO117,16,Pixel Exchange,false,engine
+DL042,PMP,IO136,14,Bidwise SSP Connect,false,engine
+DL043,PMP,IO137,14,Pixel Exchange,false,engine
+DL044,PMP,IO149,16,Bidwise SSP Connect,false,engine
+DL045,PMP,IO156,14,Bidwise SSP Connect,false,engine
+DL046,PMP,IO161,14,Pixel Exchange,false,engine
+DL047,PMP,IO184,16,Pixel Exchange,false,engine
+DL048,PMP,IO193,16,Pixel Exchange,false,engine
+DL049,PMP,IO203,16,Pixel Exchange,false,engine
+DL050,PMP,IO205,18,Pixel Exchange,false,engine
+DL051,PMP,IO206,14,Bidwise SSP Connect,false,engine
+DL052,PMP,IO213,22,Pixel Exchange,false,engine
+DL053,PMP,IO234,22,Bidwise SSP Connect,false,engine
+DL054,PMP,IO235,18,Pixel Exchange,false,engine
+DL055,PMP,IO240,16,Pixel Exchange,false,engine
+DL056,PMP,IO251,18,Pixel Exchange,false,engine
+DL057,PMP,IO255,22,Pixel Exchange,false,engine

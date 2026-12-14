@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <description>One buyer escalation from View_Buyer_Desk to a View seller or CSM: what the buyer asked for, who was notified in Slack, and the reply that came back. Lives only in view-af. No CRM or engine record is copied here.</description>
+    <enableActivities>false</enableActivities>
+    <enableBulkApi>true</enableBulkApi>
+    <enableHistory>false</enableHistory>
+    <enableReports>true</enableReports>
+    <enableSearch>true</enableSearch>
+    <label>View Escalation</label>
+    <nameField>
+        <displayFormat>ESC-{000000}</displayFormat>
+        <label>View Escalation Number</label>
+        <type>AutoNumber</type>
+    </nameField>
+    <pluralLabel>View Escalations</pluralLabel>
+    <sharingModel>ReadWrite</sharingModel>
+    <visibility>Public</visibility>
+</CustomObject>

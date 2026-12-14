@@ -1,0 +1,37 @@
+PlacementId,Surface,Format,Language
+PL-CTV-01,CTV,Pre-roll,Telugu-first
+PL-CTV-02,CTV,Mid-roll,Telugu-first
+PL-CTV-03,CTV,Pause,English
+PL-CTV-04,CTV,Pre-roll,English
+PL-CTV-05,CTV,Mid-roll,English
+PL-CTV-06,CTV,Pause,English
+PL-CTV-07,CTV,Pre-roll,English
+PL-CTV-08,CTV,Mid-roll,Bilingual
+PL-CTV-09,CTV,Pause,Bilingual
+PL-CTV-10,CTV,Pre-roll,English
+PL-CTV-11,CTV,Mid-roll,English
+PL-CTV-12,CTV,Pause,English
+PL-APP-01,App,Banner,Telugu-first
+PL-APP-02,App,Interstitial,Bilingual
+PL-APP-03,App,Rewarded video,English
+PL-APP-04,App,Banner,English
+PL-APP-05,App,Interstitial,Bilingual
+PL-APP-06,App,Rewarded video,English
+PL-APP-07,App,Banner,English
+PL-APP-08,App,Interstitial,English
+PL-APP-09,App,Rewarded video,English
+PL-APP-10,App,Banner,Bilingual
+PL-APP-11,App,Interstitial,English
+PL-APP-12,App,Rewarded video,English
+PL-WEB-01,Web,Display,Telugu-first
+PL-WEB-02,Web,Native,English
+PL-WEB-03,Web,Outstream video,Bilingual
+PL-WEB-04,Web,Display,Bilingual
+PL-WEB-05,Web,Native,Bilingual
+PL-WEB-06,Web,Outstream video,Bilingual
+PL-WEB-07,Web,Display,English
+PL-WEB-08,Web,Native,English
+PL-WEB-09,Web,Outstream video,Bilingual
+PL-WEB-10,Web,Display,Bilingual
+PL-WEB-11,Web,Native,English
+PL-WEB-12,Web,Outstream video,Bilingual
