@@ -36,3 +36,12 @@ Open the published site in a private window as a guest, fill the pre-chat form, 
 
 ## Report
 PR link, site URL, live-check results, which steps were metadata vs clicks, blockers.
+
+## ADDENDUM (Raghu, Dec 14): authenticated buyers as Experience Cloud users
+Buyers are Contacts under their Account (e.g. Bluepeak) with an **Experience Cloud external user** (External Identity license preferred; Customer Community if External Identity isn't available). This is NOT an internal Salesforce license.
+- Enable login on the "View Buyers" site for that profile (self-registration off; users created by an admin).
+- Create ONE test buyer user only: a Contact under the Bluepeak account, email ramaraju.saradhi@gmail.com (the existing Bluepeak buyer). Check available license counts first (`sf data query -q "SELECT Name, TotalLicenses, UsedLicenses FROM UserLicense"`); if none are free, stop this part and report it.
+- Logged-in chat: pass the running user's ContactId/AccountId to View_Buyer_Desk and set `Verified = true`; buyer-specific actions (their pacing, invoices, quotes) are filtered to that Account only. Guest chat stays `Verified = false` (list prices, quotes under floor rules, escalation).
+- Sharing: external users see only their own Account's records (sharing sets / external OWD Private).
+- Live check adds: log in as the test buyer and ask for "my campaign pacing" -> only Bluepeak data; as guest the same question -> asked to log in or escalated.
+- Include license prerequisites and the user-creation steps in docs/EXPERIENCE-CLOUD-BUYER-SETUP.md.
