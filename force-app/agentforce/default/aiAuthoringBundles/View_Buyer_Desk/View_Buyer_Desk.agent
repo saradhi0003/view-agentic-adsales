@@ -25,6 +25,9 @@ variables:
     EndUserLanguage: linked string
         source: @MessagingSession.EndUserLanguage
         description: "Messaging session language"
+    SessionAllowedAccounts: linked string
+        source: @MessagingSession.View_Allowed_Accounts__c
+        description: "Accounts set server side by the Enhanced Chat routing flow (Website Guest for unverified chats). Never set by the buyer."
     VerifiedCustomerId: mutable string
           description: "Verified customer id"
     BuyerType: mutable string = ""
@@ -44,6 +47,9 @@ language:
 start_agent agent_router:
     label: "Agent Router"
     description: "Route buyer requests"
+    before_reasoning:
+        if @variables.AllowedAccounts == "" and @variables.SessionAllowedAccounts != "":
+            set @variables.AllowedAccounts = @variables.SessionAllowedAccounts
     reasoning:
         instructions: ->
             | Pick buyer_desk for anything about rates, prices, proposals, offers, impressions, CTV, homepage takeovers, availability, payment terms or deals, AND for anything the desk may have to hand to a person: a delivery or pacing complaint, a creative complaint, a custom package that is not on the rate card, a buyer who will not take the price they were offered, a buyer who asks for a human, a seller, a call or an email, or a buyer chasing an answer to an earlier request. Those all belong to buyer_desk, which escalates them. Only clearly unrelated talk goes to off_topic.
