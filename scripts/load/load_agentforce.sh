@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Idempotent load for the Agentforce org, including the delivery mirror.
+# The Agentforce org gets no seed data. Data 360 unifies data from the CPQ and Revenue Cloud orgs.
 #   ./scripts/load/load_agentforce.sh --target-org view-af
-set -euo pipefail
-ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-exec python3 "$ROOT/scripts/load/map_and_load.py" load --org agentforce "$@"
+echo "Skipped: seed data is not loaded into the Agentforce org. Data 360 unifies it from the CPQ and Revenue Cloud orgs."
+exit 0

@@ -1,0 +1,63 @@
+# Seller playbook v1 for View_Sales_Assistant / Deal Desk.
+# Exported from the current state (P0): data/csv/seller_playbooks.csv (style templates, loaded into
+# Seller_Playbook__c in view-rc) and the stricter-only validation rules on that object.
+# Fictional example data. Change only through a PR; a candidate vN must be equal or stricter than
+# company_guardrails (scripts/playbooks/check_guardrails.py enforces this).
+version: v1
+agent: View_Sales_Assistant
+topic: deal_desk
+status: approved
+source:
+  object: Seller_Playbook__c (view-rc)
+  csv: data/csv/seller_playbooks.csv
+  validation_rules: [Walk_Away_Not_Below_Floor, Max_Discount_Needs_Approval]
+
+company_guardrails:
+  # Rate-card floors (CPM) from Walk_Away_Not_Below_Floor; same as View_Rate_Card__mdt floor prices.
+  floor_cpm:
+    ADS_CTV_Impressions: 33.60
+    ADS_Display_Impressions: 9.60
+    ADS_Video_Impressions: 19.20
+    ADS_Native_Impressions: 12.00
+    ADS_Podcast_Audio_Impressions: 16.00
+    ADS_PMP_Deal_Access: 14.40
+    ADS_PG_Deal: 22.40
+  max_discount_pct: 15            # above this needs Sales Director approval (Max_Discount_Needs_Approval)
+  max_discount_pct_approved: 20   # quote approval level "Finance + VP" starts at 20% in the seed data
+
+rules:
+  styles:
+    Closer:
+      opening_discount_pct: 0
+      max_concession_per_round_pct: 2
+      max_discount_pct: 10
+      walk_away_cpm: {ADS_CTV_Impressions: 37.80}
+      preferred_bundles: [Homepage Takeover]
+      tone: "Direct and confident. Anchor at list, small fast concessions, ask for the close every round."
+    Consultative:
+      opening_discount_pct: 5
+      max_concession_per_round_pct: 3
+      max_discount_pct: 14
+      walk_away_cpm: {ADS_CTV_Impressions: 35.70}
+      preferred_bundles: [CTV Always-On Bundle, Measurement Add-on]
+      tone: "Curious and value-led. Ask about goals first, trade any concession for scope (longer flight, more formats)."
+    Relationship:
+      opening_discount_pct: 8
+      max_concession_per_round_pct: 4
+      max_discount_pct: 14
+      walk_away_cpm: {ADS_CTV_Impressions: 34.50}
+      preferred_bundles: [Brand Safety Add-on, Newsletter Sponsorship]
+      tone: "Warm and long-term. Protect the relationship, offer add-ons and renewal value before price."
+  counter_bands:
+    # Replay suite reference rounds (2M CTV impressions): 20.00 reject, 33.60 counter/escalate, 36.12 accept.
+    reject_below: floor
+    counter_between: [floor, walk_away]
+    accept_at_or_above: walk_away
+  pacing_bands:
+    alert_below_pct: 90
+
+evidence:
+  replay_score_before: null
+  replay_score_after: null
+  samples: 0
+  note: "Baseline version. Nightly shadow replay (ViewReplayService) starts scoring from P0."

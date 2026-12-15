@@ -1,0 +1,31 @@
+MemoKey,InvoiceKey,Reason,Amount
+CMO001,INV0322,Delivery discrepancy,4780.69
+CMO002,INV0270,Makegood credit,3353.22
+CMO003,INV0397,Delivery discrepancy,4559.13
+CMO004,INV0155,Makegood credit,8351.55
+CMO005,INV0060,Makegood credit,4536.7
+CMO006,INV0385,Delivery discrepancy,2504.62
+CMO007,INV0223,Delivery discrepancy,7917.77
+CMO008,INV0067,Delivery discrepancy,2519.4
+CMO009,INV0383,Makegood credit,8091.86
+CMO010,INV0243,Delivery discrepancy,4503.61
+CMO011,INV0082,Delivery discrepancy,2696.31
+CMO012,INV0435,Delivery discrepancy,3173.19
+CMO013,INV0225,Makegood credit,8276.93
+CMO014,INV0406,Delivery discrepancy,2912.77
+CMO015,INV0286,Other,5780.82
+CMO016,INV0178,Delivery discrepancy,987.12
+CMO017,INV0369,Delivery discrepancy,4351.6
+CMO018,INV0307,Other,2808.54
+CMO019,INV0263,Makegood credit,2817.82
+CMO020,INV0437,Delivery discrepancy,4039.88
+CMO021,INV0372,Makegood credit,7247.65
+CMO022,INV0100,Makegood credit,4351.12
+CMO023,INV0237,Delivery discrepancy,3133.83
+CMO024,INV0278,Makegood credit,4631.02
+CMO025,INV0302,Delivery discrepancy,1400.59
+CMO026,INV0396,Delivery discrepancy,14999.08
+CMO027,INV0417,Other,10409.0
+CMO028,INV0110,Other,2933.23
+CMO029,INV0434,Delivery discrepancy,1921.47
+CMO030,INV0256,Other,2916.54

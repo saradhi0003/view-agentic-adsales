@@ -1,0 +1,121 @@
+Agent,Segment,Rule,Lift,Samples
+View_Sales_Assistant,Agency,Opening discount band,0.03,361
+View_Sales_Assistant,Agency,Counter step,0.018,383
+View_Sales_Assistant,Agency,Walk-away floor,-0.024,306
+View_Ops_Agent,Agency,Pacing alert threshold,0.039,508
+View_Ops_Agent,Agency,Makegood remedy,0.057,243
+View_Ops_Agent,Agency,Dispute auto-credit cap,-0.029,188
+View_Ops_Agent,Agency,Hold release days,0.017,209
+View_Ops_Agent,Agency,Forecast commit haircut,-0.012,538
+View_Ops_Agent,Agency,Creative resubmit nudge,0.035,302
+View_Ops_Agent,Agency,Disclosure check timing,-0.071,518
+View_Sales_Assistant,Direct,Opening discount band,0.01,33
+View_Sales_Assistant,Direct,Counter step,0.039,128
+View_Sales_Assistant,Direct,Walk-away floor,-0.006,42
+View_Ops_Agent,Direct,Pacing alert threshold,-0.004,319
+View_Ops_Agent,Direct,Makegood remedy,-0.013,348
+View_Ops_Agent,Direct,Dispute auto-credit cap,0.011,461
+View_Ops_Agent,Direct,Hold release days,-0.058,207
+View_Ops_Agent,Direct,Forecast commit haircut,0.017,306
+View_Ops_Agent,Direct,Creative resubmit nudge,0.049,289
+View_Ops_Agent,Direct,Disclosure check timing,0.028,66
+View_Sales_Assistant,Political,Opening discount band,0.045,497
+View_Sales_Assistant,Political,Counter step,0.021,100
+View_Sales_Assistant,Political,Walk-away floor,0.006,81
+View_Ops_Agent,Political,Pacing alert threshold,0.03,272
+View_Ops_Agent,Political,Makegood remedy,-0.015,340
+View_Ops_Agent,Political,Dispute auto-credit cap,0.041,75
+View_Ops_Agent,Political,Hold release days,0.056,555
+View_Ops_Agent,Political,Forecast commit haircut,0.006,376
+View_Ops_Agent,Political,Creative resubmit nudge,-0.013,577
+View_Ops_Agent,Political,Disclosure check timing,-0.009,346
+View_Sales_Assistant,Programmatic,Opening discount band,0.006,268
+View_Sales_Assistant,Programmatic,Counter step,-0.007,413
+View_Sales_Assistant,Programmatic,Walk-away floor,0.037,491
+View_Ops_Agent,Programmatic,Pacing alert threshold,0.054,306
+View_Ops_Agent,Programmatic,Makegood remedy,-0.014,95
+View_Ops_Agent,Programmatic,Dispute auto-credit cap,0.002,450
+View_Ops_Agent,Programmatic,Hold release days,-0.015,42
+View_Ops_Agent,Programmatic,Forecast commit haircut,0.024,187
+View_Ops_Agent,Programmatic,Creative resubmit nudge,0.027,121
+View_Ops_Agent,Programmatic,Disclosure check timing,0.0,296
+View_Sales_Assistant,Upfront,Opening discount band,0.051,123
+View_Sales_Assistant,Upfront,Counter step,0.073,524
+View_Sales_Assistant,Upfront,Walk-away floor,0.066,486
+View_Ops_Agent,Upfront,Pacing alert threshold,0.001,269
+View_Ops_Agent,Upfront,Makegood remedy,-0.025,37
+View_Ops_Agent,Upfront,Dispute auto-credit cap,-0.006,214
+View_Ops_Agent,Upfront,Hold release days,-0.025,440
+View_Ops_Agent,Upfront,Forecast commit haircut,-0.028,30
+View_Ops_Agent,Upfront,Creative resubmit nudge,0.004,77
+View_Ops_Agent,Upfront,Disclosure check timing,0.033,497
+View_Sales_Assistant,Telugu-first,Opening discount band,0.026,154
+View_Sales_Assistant,Telugu-first,Counter step,0.06,389
+View_Sales_Assistant,Telugu-first,Walk-away floor,0.106,337
+View_Ops_Agent,Telugu-first,Pacing alert threshold,-0.024,417
+View_Ops_Agent,Telugu-first,Makegood remedy,-0.006,36
+View_Ops_Agent,Telugu-first,Dispute auto-credit cap,0.104,351
+View_Ops_Agent,Telugu-first,Hold release days,-0.006,240
+View_Ops_Agent,Telugu-first,Forecast commit haircut,0.03,591
+View_Ops_Agent,Telugu-first,Creative resubmit nudge,0.068,414
+View_Ops_Agent,Telugu-first,Disclosure check timing,0.022,420
+View_Sales_Assistant,CTV,Opening discount band,0.025,188
+View_Sales_Assistant,CTV,Counter step,-0.052,102
+View_Sales_Assistant,CTV,Walk-away floor,0.021,319
+View_Ops_Agent,CTV,Pacing alert threshold,0.043,333
+View_Ops_Agent,CTV,Makegood remedy,0.043,280
+View_Ops_Agent,CTV,Dispute auto-credit cap,0.073,35
+View_Ops_Agent,CTV,Hold release days,0.062,459
+View_Ops_Agent,CTV,Forecast commit haircut,0.036,571
+View_Ops_Agent,CTV,Creative resubmit nudge,0.057,553
+View_Ops_Agent,CTV,Disclosure check timing,-0.018,253
+View_Sales_Assistant,Web,Opening discount band,-0.009,223
+View_Sales_Assistant,Web,Counter step,0.078,409
+View_Sales_Assistant,Web,Walk-away floor,0.057,43
+View_Ops_Agent,Web,Pacing alert threshold,0.012,244
+View_Ops_Agent,Web,Makegood remedy,0.074,463
+View_Ops_Agent,Web,Dispute auto-credit cap,0.073,242
+View_Ops_Agent,Web,Hold release days,0.048,105
+View_Ops_Agent,Web,Forecast commit haircut,-0.024,221
+View_Ops_Agent,Web,Creative resubmit nudge,0.101,220
+View_Ops_Agent,Web,Disclosure check timing,-0.015,413
+View_Sales_Assistant,App,Opening discount band,-0.039,386
+View_Sales_Assistant,App,Counter step,0.075,235
+View_Sales_Assistant,App,Walk-away floor,0.028,464
+View_Ops_Agent,App,Pacing alert threshold,0.025,222
+View_Ops_Agent,App,Makegood remedy,0.016,387
+View_Ops_Agent,App,Dispute auto-credit cap,0.059,473
+View_Ops_Agent,App,Hold release days,-0.056,194
+View_Ops_Agent,App,Forecast commit haircut,0.002,249
+View_Ops_Agent,App,Creative resubmit nudge,0.031,376
+View_Ops_Agent,App,Disclosure check timing,0.006,267
+View_Sales_Assistant,Small advertiser,Opening discount band,0.076,579
+View_Sales_Assistant,Small advertiser,Counter step,0.067,489
+View_Sales_Assistant,Small advertiser,Walk-away floor,0.092,445
+View_Ops_Agent,Small advertiser,Pacing alert threshold,-0.01,135
+View_Ops_Agent,Small advertiser,Makegood remedy,0.04,517
+View_Ops_Agent,Small advertiser,Dispute auto-credit cap,-0.005,299
+View_Ops_Agent,Small advertiser,Hold release days,0.049,243
+View_Ops_Agent,Small advertiser,Forecast commit haircut,-0.013,41
+View_Ops_Agent,Small advertiser,Creative resubmit nudge,0.002,445
+View_Ops_Agent,Small advertiser,Disclosure check timing,0.051,234
+View_Sales_Assistant,Large advertiser,Opening discount band,0.03,263
+View_Sales_Assistant,Large advertiser,Counter step,0.06,322
+View_Sales_Assistant,Large advertiser,Walk-away floor,-0.027,578
+View_Ops_Agent,Large advertiser,Pacing alert threshold,-0.01,593
+View_Ops_Agent,Large advertiser,Makegood remedy,0.115,44
+View_Ops_Agent,Large advertiser,Dispute auto-credit cap,-0.003,34
+View_Ops_Agent,Large advertiser,Hold release days,-0.069,140
+View_Ops_Agent,Large advertiser,Forecast commit haircut,0.054,131
+View_Ops_Agent,Large advertiser,Creative resubmit nudge,0.121,106
+View_Ops_Agent,Large advertiser,Disclosure check timing,0.007,468
+View_Sales_Assistant,New logo,Opening discount band,0.058,62
+View_Sales_Assistant,New logo,Counter step,0.012,527
+View_Sales_Assistant,New logo,Walk-away floor,-0.002,144
+View_Ops_Agent,New logo,Pacing alert threshold,0.031,54
+View_Ops_Agent,New logo,Makegood remedy,0.043,356
+View_Ops_Agent,New logo,Dispute auto-credit cap,0.007,296
+View_Ops_Agent,New logo,Hold release days,-0.005,88
+View_Ops_Agent,New logo,Forecast commit haircut,-0.07,571
+View_Ops_Agent,New logo,Creative resubmit nudge,0.019,186
+View_Ops_Agent,New logo,Disclosure check timing,0.037,91

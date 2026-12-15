@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Walk_Away_Product__c</fullName>
+    <label>Walk-Away Product</label>
+    <required>false</required>
+    <type>Picklist</type>
+    <valueSet><restricted>true</restricted><valueSetDefinition><sorted>false</sorted><value><fullName>ADS_CTV_Impressions</fullName><default>true</default><label>ADS_CTV_Impressions</label></value><value><fullName>ADS_Display_Impressions</fullName><default>false</default><label>ADS_Display_Impressions</label></value><value><fullName>ADS_Video_Impressions</fullName><default>false</default><label>ADS_Video_Impressions</label></value><value><fullName>ADS_Native_Impressions</fullName><default>false</default><label>ADS_Native_Impressions</label></value><value><fullName>ADS_Podcast_Audio_Impressions</fullName><default>false</default><label>ADS_Podcast_Audio_Impressions</label></value><value><fullName>ADS_PMP_Deal_Access</fullName><default>false</default><label>ADS_PMP_Deal_Access</label></value><value><fullName>ADS_PG_Deal</fullName><default>false</default><label>ADS_PG_Deal</label></value></valueSetDefinition></valueSet>
+</CustomField>

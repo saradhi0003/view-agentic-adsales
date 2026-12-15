@@ -10,3 +10,5 @@ uv run pytest
 ```
 
 `VIEW_BACKEND=local` reads `data/csv` and needs no Salesforce org. `VIEW_BACKEND=salesforce` uses the variables in the repo `.env.example`.
+
+The `ask_view` tool answers buyer-safe free-form questions (public list CPM, flight pacing, Net 30). It never returns floor CPM or internal playbooks.

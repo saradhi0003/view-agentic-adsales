@@ -77,6 +77,47 @@ class ViewService:
         }
         return self._call("negotiate_deal", payload, lambda: self._negotiate(payload))
 
+    def ask_view(self, question: str, buyer_name: str | None = None, flight_key: str | None = None) -> dict:
+        """Buyer-safe free-form answers (list prices, pacing, terms) without floors or internal data."""
+        payload = {"question": question, "buyer_name": buyer_name, "flight_key": flight_key}
+        return self._call("ask_view", payload, lambda: self._ask_view(question, buyer_name, flight_key))
+
+    def _ask_view(self, question: str, buyer_name: str | None, flight_key: str | None) -> dict:
+        q = (question or "").lower()
+        lines: list[str] = []
+        hits: list[str] = []
+        if "payment" in q or "net 30" in q or "invoice" in q:
+            lines.append("Invoice payment terms are Net 30 from the invoice date.")
+        if "rate" in q or "list" in q or "cpm" in q:
+            product = self.backend.get_product("ADS_CTV_Impressions")
+            if product:
+                lines.append(
+                    f"CTV public list is {money_str(product.list_price)} {product.unit}. "
+                    "Internal floor and negotiation limits are not disclosed to buyers."
+                )
+            else:
+                hits.append("unknown_product")
+        if flight_key or "pacing" in q or "pace" in q:
+            fk = flight_key or "FL0001"
+            pacing = self._pacing(fk)
+            if pacing.get("ok"):
+                lines.append(
+                    f"Flight {fk} pace {pacing.get('pace_label')}: delivered "
+                    f"{pacing.get('delivered_impressions')} impressions, spend {pacing.get('delivered_spend')}."
+                )
+        if "avail" in q:
+            lines.append(
+                "Availability is a directional forecast; connect Supabase avails_forecast or check_avails for dates."
+            )
+        if not lines:
+            lines.append("Ask about your delivery, invoices, public list CPM, or availability.")
+        return {
+            "ok": True,
+            "buyer_safe": True,
+            "answer": " ".join(lines),
+            "guardrail_hits": hits,
+        }
+
     def log_agent_run(
         self,
         agent: str,

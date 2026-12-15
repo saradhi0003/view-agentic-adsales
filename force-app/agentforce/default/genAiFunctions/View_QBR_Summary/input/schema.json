@@ -1,0 +1,19 @@
+{
+  "required": [
+    "Input:Account"
+  ],
+  "unevaluatedProperties": false,
+  "properties": {
+    "Input:Account": {
+      "title": "Account",
+      "description": "The account to summarise.",
+      "lightning:isPII": false,
+      "copilotAction:isUserInput": false,
+      "lightning:type": "lightning__recordInfoType",
+      "lightning:sObjectInfo": {
+        "apiName": "Account"
+      }
+    }
+  },
+  "lightning:type": "lightning__objectType"
+}

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Walk_Away_Not_Below_Floor</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(NOT(ISBLANK(Walk_Away_CPM__c)), Walk_Away_CPM__c &lt; CASE(TEXT(Walk_Away_Product__c), "ADS_CTV_Impressions", 33.60, "ADS_Display_Impressions", 9.60, "ADS_Video_Impressions", 19.20, "ADS_Native_Impressions", 12.00, "ADS_Podcast_Audio_Impressions", 16.00, "ADS_PMP_Deal_Access", 14.40, "ADS_PG_Deal", 22.40, 0))</errorConditionFormula>
+    <errorDisplayField>Walk_Away_CPM__c</errorDisplayField>
+    <errorMessage>Walk-away CPM can't be below the rate-card floor for that product (CTV floor is $33.60).</errorMessage>
+</ValidationRule>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenAiPromptTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <activeVersionIdentifier>6D5fzwipt+iFsVe4JlIgH+OWwK227BNpmkxmWou9Ud4=_1</activeVersionIdentifier>
+    <description>Summarises an account for a quarterly business review.</description>
+    <developerName>View_QBR_Summary</developerName>
+    <masterLabel>View QBR Summary</masterLabel>
+    <templateVersions>
+        <content>Write a quarterly business review summary for a View customer success manager. Use only the facts below and do not invent metrics.
+
+Account: {!$Input:Account.Name}
+Type: {!$Input:Account.Type}
+Industry: {!$Input:Account.Industry}
+Billing city: {!$Input:Account.BillingCity}
+Description: {!$Input:Account.Description}
+
+Structure: account snapshot, three talking points for delivery and pacing, one renewal or upsell suggestion, and a note that pacing and spend figures come from Data 360 and should be checked before the meeting. Keep it under 180 words.</content>
+        <inputs>
+            <apiName>Account</apiName>
+            <definition>SOBJECT://Account</definition>
+            <masterLabel>Account</masterLabel>
+            <referenceName>Input:Account</referenceName>
+            <required>true</required>
+        </inputs>
+        <primaryModel>sfdc_ai__DefaultGPT4OmniMini</primaryModel>
+        <status>Published</status>
+        <versionIdentifier>6D5fzwipt+iFsVe4JlIgH+OWwK227BNpmkxmWou9Ud4=_1</versionIdentifier>
+    </templateVersions>
+    <type>einstein_gpt__flex</type>
+    <visibility>Global</visibility>
+</GenAiPromptTemplate>

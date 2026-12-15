@@ -1,0 +1,49 @@
+SegmentId,Definition,ConsentBasis
+SEG001,"Cricket fans, age band 18-24",First-party consent
+SEG002,"Telugu cinema, age band 18-24",First-party consent
+SEG003,"Auto intenders, age band 18-24",Contextual only
+SEG004,"Home buyers, age band 18-24",First-party consent
+SEG005,"Foodies, age band 18-24",First-party consent
+SEG006,"Travel planners, age band 18-24",First-party consent
+SEG007,"Gamers, age band 18-24",First-party consent
+SEG008,"Students, age band 18-24",Contextual only
+SEG009,"Small business owners, age band 18-24",First-party consent
+SEG010,"Parents, age band 18-24",First-party consent
+SEG011,"Fitness, age band 18-24",First-party consent
+SEG012,"Tech early adopters, age band 18-24",Contextual only
+SEG013,"Cricket fans, age band 25-34",First-party consent
+SEG014,"Telugu cinema, age band 25-34",Contextual only
+SEG015,"Auto intenders, age band 25-34",First-party consent
+SEG016,"Home buyers, age band 25-34",First-party consent
+SEG017,"Foodies, age band 25-34",First-party consent
+SEG018,"Travel planners, age band 25-34",Contextual only
+SEG019,"Gamers, age band 25-34",Contextual only
+SEG020,"Students, age band 25-34",Contextual only
+SEG021,"Small business owners, age band 25-34",Contextual only
+SEG022,"Parents, age band 25-34",First-party consent
+SEG023,"Fitness, age band 25-34",Contextual only
+SEG024,"Tech early adopters, age band 25-34",First-party consent
+SEG025,"Cricket fans, age band 35-44",First-party consent
+SEG026,"Telugu cinema, age band 35-44",First-party consent
+SEG027,"Auto intenders, age band 35-44",First-party consent
+SEG028,"Home buyers, age band 35-44",Contextual only
+SEG029,"Foodies, age band 35-44",First-party consent
+SEG030,"Travel planners, age band 35-44",Contextual only
+SEG031,"Gamers, age band 35-44",First-party consent
+SEG032,"Students, age band 35-44",First-party consent
+SEG033,"Small business owners, age band 35-44",First-party consent
+SEG034,"Parents, age band 35-44",First-party consent
+SEG035,"Fitness, age band 35-44",Contextual only
+SEG036,"Tech early adopters, age band 35-44",Contextual only
+SEG037,"Cricket fans, age band 45+",Contextual only
+SEG038,"Telugu cinema, age band 45+",Contextual only
+SEG039,"Auto intenders, age band 45+",Contextual only
+SEG040,"Home buyers, age band 45+",First-party consent
+SEG041,"Foodies, age band 45+",First-party consent
+SEG042,"Travel planners, age band 45+",First-party consent
+SEG043,"Gamers, age band 45+",First-party consent
+SEG044,"Students, age band 45+",First-party consent
+SEG045,"Small business owners, age band 45+",First-party consent
+SEG046,"Parents, age band 45+",First-party consent
+SEG047,"Fitness, age band 45+",Contextual only
+SEG048,"Tech early adopters, age band 45+",Contextual only

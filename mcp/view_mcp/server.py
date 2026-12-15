@@ -82,6 +82,19 @@ def build_server(service: ViewService | None = None) -> FastMCP:
         )
 
     @mcp.tool()
+    def ask_view(
+        question: str,
+        buyer_name: str | None = None,
+        flight_key: str | None = None,
+    ) -> dict:
+        """Ask View a free-form buyer-safe question.
+
+        Returns public list pricing, your flight pacing/delivery, payment terms, and
+        avails guidance. Never includes floor CPM, margins, or other buyers' data.
+        """
+        return service.ask_view(question, buyer_name, flight_key)
+
+    @mcp.tool()
     def negotiate_deal(
         product_code: str,
         proposed_cpm: str,

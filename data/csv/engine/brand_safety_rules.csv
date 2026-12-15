@@ -1,0 +1,31 @@
+RuleId,Category,Tier,Action
+BS001,Violence,1,Block
+BS002,Adult,1,Block
+BS003,Hate speech,1,Block
+BS004,Drugs,1,Block
+BS005,Alcohol,1,Block
+BS006,Gambling,1,Block
+BS007,Tragedy news,1,Block
+BS008,Politics,1,Block
+BS009,Religion,1,Block
+BS010,Crime,1,Block
+BS011,Violence,2,Review
+BS012,Adult,2,Review
+BS013,Hate speech,2,Review
+BS014,Drugs,2,Review
+BS015,Alcohol,2,Review
+BS016,Gambling,2,Review
+BS017,Tragedy news,2,Review
+BS018,Politics,2,Review
+BS019,Religion,2,Review
+BS020,Crime,2,Review
+BS021,Violence,3,Allow with adjacency check
+BS022,Adult,3,Allow with adjacency check
+BS023,Hate speech,3,Allow with adjacency check
+BS024,Drugs,3,Allow with adjacency check
+BS025,Alcohol,3,Allow with adjacency check
+BS026,Gambling,4,Allow with adjacency check
+BS027,Tragedy news,4,Allow with adjacency check
+BS028,Politics,4,Allow with adjacency check
+BS029,Religion,4,Allow with adjacency check
+BS030,Crime,4,Allow with adjacency check

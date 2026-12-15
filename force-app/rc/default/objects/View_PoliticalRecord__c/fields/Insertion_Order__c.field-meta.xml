@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Insertion_Order__c</fullName>
+    <label>Order</label>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <referenceTo>Insertion_Order__c</referenceTo>
+    <relationshipLabel>View Political Records</relationshipLabel>
+    <relationshipName>View_Political_Records</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

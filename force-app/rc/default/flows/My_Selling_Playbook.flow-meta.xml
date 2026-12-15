@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>64.0</apiVersion>
+    <choices><name>ch_Seller</name><choiceText>Seller</choiceText><dataType>String</dataType><value><stringValue>Seller</stringValue></value></choices>
+    <choices><name>ch_CSM</name><choiceText>CSM</choiceText><dataType>String</dataType><value><stringValue>CSM</stringValue></value></choices>
+    <choices><name>ch_Closer</name><choiceText>Closer: anchor high, small fast steps, push to close</choiceText><dataType>String</dataType><value><stringValue>Closer</stringValue></value></choices>
+    <choices><name>ch_Consultative</name><choiceText>Consultative: value first, trade concessions for scope</choiceText><dataType>String</dataType><value><stringValue>Consultative</stringValue></value></choices>
+    <choices><name>ch_Relationship</name><choiceText>Relationship: long-term, flexible, bundle add-ons</choiceText><dataType>String</dataType><value><stringValue>Relationship</stringValue></value></choices>
+    <decisions>
+        <name>Has_Mine</name>
+        <label>Has Mine</label>
+        <locationX>176</locationX>
+        <locationY>650</locationY>
+        <defaultConnector><targetReference>Create_Mine</targetReference></defaultConnector>
+        <defaultConnectorLabel>New</defaultConnectorLabel>
+        <rules>
+            <name>Exists</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions><leftValueReference>Get_Mine.Id</leftValueReference><operator>IsNull</operator><rightValue><booleanValue>false</booleanValue></rightValue></conditions>
+            <connector><targetReference>Update_Mine</targetReference></connector>
+            <label>Exists</label>
+        </rules>
+    </decisions>
+    <description>Lets a seller or CSM pick a style and tune their own playbook. Prefills from their current playbook or the style template.</description>
+    <environments>Default</environments>
+    <formulas>
+        <name>Def_Opening_Discount_Pct</name>
+        <dataType>Number</dataType>
+        <expression>IF(NOT(ISBLANK({!Get_Mine.Id})), {!Get_Mine.Opening_Discount_Pct__c}, {!Get_Template.Opening_Discount_Pct__c})</expression>
+        <scale>2</scale>
+    </formulas>
+    <formulas>
+        <name>Def_Max_Concession_Per_Round_Pct</name>
+        <dataType>Number</dataType>
+        <expression>IF(NOT(ISBLANK({!Get_Mine.Id})), {!Get_Mine.Max_Concession_Per_Round_Pct__c}, {!Get_Template.Max_Concession_Per_Round_Pct__c})</expression>
+        <scale>2</scale>
+    </formulas>
+    <formulas>
+        <name>Def_Max_Discount_Pct</name>
+        <dataType>Number</dataType>
+        <expression>IF(NOT(ISBLANK({!Get_Mine.Id})), {!Get_Mine.Max_Discount_Pct__c}, {!Get_Template.Max_Discount_Pct__c})</expression>
+        <scale>2</scale>
+    </formulas>
+    <formulas>
+        <name>Def_Walk_Away_CPM</name>
+        <dataType>Number</dataType>
+        <expression>IF(NOT(ISBLANK({!Get_Mine.Id})), {!Get_Mine.Walk_Away_CPM__c}, {!Get_Template.Walk_Away_CPM__c})</expression>
+        <scale>2</scale>
+    </formulas>
+    <formulas>
+        <name>Def_Preferred_Bundles</name>
+        <dataType>String</dataType>
+        <expression>IF(NOT(ISBLANK({!Get_Mine.Id})), {!Get_Mine.Preferred_Bundles__c}, {!Get_Template.Preferred_Bundles__c})</expression>
+    </formulas>
+    <formulas>
+        <name>Def_Tone</name>
+        <dataType>String</dataType>
+        <expression>IF(NOT(ISBLANK({!Get_Mine.Id})), {!Get_Mine.Tone__c}, {!Get_Template.Tone__c})</expression>
+    </formulas>
+    <interviewLabel>My Selling Playbook {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>My Selling Playbook</label>
+    <processType>Flow</processType>
+    <recordCreates>
+        <name>Create_Mine</name>
+        <label>Create Mine</label>
+        <locationX>300</locationX>
+        <locationY>760</locationY>
+        <connector><targetReference>Done</targetReference></connector>
+        <inputAssignments><field>User__c</field><value><elementReference>$User.Id</elementReference></value></inputAssignments>
+        <inputAssignments><field>Role__c</field><value><elementReference>Pick_Role</elementReference></value></inputAssignments>
+        <inputAssignments><field>Style__c</field><value><elementReference>Pick_Style</elementReference></value></inputAssignments>
+        <inputAssignments><field>Active__c</field><value><booleanValue>true</booleanValue></value></inputAssignments>
+        <inputAssignments><field>Opening_Discount_Pct__c</field><value><elementReference>In_Opening_Discount_Pct</elementReference></value></inputAssignments>
+        <inputAssignments><field>Max_Concession_Per_Round_Pct__c</field><value><elementReference>In_Max_Concession_Per_Round_Pct</elementReference></value></inputAssignments>
+        <inputAssignments><field>Max_Discount_Pct__c</field><value><elementReference>In_Max_Discount_Pct</elementReference></value></inputAssignments>
+        <inputAssignments><field>Walk_Away_CPM__c</field><value><elementReference>In_Walk_Away_CPM</elementReference></value></inputAssignments>
+        <inputAssignments><field>Preferred_Bundles__c</field><value><elementReference>In_Preferred_Bundles</elementReference></value></inputAssignments>
+        <inputAssignments><field>Tone__c</field><value><elementReference>In_Tone</elementReference></value></inputAssignments>
+        <object>Seller_Playbook__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <recordLookups>
+        <name>Get_Mine</name>
+        <label>Get Mine</label>
+        <locationX>176</locationX>
+        <locationY>242</locationY>
+        <connector><targetReference>Get_Template</targetReference></connector>
+        <filterLogic>and</filterLogic>
+        <filters><field>User__c</field><operator>EqualTo</operator><value><elementReference>$User.Id</elementReference></value></filters>
+        <filters><field>Role__c</field><operator>EqualTo</operator><value><elementReference>Pick_Role</elementReference></value></filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Seller_Playbook__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Template</name>
+        <label>Get Template</label>
+        <locationX>176</locationX>
+        <locationY>350</locationY>
+        <connector><targetReference>Tune</targetReference></connector>
+        <filterLogic>and</filterLogic>
+        <filters><field>Is_Template__c</field><operator>EqualTo</operator><value><booleanValue>true</booleanValue></value></filters>
+        <filters><field>Style__c</field><operator>EqualTo</operator><value><elementReference>Pick_Style</elementReference></value></filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Seller_Playbook__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordUpdates>
+        <name>Update_Mine</name>
+        <label>Update Mine</label>
+        <locationX>50</locationX>
+        <locationY>760</locationY>
+        <connector><targetReference>Done</targetReference></connector>
+        <filterLogic>and</filterLogic>
+        <filters><field>Id</field><operator>EqualTo</operator><value><elementReference>Get_Mine.Id</elementReference></value></filters>
+        <inputAssignments><field>Style__c</field><value><elementReference>Pick_Style</elementReference></value></inputAssignments>
+        <inputAssignments><field>Opening_Discount_Pct__c</field><value><elementReference>In_Opening_Discount_Pct</elementReference></value></inputAssignments>
+        <inputAssignments><field>Max_Concession_Per_Round_Pct__c</field><value><elementReference>In_Max_Concession_Per_Round_Pct</elementReference></value></inputAssignments>
+        <inputAssignments><field>Max_Discount_Pct__c</field><value><elementReference>In_Max_Discount_Pct</elementReference></value></inputAssignments>
+        <inputAssignments><field>Walk_Away_CPM__c</field><value><elementReference>In_Walk_Away_CPM</elementReference></value></inputAssignments>
+        <inputAssignments><field>Preferred_Bundles__c</field><value><elementReference>In_Preferred_Bundles</elementReference></value></inputAssignments>
+        <inputAssignments><field>Tone__c</field><value><elementReference>In_Tone</elementReference></value></inputAssignments>
+        <object>Seller_Playbook__c</object>
+    </recordUpdates>
+    <screens>
+        <name>Pick</name>
+        <label>Pick your style</label>
+        <locationX>176</locationX>
+        <locationY>134</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <connector><targetReference>Get_Mine</targetReference></connector>
+        <fields>
+            <name>Pick_Role</name>
+            <choiceReferences>ch_Seller</choiceReferences>
+            <choiceReferences>ch_CSM</choiceReferences>
+            <dataType>String</dataType>
+            <defaultSelectedChoiceReference>ch_Seller</defaultSelectedChoiceReference>
+            <fieldText>I am a</fieldText>
+            <fieldType>RadioButtons</fieldType>
+            <isRequired>true</isRequired>
+        </fields>
+        <fields>
+            <name>Pick_Style</name>
+            <choiceReferences>ch_Closer</choiceReferences>
+            <choiceReferences>ch_Consultative</choiceReferences>
+            <choiceReferences>ch_Relationship</choiceReferences>
+            <dataType>String</dataType>
+            <defaultSelectedChoiceReference>ch_Consultative</defaultSelectedChoiceReference>
+            <fieldText>My style</fieldText>
+            <fieldType>RadioButtons</fieldType>
+            <isRequired>true</isRequired>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+    <screens>
+        <name>Tune</name>
+        <label>Tune your playbook</label>
+        <locationX>176</locationX>
+        <locationY>458</locationY>
+        <allowBack>true</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <connector><targetReference>Has_Mine</targetReference></connector>
+        <fields>
+            <name>In_Opening_Discount_Pct</name>
+            <dataType>Number</dataType>
+            <defaultValue><elementReference>Def_Opening_Discount_Pct</elementReference></defaultValue>
+            <fieldText>Opening discount % (first offer off list)</fieldText>
+            <fieldType>InputField</fieldType>
+            <scale>2</scale>
+            <isRequired>false</isRequired>
+        </fields>
+        <fields>
+            <name>In_Max_Concession_Per_Round_Pct</name>
+            <dataType>Number</dataType>
+            <defaultValue><elementReference>Def_Max_Concession_Per_Round_Pct</elementReference></defaultValue>
+            <fieldText>Max concession per round %</fieldText>
+            <fieldType>InputField</fieldType>
+            <scale>2</scale>
+            <isRequired>false</isRequired>
+        </fields>
+        <fields>
+            <name>In_Max_Discount_Pct</name>
+            <dataType>Number</dataType>
+            <defaultValue><elementReference>Def_Max_Discount_Pct</elementReference></defaultValue>
+            <fieldText>Max discount % (15 or less without approval)</fieldText>
+            <fieldType>InputField</fieldType>
+            <scale>2</scale>
+            <isRequired>false</isRequired>
+        </fields>
+        <fields>
+            <name>In_Walk_Away_CPM</name>
+            <dataType>Number</dataType>
+            <defaultValue><elementReference>Def_Walk_Away_CPM</elementReference></defaultValue>
+            <fieldText>Walk-away CTV CPM (not below 33.60)</fieldText>
+            <fieldType>InputField</fieldType>
+            <scale>2</scale>
+            <isRequired>false</isRequired>
+        </fields>
+        <fields>
+            <name>In_Preferred_Bundles</name>
+            <dataType>String</dataType>
+            <defaultValue><elementReference>Def_Preferred_Bundles</elementReference></defaultValue>
+            <fieldText>Preferred bundles / add-ons</fieldText>
+            <fieldType>InputField</fieldType>
+            <isRequired>false</isRequired>
+        </fields>
+        <fields>
+            <name>In_Tone</name>
+            <dataType>String</dataType>
+            <defaultValue><elementReference>Def_Tone</elementReference></defaultValue>
+            <fieldText>Tone (how you like to talk to buyers)</fieldText>
+            <fieldType>InputField</fieldType>
+            <isRequired>false</isRequired>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+    <screens>
+        <name>Done</name>
+        <label>Saved</label>
+        <locationX>176</locationX>
+        <locationY>870</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>Saved_Msg</name>
+            <fieldText>&lt;p&gt;Your playbook is saved. View Sales Assistant will use it with your buyers. Company rules (rate-card floor, 15% approval) still apply.&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector><targetReference>Pick</targetReference></connector>
+    </start>
+    <status>Active</status>
+</Flow>

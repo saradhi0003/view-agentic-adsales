@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Slack_Error__c</fullName>
+    <description>Short Slack error code when the post failed. Never a token or secret.</description>
+    <label>Slack Error</label>
+    <length>255</length>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+    <caseSensitive>false</caseSensitive>
+</CustomField>

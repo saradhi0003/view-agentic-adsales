@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Object_API_Name__c</fullName>
+    <description>Data lake or data model object API name Data 360 created for the stream, for example ViewAdEngine_view_delivery_log_a1b2c3__dll. Optional: ViewEngineData falls back to describing the org when no record is present.</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Object API Name</label>
+    <length>255</length>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

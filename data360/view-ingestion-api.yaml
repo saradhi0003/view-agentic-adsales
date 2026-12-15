@@ -1,11 +1,11 @@
 openapi: 3.0.3
 info:
   title: ViewAdDelivery
-  version: 1.0.0
+  version: 1.1.0
   description: >
     Ingestion API schema for the fictional View ad business.
     Upload this file when you create the Ingestion API connector.
-    Primary keys are set in the data stream UI: delivery_id and bid_id.
+    Primary keys are set in the data stream UI: delivery_id, bid_id, and record_id for the P0 engine feeds.
     Impression and bid logs stay out of core CRM.
 paths: {}
 components:
@@ -77,3 +77,292 @@ components:
         - bid_cpm
         - floor_cpm
         - won
+
+    # ---- P0 engine feeds (data/csv/engine). record_id is built by scripts/data360/ingest.py from the key columns. ----
+    view_placement:
+      type: object
+      description: "Inventory placement (CTV, app, web). Key: PlacementId."
+      properties:
+        record_id:
+          type: string
+          description: Primary key.
+        PlacementId:
+          type: string
+        Surface:
+          type: string
+        Format:
+          type: string
+        Language:
+          type: string
+      required:
+        - record_id
+        - PlacementId
+    view_avail_forecast:
+      type: object
+      description: "Forward avails per placement, daypart and day (120 days). Key: PlacementId + Daypart + Date."
+      properties:
+        record_id:
+          type: string
+          description: Primary key.
+        PlacementId:
+          type: string
+        Daypart:
+          type: string
+        Date:
+          type: string
+          format: date
+        ForecastImps:
+          type: integer
+        Booked:
+          type: integer
+        Held:
+          type: integer
+      required:
+        - record_id
+        - PlacementId
+        - Daypart
+        - Date
+    view_segment:
+      type: object
+      description: "Audience segment definition. First-party only; no person-level data. Key: SegmentId."
+      properties:
+        record_id:
+          type: string
+          description: Primary key.
+        SegmentId:
+          type: string
+        Definition:
+          type: string
+        ConsentBasis:
+          type: string
+      required:
+        - record_id
+        - SegmentId
+    view_segment_size:
+      type: object
+      description: "Daily audience segment size. Key: SegmentId + Date."
+      properties:
+        record_id:
+          type: string
+          description: Primary key.
+        SegmentId:
+          type: string
+        Date:
+          type: string
+          format: date
+        Size:
+          type: integer
+      required:
+        - record_id
+        - SegmentId
+        - Date
+    view_delivery_log:
+      type: object
+      description: "Daily delivery per line item: expected vs delivered. Key: LineKey + Date."
+      properties:
+        record_id:
+          type: string
+          description: Primary key.
+        LineKey:
+          type: string
+        Date:
+          type: string
+          format: date
+        Expected:
+          type: integer
+        Delivered:
+          type: integer
+        Completion:
+          type: number
+        AvgFrequency:
+          type: number
+      required:
+        - record_id
+        - LineKey
+        - Date
+    view_measurement:
+      type: object
+      description: "Weekly third-party measurement vs first-party impressions. Key: LineKey + Week + Vendor."
+      properties:
+        record_id:
+          type: string
+          description: Primary key.
+        LineKey:
+          type: string
+        Week:
+          type: string
+          format: date
+        Vendor:
+          type: string
+        FirstPartyImps:
+          type: integer
+        ThirdPartyImps:
+          type: integer
+        GapPct:
+          type: number
+        Viewability:
+          type: number
+      required:
+        - record_id
+        - LineKey
+        - Week
+        - Vendor
+    view_conversion:
+      type: object
+      description: "Daily aggregated conversions per campaign. No person-level events. Key: CampaignKey + Date + ConversionType."
+      properties:
+        record_id:
+          type: string
+          description: Primary key.
+        CampaignKey:
+          type: string
+        Date:
+          type: string
+          format: date
+        ConversionType:
+          type: string
+        Count:
+          type: integer
+        AttributedRevenue:
+          type: number
+      required:
+        - record_id
+        - CampaignKey
+        - Date
+        - ConversionType
+    view_consent_rule:
+      type: object
+      description: "Consent policy rule (CCPA, COPPA, sensitive categories, political limits). Key: RuleId."
+      properties:
+        record_id:
+          type: string
+          description: Primary key.
+        RuleId:
+          type: string
+        Regime:
+          type: string
+        Category:
+          type: string
+        Allowed:
+          type: string
+      required:
+        - record_id
+        - RuleId
+    view_brand_safety_rule:
+      type: object
+      description: "Brand safety rule by category and tier. Key: RuleId."
+      properties:
+        record_id:
+          type: string
+          description: Primary key.
+        RuleId:
+          type: string
+        Category:
+          type: string
+        Tier:
+          type: integer
+        Action:
+          type: string
+      required:
+        - record_id
+        - RuleId
+    view_event:
+      type: object
+      description: "Event calendar (elections, budget day, cricket, festivals, awards). Key: EventId."
+      properties:
+        record_id:
+          type: string
+          description: Primary key.
+        EventId:
+          type: string
+        Date:
+          type: string
+          format: date
+        Name:
+          type: string
+        Type:
+          type: string
+        ExpectedLift:
+          type: number
+      required:
+        - record_id
+        - EventId
+    view_decision_log:
+      type: object
+      description: "Historical agent decisions (mock backfill of Agent_Run_Log__c shape). Key: DecisionId."
+      properties:
+        record_id:
+          type: string
+          description: Primary key.
+        DecisionId:
+          type: string
+        Agent:
+          type: string
+        Topic:
+          type: string
+        DecisionType:
+          type: string
+        Context:
+          type: string
+        Action:
+          type: string
+        Outcome:
+          type: string
+        OutcomeValue:
+          type: number
+        PlaybookVersion:
+          type: string
+        Backend:
+          type: string
+        Shadow:
+          type: string
+        Timestamp:
+          type: string
+          format: date-time
+      required:
+        - record_id
+        - DecisionId
+    view_playbook_stat:
+      type: object
+      description: "Playbook statistic seed; a weekly calculated insight replaces it after P0. Key: Agent + Segment + Rule."
+      properties:
+        record_id:
+          type: string
+          description: Primary key.
+        Agent:
+          type: string
+        Segment:
+          type: string
+        Rule:
+          type: string
+        Lift:
+          type: number
+        Samples:
+          type: integer
+      required:
+        - record_id
+        - Agent
+        - Segment
+        - Rule
+    view_forecast_snapshot:
+      type: object
+      description: "Weekly forecast snapshot per rep. Key: Week + RepKey."
+      properties:
+        record_id:
+          type: string
+          description: Primary key.
+        Week:
+          type: string
+          format: date
+        RepKey:
+          type: string
+        Commit:
+          type: number
+        BestCase:
+          type: number
+        Actual:
+          type: number
+      required:
+        - record_id
+        - Week
+        - RepKey
