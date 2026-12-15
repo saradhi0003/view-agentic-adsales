@@ -228,3 +228,17 @@ test('gateway text values are un-escaped: "&amp;" comes back as "&"', () => {
   const body = { queryResults: { queryMetadata: { fields: { a: { placeInOrder: 0 }, n: { placeInOrder: 1 } } }, queryData: { rows: [{ values: ['Harbor &amp; Pine &lt;Agency&gt;', 5] }] } } };
   assert.deepEqual(gatewayRows(body), [{ a: 'Harbor & Pine <Agency>', n: 5 }]);
 });
+
+test('pipeline, win_rate and billed_vs_booked semantic rows match the SQL column order and filters', async () => {
+  const p = stub([{ stage: 'Proposal', pipeline_amount: 10, open_opportunities: 2 }, { stage: 'Qualify', pipeline_amount: 30, open_opportunities: 0 }, { stage: 'Negotiate', pipeline_amount: 20, open_opportunities: 1 }]);
+  const pr = await semanticRows('pipeline', { metric: 'pipeline', group_by: 'stage', account: 'Harbor & Pine Agency' }, p.run);
+  assert.deepEqual(pr, [{ stage: 'Negotiate', pipeline_amount: 20, open_opportunities: 1 }, { stage: 'Proposal', pipeline_amount: 10, open_opportunities: 2 }]);
+  const f = JSON.stringify(p.qs[0].filter);
+  assert.ok(f.includes('"stringExpression":"Harbor & Pine Agency"') && f.includes('Opp_Is_Closed'));
+
+  const w = await semanticRows('win_rate', { metric: 'win_rate' }, stub([{ won: 151, closed: 261, win_rate_pct: 57.854406, won_amount: 5 }]).run);
+  assert.deepEqual(w, [{ won: 151, closed: 261, win_rate_pct: 57.85, won_amount: 5 }]);
+
+  const b = await semanticRows('billed_vs_booked', { metric: 'billed_vs_booked', group_by: 'account' }, stub([{ account: 'A', booked: 100, billed: null, billed_pct: null, orders: 1 }, { account: 'B', booked: 300, billed: 150, billed_pct: 50, orders: 2 }]).run);
+  assert.deepEqual(b, [{ account: 'B', booked: 300, billed: 150, billed_pct: 50, orders: 2 }, { account: 'A', booked: 100, billed: 0, billed_pct: 0, orders: 1 }]);
+});
