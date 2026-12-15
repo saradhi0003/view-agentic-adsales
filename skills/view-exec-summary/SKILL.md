@@ -19,12 +19,12 @@ description: Use when a View executive, manager or internal team member asks for
 | effective_cpm | `Effective_CPM_clc`, plus `SUM` of `AdServer_Delivery_Daily.spend` and `impressions` | Date filter on `Delivery_Day_clc`. |
 | pipeline | `Pipeline_Amount_clc`, `Open_Opps_clc` | view-rc opportunities, open and non-deleted. Date filter on `Opp_Close_Day_clc`. By stage: `Opportunity_ViewRC.Opp_Stage`. By account: `RC_Account.RC_Account_Name`. |
 | win_rate | `Win_Rate_Pct_clc`, `Won_Opps_clc`, `Closed_Opps_clc`, `Won_Amount_clc` | Closed opportunities. Date filter on `Opp_Close_Day_clc`. |
-| billed_vs_booked | `Booked_Revenue_clc`, `Billed_Amount_clc`, `Billed_Pct_clc` | Activated orders against invoiced amount. |
+| billed_vs_booked | `Booked_Revenue_clc`, `Billed_On_Orders_clc` (billed) | Activated orders against the invoiced amount on those same orders. Always filter on `Insertion_Order_c_devsaradhi.Status` = "Activated". Never use `Billed_Amount_clc` on its own: the invoice feed also holds invoices for ad-engine orders that are not in Salesforce, so unfiltered it reports about 10x booked. If billed comes back far above booked, say the data does not line up and leave billing out. |
 
 SQL fallback tables (Data 360):
 - `"Insertion_Order_c_devsaradhi__dlm"`: `Total_Amount_c__c`, `Status_c__c`, `IsDeleted__c`
 - `"Flight_c_devsaradhi__dlm"` and `"AdServer_Delivery_Daily__dlm"`
-- `"ViewAdEngine_invoice_B990B332__dll"`: `amount__c`, `due_date__c`, `status__c`
+- `"ViewAdEngine_invoice_B990B332__dll"`: `amount__c`, `due_date__c`, `status__c`, `insertion_order_key__c` (join to `"Insertion_Order_c_devsaradhi__dlm".View_Key_c__c`; for billed, keep only invoices that match an order)
 - `"ViewAdEngine_view_avail_forecas_F4F11EE9__dll"`
 - `"Opportunity_ViewRC__dll"`: `Amount__c`, `IsClosed__c`, `IsWon__c`, `IsDeleted__c`
 
@@ -58,6 +58,7 @@ The Data 360 MCP server shows three tools: `search`, `payload_examples` and `exe
 
 ## Grounding rules
 - All numbers come only from Data 360 (the semantic query or its SQL fallback).
+- Overdue AR includes invoices for ad-engine orders that have no Salesforce order, so many of them have no named bill-to account. Report the unassigned part as "not yet linked to an account" rather than as an owner gap.
 - Definitions and thresholds (for example, behind pace means under 90%) come from "Metric Definitions", cited by page title.
 - Never estimate or fill gaps. Write "not found".
 - Results follow the signed-in user's Data 360 access. Do not try to widen it.
