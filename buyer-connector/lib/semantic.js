@@ -34,6 +34,8 @@ const F = {
   avails: 'Avail_Forecast',
   placement: 'Placement',
   billTo: 'Bill_To_Account',
+  opp: 'Opportunity_ViewRC',
+  rcAccount: 'RC_Account',
 };
 const accountName = tf(F.account, 'Account_Name');
 
@@ -277,7 +279,70 @@ const BUILD = {
       }));
     return col ? out.sort(by([args.group_by])) : out;
   },
+
+  async pipeline(args, run) {
+    const col = { stage: tf(F.opp, 'Opp_Stage'), account: tf(F.rcAccount, 'RC_Account_Name') }[args.group_by];
+    const rows = await run({
+      fields: [...(col ? [group(col, args.group_by)] : []), calc('Pipeline_Amount_clc', 'pipeline_amount'), calc('Open_Opps_clc', 'open_opportunities')],
+      filter: all([text(tf(F.opp, 'Opp_Is_Closed'), 'false', false), text(tf(F.opp, 'Opp_Is_Deleted'), 'false', false), ...oppFilters(args)]),
+    });
+    const out = rows
+      .map((r) => ({ ...(col ? { [args.group_by]: r[args.group_by] ?? null } : {}), pipeline_amount: num(r.pipeline_amount), open_opportunities: num(r.open_opportunities) ?? 0 }))
+      .filter((r) => r.open_opportunities > 0);
+    return col ? out.sort(by(['pipeline_amount', true], [args.group_by])) : out;
+  },
+
+  async win_rate(args, run) {
+    const by_ = args.group_by === 'account';
+    const rows = await run({
+      fields: [
+        ...(by_ ? [group(tf(F.rcAccount, 'RC_Account_Name'), 'account')] : []),
+        calc('Won_Opps_clc', 'won'),
+        calc('Closed_Opps_clc', 'closed'),
+        calc('Win_Rate_Pct_clc', 'win_rate_pct'),
+        calc('Won_Amount_clc', 'won_amount'),
+      ],
+      filter: all([text(tf(F.opp, 'Opp_Is_Closed'), 'true', false), text(tf(F.opp, 'Opp_Is_Deleted'), 'false', false), ...oppFilters(args)]),
+    });
+    const out = rows
+      .map((r) => ({ ...(by_ ? { account: r.account ?? null } : {}), won: num(r.won) ?? 0, closed: num(r.closed) ?? 0, win_rate_pct: round(num(r.win_rate_pct), 2), won_amount: num(r.won_amount) }))
+      .filter((r) => r.closed > 0);
+    return by_ ? out.sort(by(['closed', true], ['account'])) : out;
+  },
+
+  async billed_vs_booked(args, run) {
+    const by_ = args.group_by === 'account';
+    const rows = await run({
+      fields: [
+        ...(by_ ? [group(accountName, 'account')] : []),
+        calc('Booked_Revenue_clc', 'booked'),
+        calc('Billed_Amount_clc', 'billed'),
+        calc('Billed_Pct_clc', 'billed_pct'),
+        calc('Booked_Orders_clc', 'orders'),
+      ],
+      filter: all([
+        text(tf(F.order, 'Status'), 'Activated', false),
+        text(tf(F.order, 'Deleted_4'), 'false', false),
+        await accountFilter(args, run),
+        args.date_from && pred(tf(F.order, 'Effective_Date'), 'GREATER_OR_EQUAL', ymd(args.date_from)),
+        args.date_to && pred(tf(F.order, 'Effective_Date'), 'LESS_OR_EQUAL', ymd(args.date_to)),
+      ]),
+    });
+    const out = rows
+      .map((r) => ({ ...(by_ ? { account: r.account ?? null } : {}), booked: num(r.booked), billed: num(r.billed) ?? 0, billed_pct: round(num(r.billed_pct) ?? (num(r.booked) ? 0 : null), 2), orders: num(r.orders) ?? 0 }))
+      .filter((r) => r.orders > 0);
+    return by_ ? out.sort(by(['booked', true], ['account'])) : out;
+  },
 };
+
+// Filters shared by the opportunity metrics (view-rc account name, close date).
+function oppFilters(args) {
+  return [
+    args.account && text(tf(F.rcAccount, 'RC_Account_Name'), args.account),
+    args.date_from && pred(sf('Opp_Close_Day_clc'), 'GREATER_OR_EQUAL', ymd(args.date_from)),
+    args.date_to && pred(sf('Opp_Close_Day_clc'), 'LESS_OR_EQUAL', ymd(args.date_to)),
+  ];
+}
 
 /**
  * Rows for one metric through the semantic model, shaped and ordered like the fixed SQL. `run(structuredSemanticQuery)`

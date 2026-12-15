@@ -271,3 +271,59 @@ test('flights whose delivery data stops before the as-of date are flagged', asyn
   onQuery = () => jres(200, table(['flight', 'delivery_incomplete'], [['FL1', true]]));
   assert.match((await ask('finance', { metric: 'pacing_pct' })).structuredContent.notes[0], /understated/);
 });
+
+test('pipeline, win_rate and billed_vs_booked are seller-scoped by the view-rc account owner', async () => {
+  for (const metric of ['pipeline', 'win_rate', 'billed_vs_booked']) {
+    calls = [];
+    const r = (await ask('seller', { metric })).structuredContent;
+    assert.equal(r.scope, 'accounts owned by the signed-in user', metric);
+    const sql = queries().at(-1).body.sql;
+    assert.match(sql, /IN \(SELECT Id__c FROM "Account_ViewRC__dll" WHERE OwnerId__c = :owner_id\)/, metric);
+    assert.deepEqual(r.rows, [{ flight: 'FL1' }], metric); // the mock returns only OWNER_1's rows when the owner clause is present
+  }
+});
+
+test('finance and executive get the new metrics for all accounts, without an owner clause', async () => {
+  for (const p of ['finance', 'executive']) {
+    for (const metric of ['pipeline', 'win_rate', 'billed_vs_booked']) {
+      calls = [];
+      const r = (await ask(p, { metric })).structuredContent;
+      assert.equal(r.scope, 'all accounts');
+      assert.ok(queries().every((c) => !/owner_id/.test(c.body.sql)), p + ' ' + metric);
+    }
+  }
+});
+
+test('pipeline groups by stage or account; opportunity filters are bind parameters', async () => {
+  await ask('finance', { metric: 'pipeline', group_by: 'stage', account: 'Zebra & Co', date_from: '2026-01-01', date_to: '2026-12-31' });
+  const { sql, sqlParameters } = queries()[0].body;
+  assert.match(sql, /op\.IsClosed__c = 'false'/);
+  assert.match(sql, /GROUP BY op\.StageName__c/);
+  for (const v of ['Zebra & Co', '2026-01-01', '2026-12-31']) {
+    assert.ok(!sql.includes(v), v);
+    assert.ok(sqlParameters.some((x) => x.value === v), v);
+  }
+  assert.match((await ask('finance', { metric: 'pipeline', group_by: 'flight' })).content[0].text, /pipeline can be grouped by: stage, account/);
+  assert.match((await ask('finance', { metric: 'win_rate', flight: 'FL1' })).content[0].text, /flight is not supported for win_rate/);
+});
+
+test('quote_to_order_conversion and contract_value say "not available" without querying Salesforce', async () => {
+  for (const metric of ['quote_to_order_conversion', 'contract_value']) {
+    for (const p of ['seller', 'finance']) {
+      calls = [];
+      const r = (await ask(p, { metric })).structuredContent;
+      assert.deepEqual(r.rows, []);
+      assert.match(r.notes[0], /Not available yet.*does not mean zero/);
+      assert.equal(calls.filter((c) => c.path.startsWith('/services/')).length, 0);
+    }
+  }
+  assert.equal((await ask('finance', { metric: 'contract_value', account: 'X' })).isError, true);
+});
+
+test('buyers and the shared key still cannot call the new metrics', async () => {
+  for (const auth of [as('buyer'), 'Bearer shared-test-key']) {
+    const r = await mcp(auth, 'tools/call', { name: 'ask_view_metrics', arguments: { metric: 'pipeline' } });
+    assert.equal(r.error.code, -32602);
+  }
+  assert.equal(queries().length, 0);
+});

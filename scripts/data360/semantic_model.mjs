@@ -105,8 +105,18 @@ function missing(live) {
   }
   return out;
 }
+// Reads of a saved model return text HTML-escaped (a formula's "<>" comes back as "&lt;&gt;"); undo that before reusing it.
+const ENT = { '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&#x27;': "'", '&amp;': '&' };
+const unescapeDeep = (v) =>
+  typeof v === 'string'
+    ? v.replace(/&(lt|gt|quot|#39|#x27|amp);/g, (x) => ENT[x])
+    : Array.isArray(v)
+      ? v.map(unescapeDeep)
+      : v && typeof v === 'object'
+        ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, unescapeDeep(x)]))
+        : v;
 function withAdditions(live) {
-  const m = structuredClone(live);
+  const m = unescapeDeep(structuredClone(live));
   const add = missing(live);
   for (const [k, [modelKey]] of Object.entries(KEYS)) m[modelKey] = [...(m[modelKey] || []), ...add[k]];
   return m;
@@ -142,6 +152,17 @@ const CASES = [
   ['effective_cpm', { group_by: 'product' }],
   ['effective_cpm', { product: 'CTV', group_by: 'flight' }],
   ['effective_cpm', { account: 'Bluepeak Media', date_from: '2026-11-01', date_to: '2026-11-30' }],
+  ['pipeline', {}],
+  ['pipeline', { group_by: 'stage' }],
+  ['pipeline', { group_by: 'account' }],
+  ['pipeline', { date_from: '2026-12-01', date_to: '2027-03-31', group_by: 'stage' }],
+  ['win_rate', {}],
+  ['win_rate', { group_by: 'account' }],
+  ['win_rate', { date_from: '2026-01-01', date_to: '2026-06-30' }],
+  ['billed_vs_booked', {}],
+  ['billed_vs_booked', { group_by: 'account' }],
+  ['billed_vs_booked', { account: 'A005' }],
+  ['billed_vs_booked', { date_from: '2026-06-01', group_by: 'account' }],
 ];
 
 const same = (a, b) => {
