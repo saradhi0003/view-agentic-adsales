@@ -1,81 +1,87 @@
 {
-  "type": "sfdc_cms__view",
-  "title": "Home",
-  "contentBody": {
-    "component": {
-      "children": [
-        {
-          "children": [
-            {
-              "attributes": {
-                "backgroundImageConfig": "",
-                "backgroundImageOverlay": "rgba(0,0,0,0)",
-                "componentSpacerSize": "",
-                "layoutDirectionDesktop": "row",
-                "layoutDirectionMobile": "column",
-                "layoutDirectionTablet": "column",
-                "maxContentWidth": "",
-                "sectionColumnGutterWidth": "",
-                "sectionConfig": "{\"UUID\":\"96895c39-02ce-49ad-bb7e-27b62d38df46\",\"columns\":[{\"UUID\":\"d5a53945-3542-4376-a08c-1e7bf2706f05\",\"columnName\":\"Column 1\",\"columnKey\":\"col1\",\"columnWidth\":\"12\",\"seedComponents\":null}]}",
-                "sectionMinHeight": "",
-                "sectionVerticalAlign": "flex-start"
+  "type" : "sfdc_cms__view",
+  "title" : "Home",
+  "contentBody" : {
+    "component" : {
+      "children" : [ {
+        "children" : [ {
+          "attributes" : {
+            "backgroundImageConfig" : "",
+            "backgroundImageOverlay" : "rgba(0,0,0,0)",
+            "componentSpacerSize" : "",
+            "dxpStyle" : { },
+            "layoutDirectionDesktop" : "row",
+            "layoutDirectionMobile" : "column",
+            "layoutDirectionTablet" : "column",
+            "maxContentWidth" : "",
+            "sectionColumnGutterWidth" : "",
+            "sectionConfig" : "{\"UUID\":\"96895c39-02ce-49ad-bb7e-27b62d38df46\",\"columns\":[{\"UUID\":\"d5a53945-3542-4376-a08c-1e7bf2706f05\",\"columnName\":\"Column 1\",\"columnKey\":\"col1\",\"columnWidth\":\"12\",\"seedComponents\":null}]}",
+            "sectionMinHeight" : "",
+            "sectionVerticalAlign" : "flex-start"
+          },
+          "children" : [ {
+            "children" : [ {
+              "attributes" : {
+                "dxpStyle" : { },
+                "imageInfos" : "",
+                "richTextValue" : "<div style=\"text-align: center; margin: 48px 0;\"><h1 class=\"slds-text-heading_large\">View Ad Sales - ask about CTV and display rates</h1><p>Use the chat button to talk to the View Buyer Desk.</p></div>"
               },
-              "children": [
-                {
-                  "children": [
-                    {
-                      "attributes": {
-                        "imageInfos": "",
-                        "richTextValue": "<div style=\"text-align: center; margin: 48px 0;\"><h1 class=\"slds-text-heading_large\">View Ad Sales - ask about CTV and display rates</h1><p>Use the chat button to talk to the View Buyer Desk.</p></div>"
-                      },
-                      "definition": "community_builder:htmlEditor",
-                      "id": "237e5f00-27b1-468f-acf7-7fc2123bf369",
-                      "type": "component"
-                    }
-                  ],
-                  "id": "d5a53945-3542-4376-a08c-1e7bf2706f05",
-                  "name": "col1",
-                  "title": "Column 1",
-                  "type": "region"
-                }
-              ],
-              "definition": "community_layout:section",
-              "id": "96895c39-02ce-49ad-bb7e-27b62d38df46",
-              "type": "component"
-            }
-          ],
-          "id": "53e017ae-e219-4dc5-aa53-b9c2794a4216",
-          "name": "content",
-          "title": "Content",
-          "type": "region"
-        },
-        {
-          "children": [
-            {
-              "attributes": {
-                "customHeadTags": "",
-                "description": "",
-                "pageTitle": "Home",
-                "recordId": "{!recordId}"
+              "definition" : "community_builder:htmlEditor",
+              "id" : "237e5f00-27b1-468f-acf7-7fc2123bf369",
+              "type" : "component"
+            }, {
+              "attributes" : {
+                "clientVersion" : "WebV1",
+                "codeSettingsFile" : "",
+                "deploymentName" : "View_Buyer_Chat",
+                "hideChatButtonOnLoad" : "Default",
+                "isExpSiteAuthMode" : false,
+                "mobileDeploymentName" : "",
+                "scrtUrl" : "https://orgfarm-70c7b7d620-dev-ed.develop.my.salesforce-scrt.com",
+                "siteEndpoint" : "https://orgfarm-70c7b7d620-dev-ed.develop.my.site.com/ESWViewBuyerCha1797312590703"
               },
-              "definition": "community_builder:seoAssistant",
-              "id": "fa0a5cc5-20d7-4591-9077-9cdff02492c4",
-              "type": "component"
-            }
-          ],
-          "id": "93279c42-37d2-499e-aef8-eab5be421d73",
-          "name": "sfdcHiddenRegion",
-          "title": "sfdcHiddenRegion",
-          "type": "region"
-        }
-      ],
-      "definition": "community_layout:sldsFlexibleLayout",
-      "id": "dc91c6e6-25cf-47fc-b15c-f9b3e49712a9",
-      "type": "component"
+              "definition" : "experience_messaging:embeddedMessaging",
+              "id" : "37516583-c24b-4bd2-9ca0-cb4217038bf0",
+              "type" : "component"
+            } ],
+            "id" : "d5a53945-3542-4376-a08c-1e7bf2706f05",
+            "name" : "col1",
+            "title" : "Column 1",
+            "type" : "region"
+          } ],
+          "definition" : "community_layout:section",
+          "id" : "96895c39-02ce-49ad-bb7e-27b62d38df46",
+          "type" : "component"
+        } ],
+        "id" : "53e017ae-e219-4dc5-aa53-b9c2794a4216",
+        "name" : "content",
+        "title" : "Content",
+        "type" : "region"
+      }, {
+        "children" : [ {
+          "attributes" : {
+            "customHeadTags" : "",
+            "description" : "",
+            "dxpStyle" : { },
+            "pageTitle" : "Home",
+            "recordId" : "{!recordId}"
+          },
+          "definition" : "community_builder:seoAssistant",
+          "id" : "fa0a5cc5-20d7-4591-9077-9cdff02492c4",
+          "type" : "component"
+        } ],
+        "id" : "93279c42-37d2-499e-aef8-eab5be421d73",
+        "name" : "sfdcHiddenRegion",
+        "title" : "sfdcHiddenRegion",
+        "type" : "region"
+      } ],
+      "definition" : "community_layout:sldsFlexibleLayout",
+      "id" : "dc91c6e6-25cf-47fc-b15c-f9b3e49712a9",
+      "type" : "component"
     },
-    "dataProviders": [],
-    "themeLayoutType": "Inner",
-    "viewType": "home"
+    "dataProviders" : [ ],
+    "themeLayoutType" : "Inner",
+    "viewType" : "home"
   },
-  "urlName": "home"
+  "urlName" : "home"
 }
