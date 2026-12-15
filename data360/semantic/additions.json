@@ -523,6 +523,13 @@
       "label": "Billed % of Booked",
       "decimalPlace": 6,
       "expression": "IF [Booked_Revenue_clc] > 0 THEN ZN([Billed_Amount_clc]) * 100 / [Booked_Revenue_clc] END"
+    },
+    {
+      "apiName": "Billed_On_Orders_clc",
+      "label": "Billed (on booked orders)",
+      "decimalPlace": 2,
+      "description": "Invoice amount only on invoices whose insertion order is in the model. Use instead of Billed Amount when there is no order filter; the invoice feed also holds ad-engine orders not in Salesforce.",
+      "expression": "SUM(IF NOT ISNULL([Insertion_Order_c_devsaradhi].[View_Key_3]) THEN [Invoice].[Inv_Amount] END)"
     }
   ]
 }
