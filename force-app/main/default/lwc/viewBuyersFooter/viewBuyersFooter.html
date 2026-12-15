@@ -1,0 +1,34 @@
+<template>
+    <footer class="footer">
+        <div class="vb-wrap cols reveal">
+            <div class="col">
+                <p class="brand">
+                    <span class="logo" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" width="16" height="16" focusable="false">
+                        <path d="M10 6v20l17-10z" fill="#FFFFFF"></path>
+                    </svg>
+                </span>
+                    <span>View Ad Sales</span>
+                </p>
+                <p class="blurb">Premium CTV and display advertising, priced by our AI sales desk and backed by a human seller on every deal.</p>
+            </div>
+            <nav class="col" aria-label="Footer">
+                <h2 class="head">Explore</h2>
+                <ul class="links">
+                    <template for:each={links} for:item="link">
+                        <li key={link.section}>
+                            <a href={link.href} data-section={link.section} onclick={handleNav}>{link.label}</a>
+                        </li>
+                    </template>
+                </ul>
+            </nav>
+            <div class="col">
+                <h2 class="head">Ready to plan a campaign?</h2>
+                <button class="vb-btn vb-btn--primary" type="button" onclick={handleChat}>Talk to sales</button>
+            </div>
+        </div>
+        <div class="vb-wrap bottom">
+            <p>&copy; 2026 View Ad Sales</p>
+        </div>
+    </footer>
+</template>

@@ -1,0 +1,19 @@
+<template>
+    <section class="how" aria-labelledby="vb-how-title">
+        <div class="vb-wrap">
+            <h2 id="vb-how-title" class="reveal">How it works</h2>
+            <p class="lead reveal">From first question to live campaign, with a person on hand at every step.</p>
+            <ol class="steps reveal">
+                <template for:each={steps} for:item="s">
+                    <li key={s.n} class="step reveal" style={s.delayStyle}>
+                        <span class="num" aria-hidden="true">{s.n}</span>
+                        <div>
+                            <h3><span class="sr">Step {s.n}: </span>{s.title}</h3>
+                            <p>{s.text}</p>
+                        </div>
+                    </li>
+                </template>
+            </ol>
+        </div>
+    </section>
+</template>
