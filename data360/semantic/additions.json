@@ -1,0 +1,122 @@
+{
+  "_comment": "Additive changes to the live semantic model View_Ad_Sales_Semantic (view-af), applied with the Tableau Semantics Authoring API by scripts/data360/semantic_model.mjs. Nothing here deletes or edits an existing definition. Field API names are unique across the model. Money and counts are Number: these Data 360 lake objects have no record-currency column, which the Currency type requires. Every definition mirrors the fixed SQL in buyer-connector/lib/metrics.js.",
+  "model": "View_Ad_Sales_Semantic",
+  "dataObjects": [
+    {
+      "apiName": "Invoice",
+      "label": "Invoice (ViewAdEngine)",
+      "dataObjectName": "ViewAdEngine_invoice_B990B332__dll",
+      "dataObjectType": "Dlo",
+      "shouldIncludeAllFields": false,
+      "semanticDimensions": [
+        { "apiName": "Inv_Invoice_Key", "label": "Invoice Key", "dataObjectFieldName": "view_key__c", "dataType": "Text" },
+        { "apiName": "Inv_Bill_To_Account_Key", "label": "Bill-To Account Key", "dataObjectFieldName": "bill_to_account_key__c", "dataType": "Text" },
+        { "apiName": "Inv_Insertion_Order_Key", "label": "Insertion Order Key", "dataObjectFieldName": "insertion_order_key__c", "dataType": "Text" },
+        { "apiName": "Inv_Status", "label": "Invoice Status", "dataObjectFieldName": "status__c", "dataType": "Text" },
+        { "apiName": "Inv_Due_Date", "label": "Due Date", "dataObjectFieldName": "due_date__c", "dataType": "Date" },
+        { "apiName": "Inv_Invoice_Date", "label": "Invoice Date", "dataObjectFieldName": "invoice_date__c", "dataType": "Date" }
+      ],
+      "semanticMeasurements": [
+        { "apiName": "Inv_Amount", "label": "Invoice Amount", "dataObjectFieldName": "amount__c", "dataType": "Number", "aggregationType": "Sum", "decimalPlace": 2 }
+      ]
+    },
+    {
+      "apiName": "Avail_Forecast",
+      "label": "Avails Forecast (ViewAdEngine)",
+      "dataObjectName": "ViewAdEngine_view_avail_forecas_F4F11EE9__dll",
+      "dataObjectType": "Dlo",
+      "shouldIncludeAllFields": false,
+      "semanticDimensions": [
+        { "apiName": "Avail_Record_Id", "label": "Avail Record Id", "dataObjectFieldName": "record_id__c", "dataType": "Text" },
+        { "apiName": "Avail_Placement_Id", "label": "Placement Id", "dataObjectFieldName": "PlacementId__c", "dataType": "Text" },
+        { "apiName": "Avail_Date", "label": "Forecast Date", "dataObjectFieldName": "Date__c", "dataType": "Date" },
+        { "apiName": "Avail_Daypart", "label": "Daypart", "dataObjectFieldName": "Daypart__c", "dataType": "Text" }
+      ],
+      "semanticMeasurements": [
+        { "apiName": "Avail_Booked", "label": "Booked Impressions", "dataObjectFieldName": "Booked__c", "dataType": "Number", "aggregationType": "Sum", "decimalPlace": 0 },
+        { "apiName": "Avail_Held", "label": "Held Impressions", "dataObjectFieldName": "Held__c", "dataType": "Number", "aggregationType": "Sum", "decimalPlace": 0 },
+        { "apiName": "Avail_Forecast_Imps", "label": "Forecast Impressions", "dataObjectFieldName": "ForecastImps__c", "dataType": "Number", "aggregationType": "Sum", "decimalPlace": 0 }
+      ]
+    },
+    {
+      "apiName": "Placement",
+      "label": "Placement (ViewAdEngine)",
+      "dataObjectName": "ViewAdEngine_view_placement_3C47E1A4__dll",
+      "dataObjectType": "Dlo",
+      "shouldIncludeAllFields": false,
+      "semanticDimensions": [
+        { "apiName": "Plc_Placement_Id", "label": "Placement Id", "dataObjectFieldName": "PlacementId__c", "dataType": "Text" },
+        { "apiName": "Plc_Surface", "label": "Surface (product)", "dataObjectFieldName": "Surface__c", "dataType": "Text" },
+        { "apiName": "Plc_Format", "label": "Format", "dataObjectFieldName": "Format__c", "dataType": "Text" }
+      ],
+      "semanticMeasurements": []
+    },
+    {
+      "apiName": "Bill_To_Account",
+      "label": "Bill-To Account",
+      "dataObjectName": "ssot__Account__dlm",
+      "dataObjectType": "Dmo",
+      "shouldIncludeAllFields": false,
+      "semanticDimensions": [
+        { "apiName": "BillTo_Account_Id", "label": "Bill-To Account Id", "dataObjectFieldName": "ssot__Id__c", "dataType": "Text" },
+        { "apiName": "BillTo_Account_Name", "label": "Bill-To Account Name", "dataObjectFieldName": "ssot__Name__c", "dataType": "Text" }
+      ],
+      "semanticMeasurements": []
+    }
+  ],
+  "relationships": [
+    { "apiName": "Delivery_to_Flight", "label": "Delivery to Flight", "left": "AdServer_Delivery_Daily", "leftField": "flight_id", "right": "Flight_c_devsaradhi", "rightField": "View_Key_2" },
+    { "apiName": "Flight_to_Order", "label": "Flight to Insertion Order", "left": "Flight_c_devsaradhi", "leftField": "Insertion_Order_2", "right": "Insertion_Order_c_devsaradhi", "rightField": "Record_ID_4" },
+    { "apiName": "Order_to_Account", "label": "Insertion Order to Account", "left": "Insertion_Order_c_devsaradhi", "leftField": "Account_2", "right": "Account", "rightField": "Account_Id" },
+    { "apiName": "Order_to_Bill_To_Account", "label": "Insertion Order to Bill-To Account", "left": "Insertion_Order_c_devsaradhi", "leftField": "Bill_To_Account", "right": "Bill_To_Account", "rightField": "BillTo_Account_Id" },
+    { "apiName": "Invoice_to_Order", "label": "Invoice to Insertion Order", "left": "Invoice", "leftField": "Inv_Insertion_Order_Key", "right": "Insertion_Order_c_devsaradhi", "rightField": "View_Key_3" },
+    { "apiName": "Avail_to_Placement", "label": "Avails Forecast to Placement", "left": "Avail_Forecast", "leftField": "Avail_Placement_Id", "right": "Placement", "rightField": "Plc_Placement_Id" }
+  ],
+  "parameters": [
+    { "apiName": "As_Of_Date", "label": "Pacing As-Of Date", "dataType": "Date", "type": "All", "defaultValue": "2026-12-15", "description": "Pacing as-of date. ask_view_metrics always sets it per query (default: today, UTC); the stored default is only a placeholder." }
+  ],
+  "calculatedDimensions": [
+    { "apiName": "Is_Overdue_clc", "label": "Is Overdue", "dataType": "Boolean", "description": "Overdue = not Paid AND due date before today. Due date in the future is never overdue, whatever the status field says.",
+      "expression": "IFNULL([Invoice].[Inv_Status], '') <> 'Paid' AND [Invoice].[Inv_Due_Date] < TODAY()" },
+    { "apiName": "Days_Overdue_clc", "label": "Days Overdue", "dataType": "Number",
+      "expression": "IF IFNULL([Invoice].[Inv_Status], '') <> 'Paid' AND [Invoice].[Inv_Due_Date] < TODAY() THEN DATEDIFF('day', [Invoice].[Inv_Due_Date], TODAY()) END" },
+    { "apiName": "Aging_Bucket_clc", "label": "Aging Bucket", "dataType": "Text", "description": "Days past due: 1-30, 31-60, 61-90, 90+ (91 or more). Empty when the invoice is not overdue.",
+      "expression": "IF IFNULL([Invoice].[Inv_Status], '') <> 'Paid' AND [Invoice].[Inv_Due_Date] < TODAY() THEN (IF DATEDIFF('day', [Invoice].[Inv_Due_Date], TODAY()) <= 30 THEN '1-30' ELSEIF DATEDIFF('day', [Invoice].[Inv_Due_Date], TODAY()) <= 60 THEN '31-60' ELSEIF DATEDIFF('day', [Invoice].[Inv_Due_Date], TODAY()) <= 90 THEN '61-90' ELSE '90+' END) END" },
+    { "apiName": "Delivery_Day_clc", "label": "Delivery Day", "dataType": "Date", "expression": "DATE([AdServer_Delivery_Daily].[delivery_date])" }
+  ],
+  "calculatedMeasurements": [
+    { "apiName": "Booked_Revenue_clc", "label": "Booked Revenue", "decimalPlace": 2, "description": "Sum of Total Amount on activated, non-deleted insertion orders.",
+      "expression": "SUM(IF [Insertion_Order_c_devsaradhi].[Status] = 'Activated' AND [Insertion_Order_c_devsaradhi].[Deleted_4] = 'false' THEN [Insertion_Order_c_devsaradhi].[Total_Amount] END)" },
+    { "apiName": "Booked_Orders_clc", "label": "Booked Orders", "decimalPlace": 0,
+      "expression": "SUM(IF [Insertion_Order_c_devsaradhi].[Status] = 'Activated' AND [Insertion_Order_c_devsaradhi].[Deleted_4] = 'false' THEN 1 ELSE 0 END)" },
+    { "apiName": "Delivered_To_As_Of_clc", "label": "Delivered Impressions To As-Of", "decimalPlace": 0,
+      "expression": "SUM(IF DATE([AdServer_Delivery_Daily].[delivery_date]) <= [Parameters].[As_Of_Date] THEN [AdServer_Delivery_Daily].[impressions] ELSE 0 END)" },
+    { "apiName": "Delivery_Through_Epoch_Day_clc", "label": "Last Delivery Day To As-Of (days since 1970-01-01)", "decimalPlace": 0,
+      "expression": "MAX(IF DATE([AdServer_Delivery_Daily].[delivery_date]) <= [Parameters].[As_Of_Date] THEN DATEDIFF('day', MAKEDATE(1970, 1, 1), DATE([AdServer_Delivery_Daily].[delivery_date])) END)" },
+    { "apiName": "Expected_Imps_clc", "label": "Expected Impressions To As-Of", "decimalPlace": 2, "description": "Goal x elapsed flight days / total flight days, both inclusive; 0 before the flight starts.",
+      "expression": "SUM(IF [Parameters].[As_Of_Date] < [Flight_c_devsaradhi].[Start_Date] THEN 0 ELSE [Flight_c_devsaradhi].[Goal_Impressions] * (DATEDIFF('day', [Flight_c_devsaradhi].[Start_Date], MIN([Parameters].[As_Of_Date], [Flight_c_devsaradhi].[End_Date])) + 1) / (DATEDIFF('day', [Flight_c_devsaradhi].[Start_Date], [Flight_c_devsaradhi].[End_Date]) + 1) END)" },
+    { "apiName": "Pacing_Pct_clc", "label": "Pacing %", "decimalPlace": 6, "description": "Delivered / expected impressions to date x 100. Behind < 90, on track 90-110, ahead > 110.",
+      "expression": "IF [Expected_Imps_clc] > 0 THEN ZN([Delivered_To_As_Of_clc]) / [Expected_Imps_clc] * 100 END" },
+    { "apiName": "Delivery_Rows_clc", "label": "Delivery Rows", "decimalPlace": 0, "expression": "COUNT([AdServer_Delivery_Daily].[delivery_id])" },
+    { "apiName": "Effective_CPM_clc", "label": "Effective CPM", "decimalPlace": 2, "description": "Delivered spend / delivered impressions x 1000.",
+      "expression": "IF SUM([AdServer_Delivery_Daily].[impressions]) = 0 THEN NULL ELSE SUM([AdServer_Delivery_Daily].[spend]) * 1000 / SUM([AdServer_Delivery_Daily].[impressions]) END" },
+    { "apiName": "Avail_Rows_clc", "label": "Avails Rows", "decimalPlace": 0, "expression": "COUNT([Avail_Forecast].[Avail_Record_Id])" },
+    { "apiName": "Sell_Through_Pct_clc", "label": "Sell-Through %", "decimalPlace": 2, "description": "(Booked + held) / forecast impressions x 100.",
+      "expression": "IF SUM([Avail_Forecast].[Avail_Forecast_Imps]) = 0 THEN NULL ELSE (SUM([Avail_Forecast].[Avail_Booked]) + SUM([Avail_Forecast].[Avail_Held])) * 100 / SUM([Avail_Forecast].[Avail_Forecast_Imps]) END" },
+    { "apiName": "Overdue_AR_clc", "label": "Overdue AR", "decimalPlace": 2, "description": "Unpaid invoice amount with due date before today.",
+      "expression": "SUM(IF IFNULL([Invoice].[Inv_Status], '') <> 'Paid' AND [Invoice].[Inv_Due_Date] < TODAY() THEN [Invoice].[Inv_Amount] END)" },
+    { "apiName": "Overdue_Invoices_clc", "label": "Overdue Invoices", "decimalPlace": 0,
+      "expression": "SUM(IF IFNULL([Invoice].[Inv_Status], '') <> 'Paid' AND [Invoice].[Inv_Due_Date] < TODAY() THEN 1 ELSE 0 END)" },
+    { "apiName": "Overdue_1_30_clc", "label": "Overdue 1-30", "decimalPlace": 2,
+      "expression": "SUM(IF IFNULL([Invoice].[Inv_Status], '') <> 'Paid' AND [Invoice].[Inv_Due_Date] < TODAY() AND DATEDIFF('day', [Invoice].[Inv_Due_Date], TODAY()) <= 30 THEN [Invoice].[Inv_Amount] ELSE 0 END)" },
+    { "apiName": "Overdue_31_60_clc", "label": "Overdue 31-60", "decimalPlace": 2,
+      "expression": "SUM(IF IFNULL([Invoice].[Inv_Status], '') <> 'Paid' AND [Invoice].[Inv_Due_Date] < TODAY() AND DATEDIFF('day', [Invoice].[Inv_Due_Date], TODAY()) >= 31 AND DATEDIFF('day', [Invoice].[Inv_Due_Date], TODAY()) <= 60 THEN [Invoice].[Inv_Amount] ELSE 0 END)" },
+    { "apiName": "Overdue_61_90_clc", "label": "Overdue 61-90", "decimalPlace": 2,
+      "expression": "SUM(IF IFNULL([Invoice].[Inv_Status], '') <> 'Paid' AND [Invoice].[Inv_Due_Date] < TODAY() AND DATEDIFF('day', [Invoice].[Inv_Due_Date], TODAY()) >= 61 AND DATEDIFF('day', [Invoice].[Inv_Due_Date], TODAY()) <= 90 THEN [Invoice].[Inv_Amount] ELSE 0 END)" },
+    { "apiName": "Overdue_90_plus_clc", "label": "Overdue 90+", "decimalPlace": 2,
+      "expression": "SUM(IF IFNULL([Invoice].[Inv_Status], '') <> 'Paid' AND [Invoice].[Inv_Due_Date] < TODAY() AND DATEDIFF('day', [Invoice].[Inv_Due_Date], TODAY()) > 90 THEN [Invoice].[Inv_Amount] ELSE 0 END)" },
+    { "apiName": "Oldest_Days_Overdue_clc", "label": "Oldest Days Overdue", "decimalPlace": 0,
+      "expression": "MAX(IF IFNULL([Invoice].[Inv_Status], '') <> 'Paid' AND [Invoice].[Inv_Due_Date] < TODAY() THEN DATEDIFF('day', [Invoice].[Inv_Due_Date], TODAY()) END)" },
+    { "apiName": "Invoice_Rows_clc", "label": "Invoice Rows", "decimalPlace": 0, "expression": "COUNT([Invoice].[Inv_Invoice_Key])" }
+  ]
+}

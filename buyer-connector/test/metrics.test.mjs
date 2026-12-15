@@ -179,6 +179,27 @@ test('overdue AR uses the 1-30, 31-60, 61-90 and 90+ buckets', async () => {
   assert.match(queries()[0].body.sql, /days <= 30 THEN '1-30' WHEN days <= 60 THEN '31-60' WHEN days <= 90 THEN '61-90' ELSE '90\+'/);
 });
 
+test('SQL fallback: an invoice is overdue only if unpaid AND due before today, for both groupings', async () => {
+  for (const group_by of [undefined, 'account', 'aging_bucket']) {
+    calls = [];
+    await ask('finance', { metric: 'overdue_ar', ...(group_by ? { group_by } : {}) });
+    const { sql, sqlParameters } = queries()[0].body;
+    assert.match(sql, /CAST\(i\.due_date__c AS DATE\) < CAST\(:today AS DATE\)/);
+    assert.match(sql, /COALESCE\(i\.status__c, ''\) <> 'Paid'/);
+    assert.doesNotMatch(sql, /status__c\s*=\s*'Overdue'/); // the status label alone never makes an invoice overdue
+    assert.equal(sqlParameters.find((p) => p.name === 'today').value, new Date().toISOString().slice(0, 10));
+  }
+});
+
+test('account names with & are accepted and sent only as a bind parameter', async () => {
+  const r = await ask('finance', { metric: 'booked_revenue', account: 'Harbor & Pine Agency' });
+  assert.equal(r.isError, undefined);
+  const { sql, sqlParameters } = queries()[0].body;
+  assert.ok(!sql.includes('Harbor'));
+  assert.equal(sqlParameters.find((p) => p.name === 'account').value, 'Harbor & Pine Agency');
+  for (const bad of ['A&B; DROP', "O'Brien", 'a<b>']) assert.equal((await ask('finance', { metric: 'booked_revenue', account: bad })).isError, true, bad);
+});
+
 test('pagination collects every page', async () => {
   const all = Array.from({ length: 120 }, (_, i) => ['FL' + i]);
   onQuery = (c) => {
@@ -242,7 +263,7 @@ test('errors and logs carry no token, SQL or response body', async () => {
   }
   assert.match(r.content[0].text, /needs Data 360 query access/);
   assert.doesNotMatch(r.content[0].text, /SELECT|secret|sf-token/);
-  assert.deepEqual(lines.filter((l) => l.startsWith('{')).map((l) => JSON.parse(l)), [{ tool: 'ask_view_metrics', metric: 'pacing_pct', persona: 'finance', row_count: 2 }]);
+  assert.deepEqual(lines.filter((l) => l.startsWith('{')).map((l) => JSON.parse(l)), [{ tool: 'ask_view_metrics', metric: 'pacing_pct', persona: 'finance', row_count: 2, source: 'sql', fallback: 'semantic_error' }]);
   assert.ok(lines.every((l) => !/sf-token|Zebra|SELECT/.test(l)));
 });
 
