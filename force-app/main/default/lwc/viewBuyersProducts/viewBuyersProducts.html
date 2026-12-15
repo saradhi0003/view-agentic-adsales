@@ -1,0 +1,48 @@
+<template>
+    <section class="products" aria-labelledby="vb-products-title">
+        <div class="vb-wrap">
+            <h2 id="vb-products-title" class="reveal">Inventory you can buy today</h2>
+            <p class="lead reveal">Pick a format, then ask the desk for rates and availability.</p>
+            <ul class="grid">
+                <template for:each={products} for:item="p">
+                    <li key={p.key} class="card reveal" style={p.delayStyle}>
+                        <span class="icon" aria-hidden="true">
+                            <span class="icon-glow"></span>
+                            <svg lwc:if={p.isCtv} viewBox="0 0 24 24" width="28" height="28" focusable="false">
+                                <rect x="2.5" y="4" width="19" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"></rect>
+                                <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+                                <path d="M10.5 8.3v5.4l4.5-2.7z" fill="currentColor"></path>
+                            </svg>
+                            <svg lwc:elseif={p.isDisplay} viewBox="0 0 24 24" width="28" height="28" focusable="false">
+                                <rect x="3" y="3" width="18" height="18" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"></rect>
+                                <path d="M3 9h18M9 9v12" stroke="currentColor" stroke-width="1.8"></path>
+                            </svg>
+                            <svg lwc:else viewBox="0 0 24 24" width="28" height="28" focusable="false">
+                                <path d="M12 3l8.5 4.5L12 12 3.5 7.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path>
+                                <path d="M3.5 12L12 16.5l8.5-4.5M3.5 16.5L12 21l8.5-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path>
+                            </svg>
+                        </span>
+                        <h3>{p.title}</h3>
+                        <p class="desc">{p.description}</p>
+                        <ul class="bullets">
+                            <template for:each={p.bullets} for:item="b">
+                                <li key={b}>
+                                    <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
+                                        <path d="M5 10.5l3.2 3.2L15 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                    </svg>
+                                    <span>{b}</span>
+                                </li>
+                            </template>
+                        </ul>
+                        <button class="ask" type="button" data-product={p.title} onclick={handleAsk} aria-label={p.askLabel}>
+                            Ask about rates
+                            <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">
+                                <path d="M7 4l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                            </svg>
+                        </button>
+                    </li>
+                </template>
+            </ul>
+        </div>
+    </section>
+</template>

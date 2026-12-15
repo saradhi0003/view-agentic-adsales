@@ -13,3 +13,6 @@ data/logs/
 evals/junit.xml
 .DS_Store
 .superpowers/
+node_modules/
+.retrieve-tmp/
+coverage/

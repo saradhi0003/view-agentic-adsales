@@ -1,0 +1,5 @@
+# LWC test and tooling files are not deployable metadata
+**/__tests__/**
+**/jsconfig.json
+**/.eslintrc.json
+package.json
