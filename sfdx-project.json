@@ -15,10 +15,14 @@
     {
       "path": "force-app/rc",
       "default": false
+    },
+    {
+      "path": "force-app/experience-cloud-buyer",
+      "default": false
     }
   ],
   "name": "view",
   "namespace": "",
   "sfdcLoginUrl": "https://login.salesforce.com",
-  "sourceApiVersion": "64.0"
+  "sourceApiVersion": "68.0"
 }
