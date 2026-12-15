@@ -27,6 +27,7 @@ const T = {
   flight: '"Flight_c_devsaradhi__dlm"',
   delivery: '"AdServer_Delivery_Daily__dlm"',
   invoice: '"ViewAdEngine_invoice_B990B332__dll"',
+  opportunity: '"Opportunity_ViewRC__dll"',
   avails: '"ViewAdEngine_view_avail_forecas_F4F11EE9__dll"',
   placement: '"ViewAdEngine_view_placement_3C47E1A4__dll"',
 };
@@ -36,12 +37,15 @@ export const METRICS_TOOL = {
   title: 'View metrics (read-only)',
   description:
     'For internal View business users: read one governed metric from Data 360 (View ad sales, fictional demo). Metrics: booked_revenue, pacing_pct, ' +
-    'overdue_ar, sell_through, effective_cpm. Results follow the signed-in persona\'s account scope. Read the returned definition and notes before ' +
+    'overdue_ar, sell_through, effective_cpm, pipeline, win_rate, billed_vs_booked, quote_to_order_conversion, contract_value. Results follow the signed-in persona\'s account scope. Read the returned definition and notes before ' +
     'quoting numbers: empty rows with a note mean "not available", not zero.',
   inputSchema: {
     type: 'object',
     properties: {
-      metric: { type: 'string', enum: ['booked_revenue', 'pacing_pct', 'overdue_ar', 'sell_through', 'effective_cpm'] },
+      metric: {
+        type: 'string',
+        enum: ['booked_revenue', 'pacing_pct', 'overdue_ar', 'sell_through', 'effective_cpm', 'pipeline', 'win_rate', 'billed_vs_booked', 'quote_to_order_conversion', 'contract_value'],
+      },
       account: { type: 'string', description: 'Account key (e.g. A005) or exact account name, e.g. Harbor & Pine Agency. Optional.' },
       flight: { type: 'string', description: 'Flight key, e.g. FL0110. Optional. pacing_pct and effective_cpm only.' },
       product: { type: 'string', description: 'Product code, e.g. CTV. Optional. pacing_pct, effective_cpm and sell_through only.' },
@@ -51,8 +55,10 @@ export const METRICS_TOOL = {
       behind_only: { type: 'boolean', description: 'pacing_pct only: return flights under 90%.' },
       group_by: {
         type: 'string',
-        enum: ['account', 'flight', 'product', 'aging_bucket'],
-        description: 'booked_revenue: account. pacing_pct: flight. overdue_ar: aging_bucket or account. sell_through: product. effective_cpm: account, flight or product.',
+        enum: ['account', 'flight', 'product', 'aging_bucket', 'stage'],
+        description:
+          'booked_revenue: account. pacing_pct: flight. overdue_ar: aging_bucket or account. sell_through: product. effective_cpm: account, flight or product. ' +
+          'pipeline: stage or account. win_rate: account. billed_vs_booked: account.',
       },
     },
     required: ['metric'],
@@ -206,7 +212,90 @@ const METRICS = {
       );
     },
   },
+
+  // ---- view-rc CRM (opportunities stream from view-rc; ownership is the view-rc account owner) ----
+  pipeline: {
+    filters: ['account', 'date_from', 'date_to'],
+    groups: ['stage', 'account'],
+    sellerScoped: true,
+    definition: 'Sum of Amount on open (not closed), non-deleted view-rc opportunities, with their count. date_from/date_to filter on the close date. Account is the view-rc account name.',
+    sql(a, seller) {
+      const w = ["op.IsDeleted__c = 'false'", "op.IsClosed__c = 'false'", ...oppFilters(a, seller)];
+      const col = { stage: 'op.StageName__c', account: 'ra.Name__c' }[a.group_by];
+      return (
+        `SELECT ${col ? `${col} AS ${a.group_by}, ` : ''}SUM(op.Amount__c) AS pipeline_amount, COUNT(*) AS open_opportunities ` +
+        `FROM ${T.opportunity} op LEFT JOIN ${T.viewRcAccount} ra ON ra.Id__c = op.AccountId__c${where(w)}` +
+        (col ? ` GROUP BY ${col} ORDER BY pipeline_amount DESC, ${a.group_by}` : ' HAVING COUNT(*) > 0') + LIMIT
+      );
+    },
+  },
+
+  win_rate: {
+    filters: ['account', 'date_from', 'date_to'],
+    groups: ['account'],
+    sellerScoped: true,
+    definition: 'Closed-won / closed view-rc opportunities x 100 (by count), with won amount. date_from/date_to filter on the close date.',
+    sql(a, seller) {
+      const w = ["op.IsDeleted__c = 'false'", "op.IsClosed__c = 'true'", ...oppFilters(a, seller)];
+      const by = a.group_by === 'account';
+      return (
+        `SELECT ${by ? 'ra.Name__c AS account, ' : ''}SUM(CASE WHEN op.IsWon__c = 'true' THEN 1 ELSE 0 END) AS won, COUNT(*) AS closed, ` +
+        "ROUND(CAST(SUM(CASE WHEN op.IsWon__c = 'true' THEN 1 ELSE 0 END) * 100.0 / COUNT(*) AS NUMERIC(18, 6)), 2) AS win_rate_pct, " +
+        "SUM(CASE WHEN op.IsWon__c = 'true' THEN op.Amount__c END) AS won_amount " +
+        `FROM ${T.opportunity} op LEFT JOIN ${T.viewRcAccount} ra ON ra.Id__c = op.AccountId__c${where(w)}` +
+        (by ? ' GROUP BY ra.Name__c ORDER BY closed DESC, account' : ' HAVING COUNT(*) > 0') + LIMIT
+      );
+    },
+  },
+
+  billed_vs_booked: {
+    filters: ['account', 'date_from', 'date_to'],
+    groups: ['account'],
+    sellerScoped: true,
+    definition: 'Booked = Total Amount on activated insertion orders (as booked_revenue). Billed = invoice amount, any status, on those orders\' invoices. billed_pct = billed / booked x 100. date_from/date_to filter on the order effective date.',
+    sql(a, seller) {
+      const w = ["o.IsDeleted__c = 'false'", "o.Status_c__c = 'Activated'"];
+      if (seller) w.push(ownedBy('o.Account_c__c'));
+      if (a.account) w.push(accountIs);
+      if (a.date_from) w.push(`${date('o.Effective_Date_c__c')} >= ${date(':date_from')}`);
+      if (a.date_to) w.push(`${date('o.Effective_Date_c__c')} <= ${date(':date_to')}`);
+      const by = a.group_by === 'account';
+      return (
+        `WITH key_names AS (${KEY_NAMES}), inv AS (SELECT insertion_order_key__c AS k, SUM(amount__c) AS billed FROM ${T.invoice} GROUP BY insertion_order_key__c) ` +
+        `SELECT ${by ? 'a.Name__c AS account, ' : ''}SUM(o.Total_Amount_c__c) AS booked, SUM(COALESCE(inv.billed, 0)) AS billed, ` +
+        'ROUND(CAST(SUM(COALESCE(inv.billed, 0)) * 100.0 / NULLIF(SUM(o.Total_Amount_c__c), 0) AS NUMERIC(18, 6)), 2) AS billed_pct, COUNT(*) AS orders ' +
+        `FROM ${T.order} o LEFT JOIN inv ON inv.k = o.View_Key_c__c LEFT JOIN ${T.account} a ON a.Id__c = o.Account_c__c${where(w)}` +
+        (by ? ' GROUP BY a.Name__c ORDER BY booked DESC, account' : ' HAVING COUNT(*) > 0') + LIMIT
+      );
+    },
+  },
+
+  // Defined, but the view-rc streams they need are not active in Data 360 yet. They answer "not available", never zero.
+  quote_to_order_conversion: {
+    filters: [],
+    groups: [],
+    sellerScoped: false,
+    unavailable: 'Not available yet: the view-rc Quote and Order data streams are not active in Data 360, so quotes cannot be matched to orders. This does not mean zero.',
+    definition: 'Quotes that became an order / quotes x 100, for view-rc quotes in the period (planned).',
+  },
+  contract_value: {
+    filters: [],
+    groups: [],
+    sellerScoped: false,
+    unavailable: 'Not available yet: the view-rc Contract data stream is not active in Data 360. This does not mean zero.',
+    definition: 'Sum of contract value on activated view-rc contracts (planned).',
+  },
 };
+
+// Conditions shared by the opportunity metrics.
+function oppFilters(a, seller) {
+  const w = [];
+  if (seller) w.push(ownedBy('op.AccountId__c'));
+  if (a.account) w.push('LOWER(ra.Name__c) = LOWER(:account)');
+  if (a.date_from) w.push(`${date('op.CloseDate__c')} >= ${date(':date_from')}`);
+  if (a.date_to) w.push(`${date('op.CloseDate__c')} <= ${date(':date_to')}`);
+  return w;
+}
 
 // ---------- input checks ----------
 // & is allowed (real account names use it). Values only ever travel as bind parameters or typed JSON literals, never
@@ -307,6 +396,8 @@ export async function askViewMetrics(raw, who, ctx) {
     console.log(JSON.stringify({ tool: METRICS_TOOL.name, metric, persona, row_count: out.row_count, source, ...(fallback ? { fallback } : {}) }));
     return out;
   };
+
+  if (m.unavailable) return result([], seller ? 'accounts owned by the signed-in user' : 'all accounts', [m.unavailable]);
 
   const sql = { domain: ctx.domain, token: await ctx.getToken() };
   const params = { ...filters, today };
