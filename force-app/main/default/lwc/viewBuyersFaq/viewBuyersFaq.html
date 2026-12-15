@@ -1,0 +1,20 @@
+<template>
+    <section class="faq" aria-labelledby="vb-faq-title">
+        <div class="vb-wrap narrow">
+            <h2 id="vb-faq-title" class="reveal">Frequently asked questions</h2>
+            <div class="list">
+                <template for:each={items} for:item="item">
+                    <details key={item.key} class="item reveal" style={item.delayStyle} open={item.open} data-key={item.key}>
+                        <summary data-key={item.key} onclick={handleToggle}>
+                            <span class="q">{item.question}</span>
+                            <svg class="chev" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
+                                <path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                            </svg>
+                        </summary>
+                        <p class="a">{item.answer}</p>
+                    </details>
+                </template>
+            </div>
+        </div>
+    </section>
+</template>

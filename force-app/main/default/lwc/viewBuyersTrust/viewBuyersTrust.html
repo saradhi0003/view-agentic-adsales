@@ -1,0 +1,24 @@
+<template>
+    <section class="trust" aria-label="Why buy with View">
+        <ul class="vb-wrap tiles">
+            <template for:each={tiles} for:item="t">
+                <li key={t.key} class="tile reveal" style={t.delayStyle}>
+                    <span class="mark" aria-hidden="true">
+                        <svg lwc:if={t.isSpeed} viewBox="0 0 24 24" width="22" height="22" focusable="false">
+                            <path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="currentColor"></path>
+                        </svg>
+                        <svg lwc:elseif={t.isPerson} viewBox="0 0 24 24" width="22" height="22" focusable="false">
+                            <circle cx="12" cy="8" r="4" fill="currentColor"></circle>
+                            <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" fill="currentColor"></path>
+                        </svg>
+                        <svg lwc:else viewBox="0 0 24 24" width="22" height="22" focusable="false">
+                            <path d="M12 3l7 3v6c0 4.5-3 7.7-7 9-4-1.3-7-4.5-7-9V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path>
+                            <path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                        </svg>
+                    </span>
+                    <span class="label">{t.label}</span>
+                </li>
+            </template>
+        </ul>
+    </section>
+</template>
