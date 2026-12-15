@@ -1,0 +1,53 @@
+AccountKey,Name,Type,ParentKey,AgencyKey,Industry,OwnerKey,CreditLimit,Terms,IsSeed,Source
+A001,Northwind Media Group,Holding Company,,,Advertising,U019,2500000,Net 60,false,existing
+A002,Bluepeak Holdings,Holding Company,,,Advertising,U019,2500000,Net 60,true,existing
+A003,Northwind Digital,Agency,A001,,Advertising,U001,1500000,Net 60,false,existing
+A004,Northwind Performance,Agency,A001,,Advertising,U002,1500000,Net 60,false,existing
+A005,Bluepeak Media,Agency,A002,,Advertising,U001,1500000,Net 60,true,existing
+A006,Bluepeak Social,Agency,A002,,Advertising,U001,1500000,Net 60,true,existing
+A007,Harbor & Pine Agency,Agency,,,Advertising,U001,1500000,Net 60,false,existing
+A008,Summit Programmatic Partners,Agency,,,Advertising,U002,1500000,Net 60,false,existing
+A009,Acme Motors,Advertiser,,A003,Automotive,U001,750000,Net 30,false,existing
+A010,Fresh Basket Grocers,Advertiser,,A004,Retail,U001,750000,Net 30,false,existing
+A011,Lumen Telecom,Advertiser,,A004,Telecom,U004,750000,Net 30,false,existing
+A012,Orbit Airlines,Advertiser,,A006,Travel,U003,750000,Net 30,false,existing
+A013,Crestline Bank,Advertiser,,,Financial Services,U003,750000,Net 30,false,existing
+A014,Nimbus Software,Advertiser,,A008,Technology,U004,750000,Net 30,false,existing
+A015,Verde Beverages,Advertiser,,A005,CPG,U002,750000,Net 30,false,existing
+A016,Polar Outdoor Gear,Advertiser,,,Retail,U003,750000,Net 30,false,existing
+A017,Brightside Insurance,Advertiser,,A003,Financial Services,U001,750000,Net 30,true,existing
+A018,Sparrow Streaming,Advertiser,,A003,Media & Entertainment,U003,750000,Net 30,false,existing
+A019,Atlas Home Improvement,Advertiser,,A007,Retail,U003,750000,Net 30,false,existing
+A020,Tidewater Cruises,Advertiser,,A008,Travel,U004,750000,Net 30,false,existing
+A021,Quill Education,Advertiser,,,Education,U003,750000,Net 30,false,existing
+A022,Halo Health Clinics,Advertiser,,,Healthcare,U003,750000,Net 30,false,existing
+A023,Kestrel Electronics,Advertiser,,,Technology,U003,750000,Net 30,false,existing
+A024,Juniper Cosmetics,Advertiser,,,CPG,U003,750000,Net 30,false,existing
+A025,Acme EV,Brand,A009,A003,Automotive,U001,400000,Net 30,false,existing
+A026,Verde Sparkling,Brand,A015,A005,CPG,U002,400000,Net 30,false,existing
+A027,Kestrel Audio,Brand,A023,,Technology,U003,400000,Net 30,false,existing
+A028,Juniper Skin,Brand,A024,,CPG,U003,400000,Net 30,false,existing
+A029,Pixel Exchange (SSP partner),Programmatic Partner,,,Ad Tech,U012,250000,Net 30,false,existing
+A030,Bidwise DSP (DSP partner),Programmatic Partner,,,Ad Tech,U012,250000,Net 30,false,existing
+A031,Capricorn Coffee,Advertiser,,,CPG,U001,500000,Net 30,true,engine
+A032,Godavari Silks,Advertiser,,A004,Retail,U002,500000,Net 30,false,engine
+A033,Charminar Foods,Advertiser,,,CPG,U003,500000,Net 30,false,engine
+A034,Krishna Motors,Advertiser,,A006,Automotive,U004,500000,Net 30,false,engine
+A035,Deccan Telecom,Advertiser,,A007,Telecom,U001,500000,Net 30,false,engine
+A036,Lotus Pharma,Advertiser,,,Healthcare,U002,500000,Net 30,false,engine
+A037,Monsoon Travels,Advertiser,,A003,Travel,U003,500000,Net 30,false,engine
+A038,Pearl City Realty,Advertiser,,A004,Real Estate,U004,500000,Net 30,false,engine
+A039,Saffron Restaurants,Advertiser,,,Retail,U001,500000,Net 30,false,engine
+A040,Tank Bund Fitness,Advertiser,,A006,Healthcare,U002,500000,Net 30,false,engine
+A041,Hitech Learning,Advertiser,,A007,Education,U003,500000,Net 30,false,engine
+A042,Golconda Jewels,Advertiser,,,Retail,U004,500000,Net 30,false,engine
+A043,Banjara Fashion,Advertiser,,A003,Retail,U001,500000,Net 30,false,engine
+A044,Coastal Cement,Advertiser,,A004,Industrial,U002,500000,Net 30,false,engine
+A045,Nizam Spices,Advertiser,,,CPG,U003,500000,Net 30,false,engine
+A046,Vizag Ports Logistics,Advertiser,,A006,Transportation,U004,500000,Net 30,false,engine
+A047,StreamNest (CTV app partner),Rev-Share Partner,,,Media,U012,0,Net 45,false,engine
+A048,Telugu Talkies OTT,Rev-Share Partner,,,Media,U012,0,Net 45,false,engine
+A049,NewsWire Syndicate,Rev-Share Partner,,,Media,U012,0,Net 45,false,engine
+A050,PlayBox Games,Rev-Share Partner,,,Media,U012,0,Net 45,false,engine
+A051,CityPulse Local,Rev-Share Partner,,,Media,U012,0,Net 45,false,engine
+A052,SoundBay Podcasts,Rev-Share Partner,,,Media,U012,0,Net 45,false,engine

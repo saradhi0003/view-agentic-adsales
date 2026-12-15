@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Hosted MCP server viewseller: keeps negotiate_with_view_seller and adds ask_view_sales_assistant
+  (global Apex ViewAskSalesAssistant). McpServerDefinition needs API 66.0 or later, so it ships in its own
+  manifest. Deploy it after manifest/p2-orchestrator.xml: sf project deploy start -x manifest/p2-mcp.xml -o view-af
+-->
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>viewseller</members>
+        <name>McpServerDefinition</name>
+    </types>
+    <version>68.0</version>
+</Package>

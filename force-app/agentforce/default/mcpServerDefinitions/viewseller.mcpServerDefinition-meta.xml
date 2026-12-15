@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<McpServerDefinition xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Talk to View&apos;s Agentforce seller agent</description>
+    <masterLabel>View Seller Agent</masterLabel>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>ag:View_Sales_Assistant</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>invoke</operation>
+        </apiDefinition>
+        <descriptionOverride>Talk to View&apos;s Agentforce seller agent as a media buyer: ask list prices, CTV/takeover availability, build and price proposals, make and counter offers, check your flight pacing, invoices and make-goods. Send your full message in plain language; the agent negotiates within View&apos;s pricing guardrails and returns its reply.</descriptionOverride>
+        <destructive>false</destructive>
+        <idempotent>false</idempotent>
+        <openWorld>false</openWorld>
+        <readOnly>false</readOnly>
+        <returnDirect>false</returnDirect>
+        <toolName>negotiate_with_view_seller</toolName>
+        <toolTitle>negotiate_with_view_seller</toolTitle>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-ViewAskSalesAssistant</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>ViewAskSalesAssistant</operation>
+        </apiDefinition>
+        <descriptionOverride>For View employees. Ask View's internal sales desk one question in plain language (flight pacing and make-goods, invoices and payments, creative QA, political compliance, audiences and consent, partner rev share, forecast, exec brief). Pass question (required) and accountName (optional: an account name such as Crestline Bank, or a View key such as A013). Returns one combined answer, the specialists used, any keys still needed, and a Sources line. Read only; never states a price.</descriptionOverride>
+        <destructive>false</destructive>
+        <idempotent>true</idempotent>
+        <openWorld>false</openWorld>
+        <readOnly>true</readOnly>
+        <returnDirect>false</returnDirect>
+        <toolName>ask_view_sales_assistant</toolName>
+        <toolTitle>Ask View Sales Assistant</toolTitle>
+    </tools>
+</McpServerDefinition>
