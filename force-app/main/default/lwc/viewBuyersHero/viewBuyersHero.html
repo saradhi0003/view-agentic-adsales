@@ -1,0 +1,52 @@
+<template>
+    <section class="hero" aria-labelledby="vb-hero-title">
+        <div class="bg" aria-hidden="true">
+            <span class="blob blob--a"></span>
+            <span class="blob blob--b"></span>
+            <span class="blob blob--c"></span>
+            <span class="gridlines"></span>
+        </div>
+        <div class="vb-wrap grid">
+            <div class="copy">
+                <p class="eyebrow reveal"><span class="pulse" aria-hidden="true"></span>CTV and display advertising</p>
+                <h1 id="vb-hero-title" class="reveal" style="--vb-delay: 80ms">
+                    Buy premium <span class="grad">CTV and display</span> inventory in minutes
+                </h1>
+                <p class="sub reveal" style="--vb-delay: 160ms">Ask our AI sales desk for rates, availability and a quote. A seller steps in whenever you need one.</p>
+                <div class="actions reveal" style="--vb-delay: 240ms">
+                    <button class="vb-btn vb-btn--primary sheen" type="button" onclick={handleChat}>
+                        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
+                            <path d="M4 4h12a2 2 0 012 2v6a2 2 0 01-2 2H9l-4 3v-3H4a2 2 0 01-2-2V6a2 2 0 012-2z" fill="currentColor"></path>
+                        </svg>
+                        Chat with sales
+                    </button>
+                    <a class="vb-btn vb-btn--secondary" href="#products" onclick={handleProducts}>See products</a>
+                </div>
+            </div>
+            <div class="stage reveal" style="--vb-delay: 200ms">
+                <div class="tv" aria-hidden="true">
+                    <div class="screen">
+                        <span class="play"></span>
+                        <span class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                    </div>
+                    <span class="stand"></span>
+                </div>
+                <div class="preview" role="img" aria-label="Example conversation with the View sales desk">
+                    <div class="preview-head" aria-hidden="true">
+                        <span class="dot"></span>
+                        <span class="preview-title">View sales desk</span>
+                        <span class="live"><span class="live-dot"></span>Online</span>
+                    </div>
+                    <div class="msgs" aria-hidden="true">
+                        <p class="msg msg--buyer">What's your CTV rate for 2M impressions?</p>
+                        <p class="typing"><span></span><span></span><span></span></p>
+                        <p class="msg msg--desk">I can price that now. Tell me your flight dates and targeting.</p>
+                    </div>
+                </div>
+                <span class="chip chip--a" aria-hidden="true">Connected TV</span>
+                <span class="chip chip--b" aria-hidden="true">Display</span>
+                <span class="chip chip--c" aria-hidden="true">Seller on every deal</span>
+            </div>
+        </div>
+    </section>
+</template>

@@ -1,0 +1,11 @@
+{
+    "extends": ["@salesforce/eslint-config-lwc/recommended"],
+    "overrides": [
+        {
+            "files": ["**/__tests__/**/*.js"],
+            "plugins": ["jest"],
+            "env": { "jest/globals": true, "node": true },
+            "extends": ["plugin:jest/recommended"]
+        }
+    ]
+}

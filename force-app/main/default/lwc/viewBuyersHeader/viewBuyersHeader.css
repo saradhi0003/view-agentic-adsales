@@ -1,0 +1,203 @@
+/* View Buyers design tokens (same values in every component) */
+:host {
+    --vb-navy-900: #0a1730;
+    --vb-navy-800: #0f2142;
+    --vb-navy-700: #16305c;
+    --vb-accent: #3da9fc;
+    --vb-accent-2: #7f5af0;
+    --vb-gold: #f5c451;
+    --vb-text: #eaf0fa;
+    --vb-muted: #9db0cf;
+    --vb-radius: 16px;
+    --vb-pill: 999px;
+    --vb-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    --vb-s1: 8px;
+    --vb-s2: 16px;
+    --vb-s3: 24px;
+    --vb-s4: 40px;
+    --vb-s5: 64px;
+    --vb-max: 1200px;
+    --vb-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    display: block;
+    font-family: var(--vb-font);
+    color: var(--vb-text);
+}
+
+.vb-wrap {
+    max-width: var(--vb-max);
+    margin: 0 auto;
+    padding: 0 var(--vb-s3);
+    box-sizing: border-box;
+}
+
+.vb-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--vb-s1);
+    padding: 12px 24px;
+    border-radius: var(--vb-pill);
+    font: 600 1rem/1.2 var(--vb-font);
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.vb-btn--primary {
+    border: 0;
+    color: #ffffff;
+    background: linear-gradient(135deg, var(--vb-accent), var(--vb-accent-2));
+    box-shadow: 0 6px 18px rgba(61, 169, 252, 0.25);
+    text-shadow: 0 1px 1px rgba(10, 23, 48, 0.45);
+}
+
+.vb-btn--secondary {
+    border: 1px solid var(--vb-accent);
+    color: var(--vb-text);
+    background: transparent;
+}
+
+.vb-btn:hover {
+    transform: translateY(-2px);
+}
+
+.vb-btn--secondary:hover {
+    background: rgba(61, 169, 252, 0.12);
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+    outline: 2px solid var(--vb-accent);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+
+    .vb-btn:hover {
+        transform: none;
+    }
+}
+
+.bar {
+    background: rgba(10, 23, 48, 0.82);
+    backdrop-filter: saturate(140%) blur(12px);
+    -webkit-backdrop-filter: saturate(140%) blur(12px);
+    border-bottom: 1px solid var(--vb-navy-700);
+}
+
+.inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--vb-s3);
+    min-height: 68px;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--vb-text);
+    text-decoration: none;
+    border-radius: 10px;
+}
+
+.wordmark {
+    font-weight: 700;
+    font-size: 1.125rem;
+    letter-spacing: 0.01em;
+}
+
+.nav {
+    display: flex;
+    align-items: center;
+    gap: var(--vb-s3);
+}
+
+.links {
+    display: flex;
+    gap: var(--vb-s3);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.links a {
+    color: var(--vb-muted);
+    text-decoration: none;
+    font-weight: 500;
+    padding: 6px 2px;
+    border-radius: 6px;
+}
+
+.links a:hover {
+    color: var(--vb-text);
+}
+
+.menu {
+    display: none;
+    background: transparent;
+    border: 1px solid var(--vb-navy-700);
+    color: var(--vb-text);
+    border-radius: 10px;
+    padding: 6px;
+    cursor: pointer;
+}
+
+@media (max-width: 767px) {
+    .menu {
+        display: inline-flex;
+    }
+
+    .nav {
+        display: none;
+        position: absolute;
+        top: 68px;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--vb-s2);
+        padding: var(--vb-s3);
+        background: var(--vb-navy-900);
+        border-bottom: 1px solid var(--vb-navy-700);
+        box-shadow: var(--vb-shadow);
+    }
+
+    .nav--open {
+        display: flex;
+    }
+
+    .links {
+        flex-direction: column;
+        gap: var(--vb-s1);
+    }
+
+    .links a {
+        display: block;
+        padding: 10px 4px;
+    }
+
+    .bar {
+        position: relative;
+    }
+}
+
+.logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, var(--vb-accent), var(--vb-accent-2));
+    box-shadow: 0 0 18px rgba(61, 169, 252, 0.35);
+}
