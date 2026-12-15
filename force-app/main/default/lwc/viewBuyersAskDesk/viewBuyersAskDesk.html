@@ -1,0 +1,92 @@
+<template>
+    <section class="ask" aria-labelledby="ask-title">
+        <div class="vb-wrap inner">
+            <header class="intro reveal">
+                <p class="kicker">One desk, five things it can do</p>
+                <h2 id="ask-title">Ask the desk</h2>
+                <p class="lead">Pick a question to see the kind of answer you get. Then ask it for real: the live chat gives your actual rates, quotes and campaign figures.</p>
+            </header>
+
+            <div class="grid">
+                <div class="cards" role="group" aria-label="What the desk can do">
+                    <template for:each={skills} for:item="s">
+                        <button key={s.id} type="button" class={s.cardClass} style={s.delayStyle}
+                            data-id={s.id} aria-pressed={s.pressed} onclick={handlePick}>
+                            <span class="icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                    stroke-linecap="round" stroke-linejoin="round"><path d={s.icon}></path></svg>
+                            </span>
+                            <span class="text">
+                                <span class="title-row">
+                                    <span class="title">{s.title}</span>
+                                    <template lwc:if={s.locked}><span class="badge">Sign in</span></template>
+                                </span>
+                                <span class="blurb">{s.blurb}</span>
+                            </span>
+                        </button>
+                    </template>
+                </div>
+
+                <div class="chat reveal" style="--vb-delay: 160ms">
+                    <div class="chat-head">
+                        <span class="avatar" aria-hidden="true">V</span>
+                        <span class="who">
+                            <span class="name">View Buyer Desk</span>
+                            <span class="sub">Agentforce, with a seller on every deal</span>
+                        </span>
+                        <span class="sample">Sample answer</span>
+                    </div>
+
+                    <div class="chat-body" aria-live="polite">
+                        <p class="msg msg--buyer">{question}</p>
+
+                        <template lwc:if={typing}>
+                            <span class="typing" aria-label="The desk is typing"><i></i><i></i><i></i></span>
+                        </template>
+
+                        <template lwc:if={showAnswer}>
+                            <template for:each={answers} for:item="a">
+                                <div key={a.key} class="msg msg--desk">
+                                    <p class="answer-title">{a.title}</p>
+                                    <template for:each={a.rows} for:item="r">
+                                        <div key={r.key} class="row">
+                                            <div class="row-line">
+                                                <span class="label">{r.label}</span>
+                                                <span class={r.valueClass}>{r.value}</span>
+                                            </div>
+                                            <template lwc:if={r.hasBar}>
+                                                <span class="bar" aria-hidden="true"><span class={r.barClass} style={r.barStyle}></span></span>
+                                            </template>
+                                        </div>
+                                    </template>
+                                    <p class="note">{a.note}</p>
+                                </div>
+                            </template>
+                            <template lwc:if={isLocked}>
+                                <p class="lock">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+                                    <span>Guests only ever see this sample. Sign in to the buyer portal to see your own campaigns.</span>
+                                </p>
+                            </template>
+                        </template>
+                    </div>
+
+                    <div class="chat-foot">
+                        <button type="button" class="vb-btn vb-btn--primary ask-btn" onclick={handleAsk}>Ask this in live chat</button>
+                        <template lwc:if={showSignIn}>
+                            <a class="vb-btn vb-btn--secondary" href={signInUrl}>Sign in</a>
+                        </template>
+                        <span class="hint">Opens the chat and sends this question.</span>
+                    </div>
+                </div>
+            </div>
+
+            <ol class="steps reveal" style="--vb-delay: 240ms">
+                <li><span class="num">1</span>Pick a question</li>
+                <li><span class="num">2</span>See a sample answer, no real numbers</li>
+                <li><span class="num num--on">3</span>Ask it live and get your real figures</li>
+            </ol>
+            <p class="fine">Sample content. Campaign and invoice names are examples, not real accounts.</p>
+        </div>
+    </section>
+</template>

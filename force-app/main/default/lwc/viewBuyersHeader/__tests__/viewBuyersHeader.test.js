@@ -28,7 +28,7 @@ describe('c-view-buyers-header', () => {
         expect(root.querySelector('header')).not.toBeNull();
         expect(root.querySelector('.wordmark').textContent).toBe('View Ad Sales');
         const links = [...root.querySelectorAll('nav a')].map((a) => a.textContent);
-        expect(links).toEqual(['Products', 'How it works', 'FAQ']);
+        expect(links).toEqual(['Ask the desk', 'Products', 'How it works', 'FAQ']);
         expect(root.querySelector('button.quote').textContent).toContain('Get a quote');
     });
 

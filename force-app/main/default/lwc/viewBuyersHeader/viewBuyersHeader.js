@@ -5,6 +5,7 @@ export default class ViewBuyersHeader extends LightningElement {
     menuOpen = false;
 
     links = [
+        { section: 'ask', href: '#ask', label: 'Ask the desk' },
         { section: 'products', href: '#products', label: 'Products' },
         { section: 'how', href: '#how', label: 'How it works' },
         { section: 'faq', href: '#faq', label: 'FAQ' }
