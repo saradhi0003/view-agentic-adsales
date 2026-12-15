@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>66.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>View Buyers Ask the Desk</masterLabel>
+    <description>Skill cards with a sample answer preview that hands the question to the live chat. No real prices or account data.</description>
+    <targets>
+        <target>lightningCommunity__Page</target>
+        <target>lightningCommunity__Default</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightningCommunity__Default">
+            <property name="signInUrl" type="String" label="Sign-in link" description="Where the Sign in button goes. Leave empty to hide the button."/>
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

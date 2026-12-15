@@ -31,6 +31,14 @@
                       "type" : "component"
                     },
                     {
+                      "attributes" : {
+                        "signInUrl" : ""
+                      },
+                      "definition" : "c:viewBuyersAskDesk",
+                      "id" : "b955c69f-a893-499e-8fed-dae9806a438f",
+                      "type" : "component"
+                    },
+                    {
                       "attributes" : {},
                       "definition" : "c:viewBuyersProducts",
                       "id" : "e65d33c4-78cd-40f5-935b-e074fd9296b1",
