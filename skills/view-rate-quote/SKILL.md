@@ -1,38 +1,33 @@
 ---
 name: view-rate-quote
-description: Use when someone asks the View seller desk for rates, a price quote, a package price, or makes or counters an offer (for example CTV impressions or Homepage Takeover days), or when an internal View team member asks what price to quote or counter. Gets every price from the View connector; never calculates prices itself.
+description: Use when someone asks View for rates, list prices, a price quote, a package price, a discount, or makes or counters an offer (for example CTV impressions or Homepage Takeover days). Shows list rate-card data from Confluence only and never calculates prices; quotes, counters and discounts go through View_Team_Desk in Salesforce.
 ---
 
 # View rate quote
 
 ## Tools
-- View connector (MCP):
-  - `ask_view_seller`: the buyer-facing seller desk. Use when the signed-in user is acting as a buyer.
-  - `ask_view_sales_assistant`: internal View team questions about pricing, deal desk and quotes.
-- Atlassian connector (internal users only): Confluence "Negotiation and Counter-Offer Rules", "Rate Card and List Pricing", "Custom Packages and Seller Hand-off" under "View Company Knowledge".
+- Atlassian connector: Confluence "Rate Card and List Pricing" under "View Company Knowledge". Internal users may also see "Negotiation and Counter-Offer Rules" and "Custom Packages and Seller Hand-off".
+- Salesforce Data 360 MCP server (optional, for context only): delivery and sell-through for a product, through `execute` with `d360_sdm_get` and `d360_sdm_query` on `View_Ad_Sales_Semantic` (for example `Sell_Through_Pct_clc` by `Placement.Plc_Surface`). The Data 360 model has no rate card, so list prices come only from Confluence.
 
 ## Steps
-1. Decide who is asking. If `ask_view_seller` is the tool available and the user is a buyer, use `ask_view_seller`. If the user is internal, use `ask_view_sales_assistant`.
-2. Collect product, quantity or dates, and the client if an agency asks. If the product or client is ambiguous, ask before sending.
-3. Send the request as the user phrased it, keeping the negotiation going with the returned `session_id`.
-4. For a counter-offer from the buyer, pass it unchanged to the same session.
-5. Report the price, quantity and total exactly as the tool returned them. Do not recompute, round differently or combine lines yourself.
-6. Internal users only: if they ask why a price was offered, you may cite the Confluence negotiation or discount policy by page title.
+1. Find the product the user means (for example CTV Impressions, Display, Homepage Takeover). If it's ambiguous, ask.
+2. Read "Rate Card and List Pricing" in Confluence. Show the list rate exactly as the page states it (unit, unit price, minimums), citing the page title.
+3. Do not price the request. Don't multiply, total, discount, counter or combine lines, even when the math looks simple.
+4. Tell the user: "Quotes, totals, counters and discounts are made by View_Team_Desk in Salesforce. Please ask there (or ask your View seller) for a priced quote."
+5. If the user makes or counters an offer, don't answer it. Pass the same message: offers go to View_Team_Desk in Salesforce.
+6. Internal users only: if they ask how negotiation works, you may cite the Confluence negotiation policy by page title. Never give numbers that aren't on the list-price page.
 
 ## Grounding rules
-- Every price, discount and total comes only from `ask_view_seller` or `ask_view_sales_assistant`.
-- Never compute prices, discounts or counters yourself, even if the math looks simple.
-- Never say "floor", "walk-away", "minimum price" or "margin" to a buyer. If a tool reply contains them, do not repeat them.
-- Never show Confluence internal policy pages to a buyer.
-- If the tool gives no price, say "not found" and offer to ask the seller desk again. Do not guess.
+- List prices come only from the Confluence rate-card page, quoted as written. If the page or product isn't found, say "not found".
+- Never compute prices, totals, discounts or counters.
+- Never say "floor", "walk-away", "minimum price" or "margin" to a buyer, and never show internal policy pages to a buyer.
 
 ## Output
 Short table:
 
-| Product | Quantity / dates | Unit price | Total | Status |
-|---|---|---|---|---|
+| Product | Unit | List price (from Confluence) | Source page |
+|---|---|---|---|
 
-Then 2–3 bullets:
-- What was offered or countered, in the tool's words.
-- Any conditions or next step the tool stated.
-- Internal only: policy note with the Confluence page cited.
+Then 1–2 bullets:
+- "For a quote, total, counter or discount, use View_Team_Desk in Salesforce."
+- Any minimums or notes the rate-card page states, quoted.
