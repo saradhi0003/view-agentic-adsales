@@ -19,7 +19,7 @@
                             <span class="text">
                                 <span class="title-row">
                                     <span class="title">{s.title}</span>
-                                    <template lwc:if={s.locked}><span class="badge">Sign in</span></template>
+                                    <template lwc:if={s.locked}><span class="badge">Your account</span></template>
                                 </span>
                                 <span class="blurb">{s.blurb}</span>
                             </span>
@@ -65,7 +65,7 @@
                             <template lwc:if={isLocked}>
                                 <p class="lock">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
-                                    <span>Guests only ever see this sample. Sign in to the buyer portal to see your own campaigns.</span>
+                                    <span>This is a sample. Tell the desk which company you are with and it shows your own campaigns and invoices.</span>
                                 </p>
                             </template>
                         </template>
