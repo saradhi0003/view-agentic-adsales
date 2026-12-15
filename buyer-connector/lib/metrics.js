@@ -2,9 +2,15 @@
 // Callers pick a named metric and filters; they never send SQL. Each metric has fixed SQL here, filter values travel as
 // bind parameters, and the persona scope is added in code before anything is queried.
 //
+// Finance and executive read through the Data 360 semantic model first (lib/semantic.js); if that query fails for any
+// reason, the same request runs as the fixed SQL below, so the answer and its shape never depend on the semantic path.
+// Set VIEW_METRICS_SEMANTIC=off to use only the fixed SQL.
+//
 // Seller scope follows ViewAccessScope.cls: accounts whose owner is the signed-in user, in Account_ViewRC. It fails
 // closed: where a source has no ID link to those accounts, the seller gets no rows and a note saying why. Accounts are
 // never matched by name across orgs, because a shared name does not prove ownership.
+
+import { semanticRows, gatewayRunner } from './semantic.js';
 
 export const API_VERSION = 'v64.0';
 export const ROW_CAP = 200;
@@ -36,7 +42,7 @@ export const METRICS_TOOL = {
     type: 'object',
     properties: {
       metric: { type: 'string', enum: ['booked_revenue', 'pacing_pct', 'overdue_ar', 'sell_through', 'effective_cpm'] },
-      account: { type: 'string', description: 'Account key (e.g. A005) or exact account name. Optional.' },
+      account: { type: 'string', description: 'Account key (e.g. A005) or exact account name, e.g. Harbor & Pine Agency. Optional.' },
       flight: { type: 'string', description: 'Flight key, e.g. FL0110. Optional. pacing_pct and effective_cpm only.' },
       product: { type: 'string', description: 'Product code, e.g. CTV. Optional. pacing_pct, effective_cpm and sell_through only.' },
       date_from: { type: 'string', description: 'YYYY-MM-DD. Optional.' },
@@ -137,7 +143,7 @@ const METRICS = {
     filters: ['account', 'date_from', 'date_to'],
     groups: ['aging_bucket', 'account'],
     sellerScoped: false,
-    definition: 'Sum of invoice amount where due date is before today and status is not Paid, by days past due: 1-30, 31-60, 61-90, 90+ (91 or more). date_from/date_to filter on the due date; leave them out for total overdue AR. Accounts are the bill-to account key, with a name where one can be traced.',
+    definition: 'Sum of invoice amount where status is not Paid AND due date is before today (an invoice due today or later is never overdue, whatever its status field says), by days past due: 1-30, 31-60, 61-90, 90+ (91 or more). date_from/date_to filter on the due date; leave them out for total overdue AR. Accounts are the bill-to account key, with a name where one can be traced.',
     sql(a) {
       const w = [`${date('i.due_date__c')} < ${date(':today')}`, "COALESCE(i.status__c, '') <> 'Paid'"];
       if (a.account) w.push('(LOWER(i.bill_to_account_key__c) = LOWER(:account) OR LOWER(n.nm) = LOWER(:account))');
@@ -203,7 +209,9 @@ const METRICS = {
 };
 
 // ---------- input checks ----------
-const TEXT = /^[A-Za-z0-9 _.-]{1,80}$/;
+// & is allowed (real account names use it). Values only ever travel as bind parameters or typed JSON literals, never
+// inside SQL or formula text, so no character here needs escaping.
+const TEXT = /^[A-Za-z0-9 _.&-]{1,80}$/;
 const isDate = (s) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
   const d = new Date(s + 'T00:00:00Z');
@@ -218,7 +226,7 @@ export function checkArgs(raw) {
   if (!props.metric.enum.includes(raw.metric)) throw new Error('Unknown metric. Use one of: ' + props.metric.enum.join(', '));
   for (const k of ['account', 'flight', 'product'])
     if (raw[k] !== undefined && (typeof raw[k] !== 'string' || !TEXT.test(raw[k])))
-      throw new Error(k + ' may only contain letters, numbers, spaces and _ . - (80 characters at most).' + (k === 'account' ? ' For other names, use the account key.' : ''));
+      throw new Error(k + ' may only contain letters, numbers, spaces and _ . & - (80 characters at most).' + (k === 'account' ? ' For other names, use the account key.' : ''));
   for (const k of ['date_from', 'date_to', 'as_of'])
     if (raw[k] !== undefined && (typeof raw[k] !== 'string' || !isDate(raw[k]))) throw new Error(k + ' must be a valid date, YYYY-MM-DD');
   if (raw.behind_only !== undefined && typeof raw.behind_only !== 'boolean') throw new Error('behind_only must be true or false');
@@ -292,9 +300,11 @@ export async function askViewMetrics(raw, who, ctx) {
   const today = new Date().toISOString().slice(0, 10);
   if (args.metric === 'pacing_pct' && !args.as_of) args.as_of = today;
   const { metric, ...filters } = args;
+  let source = 'sql';
+  let fallback;
   const result = (rows, scope, notes = []) => {
     const out = { metric, persona, scope, filters, rows: rows.slice(0, ROW_CAP), row_count: Math.min(rows.length, ROW_CAP), truncated: rows.length > ROW_CAP, definition: m.definition, notes };
-    console.log(JSON.stringify({ tool: METRICS_TOOL.name, metric, persona, row_count: out.row_count }));
+    console.log(JSON.stringify({ tool: METRICS_TOOL.name, metric, persona, row_count: out.row_count, source, ...(fallback ? { fallback } : {}) }));
     return out;
   };
 
@@ -312,7 +322,18 @@ export async function askViewMetrics(raw, who, ctx) {
     if (!m.sellerScoped)
       return result([], 'accounts owned by the signed-in user', ['Not available for this persona: ' + metric + ' data has no link to account ownership, so it cannot be limited to your accounts. This does not mean zero.']);
   }
-  const rows = await runSql(sql, m.sql(args, seller), params);
+  let rows;
+  if (!seller && process.env.VIEW_METRICS_SEMANTIC !== 'off') {
+    try {
+      const run = ctx.semanticRunner || gatewayRunner({ domain: sql.domain, token: sql.token, apiVersion: API_VERSION });
+      rows = (await semanticRows(metric, args, run)).slice(0, ROW_CAP + 1);
+      source = 'semantic';
+    } catch {
+      // Logged as a fixed code only: the error text can carry request details.
+      fallback = 'semantic_error';
+    }
+  }
+  if (!rows) rows = await runSql(sql, m.sql(args, seller), params);
   const notes = m.notes ? m.notes(rows) : [];
   if (!rows.length && seller) notes.push('No rows could be tied to accounts you own. Orders and flights may not yet be linked to your accounts in Data 360, so this does not mean zero.');
   else if (!rows.length && args.account) notes.push('Nothing matched. Check the exact account name: not every account key can be traced to a name, so this does not prove the value is zero.');

@@ -5,7 +5,15 @@
 # Deploy: replicate in Tableau Semantics / Data Cloud semantic data model UI per docs/fsd-semantic-agent.md.
 # Metadata API: semantic data models are not in this repo's sf deploy path (API 64); this file is the source of truth.
 
-version: "1.1.0"
+# 1.2.0 (2026-12-15, build/semantic-model): the LIVE model in view-af is now defined by data360/semantic/additions.json,
+#   applied with the Tableau Semantics Authoring API by scripts/data360/semantic_model.mjs (dry-run | apply | verify).
+#   It reads the populated objects (Flight_c_devsaradhi__dlm, Insertion_Order_c_devsaradhi__dlm, AdServer_Delivery_Daily__dlm,
+#   ViewAdEngine invoice / avails / placement DLOs, ssot__Account__dlm) with relationships order -> flight -> delivery,
+#   invoice -> order -> bill-to account, avails -> placement, and the five metrics booked_revenue, pacing_pct, overdue_ar,
+#   sell_through, effective_cpm as calculated measures. The *_ViewRC__dlm names below do not exist in view-af; the logical
+#   tables below are the target contract, additions.json is what is deployed.
+
+version: "1.2.0"
 name: View_Ad_Sales_Semantic
 description: Unified metrics over Data 360 DMOs and org-local agent objects. No CRM copy into orgfarm.
 
