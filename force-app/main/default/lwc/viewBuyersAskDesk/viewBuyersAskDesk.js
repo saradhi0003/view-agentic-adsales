@@ -56,7 +56,7 @@ const SKILLS = [
         id: 'pacing',
         locked: true,
         title: 'Campaign pacing',
-        blurb: 'Delivery against plan for your live flights.',
+        blurb: 'Delivery against plan for your flights. Just name your company.',
         icon: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
         question: 'How is my campaign pacing?',
         answer: 'Your campaigns (sample)',
@@ -65,7 +65,7 @@ const SKILLS = [
             { label: 'Display retargeting', value: '48% delivered, behind', tone: GOLD, pct: 48 },
             { label: 'Holiday sports', value: 'Starts next week', tone: INK, pct: 3 }
         ],
-        note: 'Signed in, you see only your own account.'
+        note: 'Name your company in the chat and the desk shows that account only.'
     },
     {
         id: 'invoices',
@@ -80,7 +80,7 @@ const SKILLS = [
             { label: 'Invoice 1057', value: 'Due in 12 days', tone: INK },
             { label: 'Invoice 1061', value: 'Overdue by 5 days', tone: RED }
         ],
-        note: 'Signed in, you see only your own account.'
+        note: 'Name your company in the chat and the desk shows that account only.'
     }
 ];
 
