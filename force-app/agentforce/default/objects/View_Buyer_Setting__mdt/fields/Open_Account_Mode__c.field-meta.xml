@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Open_Account_Mode__c</fullName>
+    <defaultValue>true</defaultValue>
+    <description>DEMO ONLY. When checked, a chat buyer who names a company can see that one account's campaigns, pacing, invoices and orders with no verification. Uncheck to turn account data off in chat (the desk then collects details and hands off).</description>
+    <externalId>false</externalId>
+    <fieldManageability>SubscriberControlled</fieldManageability>
+    <label>Open Account Mode</label>
+    <type>Checkbox</type>
+</CustomField>

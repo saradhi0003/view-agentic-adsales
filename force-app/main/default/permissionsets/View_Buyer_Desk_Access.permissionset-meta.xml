@@ -3,7 +3,11 @@
     <label>View Buyer Desk Access</label>
     <description>Buyer-safe Apex for the customer-facing View Buyer Desk agent user. No object access to floors, playbooks or other buyers. Escalation to a human needs View_Escalation_Desk as well, because View_Escalation__c lives only in view-af.</description>
     <hasActivationRequired>false</hasActivationRequired>
+    <classAccesses><apexClass>ViewBuyerAccountInsights</apexClass><enabled>true</enabled></classAccesses>
+    <classAccesses><apexClass>ViewBuyerData</apexClass><enabled>true</enabled></classAccesses>
+    <classAccesses><apexClass>ViewBuyerInventory</apexClass><enabled>true</enabled></classAccesses>
     <classAccesses><apexClass>ViewBuyerQuote</apexClass><enabled>true</enabled></classAccesses>
     <classAccesses><apexClass>ViewGetRateCard</apexClass><enabled>true</enabled></classAccesses>
     <classAccesses><apexClass>ViewPricingService</apexClass><enabled>true</enabled></classAccesses>
+    <customMetadataTypeAccesses><enabled>true</enabled><name>View_Buyer_Setting__mdt</name></customMetadataTypeAccesses>
 </PermissionSet>
