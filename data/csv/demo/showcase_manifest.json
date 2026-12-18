@@ -1,0 +1,12 @@
+{
+  "account": "Holding Company Acura",
+  "account_key": "A_ACURA",
+  "optional_advertiser": "Acme Motors",
+  "ctv_line": "FL_ACURA_CTV",
+  "display_line": "FL_ACURA_DISP",
+  "quarter": "2026-Q2",
+  "delivery_rows": 28,
+  "forecast_rows": 2,
+  "quota_rows": 2,
+  "note": "Fictional example data for the View Agentforce Showcase."
+}

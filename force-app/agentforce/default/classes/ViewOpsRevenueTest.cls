@@ -320,8 +320,67 @@ private class ViewOpsRevenueTest {
         System.assert(missing.summary.contains('No forecast snapshot'));
 
         ViewOpsForecast.Res blank = ViewOpsForecast.one(new ViewOpsForecast.Req());
-        System.assert(blank.summary.contains('Name the rep key'));
+        System.assertEquals('team_default', blank.scopeApplied);
+        System.assert(blank.summary.contains('No forecast snapshot or quota rows for team scope'), blank.summary);
         System.assertEquals(false, ViewOpsForecast.one(null).found);
+    }
+
+    @IsTest
+    static void forecastTeamDefaultScopeUsesQ2() {
+        ViewEngineData.stub(
+            ViewEngineData.FORECAST_SNAPSHOT,
+            new List<Map<String, Object>>{
+                new Map<String, Object>{
+                    'RepKey' => 'U001',
+                    'Week' => '2026-06-01',
+                    'Commit' => 420000,
+                    'BestCase' => 500000,
+                    'Actual' => 210000
+                },
+                new Map<String, Object>{
+                    'RepKey' => 'U002',
+                    'Week' => '2026-06-01',
+                    'Commit' => 380000,
+                    'BestCase' => 450000,
+                    'Actual' => 190000
+                }
+            }
+        );
+        ViewEngineData.stub(
+            ViewEngineData.QUOTA,
+            new List<Map<String, Object>>{
+                new Map<String, Object>{
+                    'view_key' => 'QT-U001-2026Q2',
+                    'kind' => 'Quota',
+                    'rep_key' => 'U001',
+                    'rep_name' => 'Maya Chen',
+                    'quarter' => '2026-Q2',
+                    'quota' => 500000,
+                    'territory' => 'Hyderabad Metro'
+                },
+                new Map<String, Object>{
+                    'view_key' => 'QT-U002-2026Q2',
+                    'kind' => 'Quota',
+                    'rep_key' => 'U002',
+                    'rep_name' => 'Jordan Lee',
+                    'quarter' => '2026-Q2',
+                    'quota' => 450000,
+                    'territory' => 'Bay Area'
+                }
+            }
+        );
+        ViewOpsForecast.Req r = new ViewOpsForecast.Req();
+        r.asOfDate = Date.newInstance(2026, 6, 15);
+        ViewOpsForecast.Res res = ViewOpsForecast.one(r);
+        System.assertEquals(true, res.found);
+        System.assertEquals('team_default', res.scopeApplied);
+        System.assertEquals('2026-Q2', res.quarter);
+        System.assertEquals(800000, res.commitAmount.intValue());
+        System.assertEquals(950000, res.quotaAmount.intValue());
+        System.assert(res.teamSummaries.contains('Maya Chen'), res.teamSummaries);
+        System.assert(res.cpmMarginOutlook.contains('CPM/margin outlook'), res.cpmMarginOutlook);
+        System.assert(res.summary.contains('Team RevOps forecast'), res.summary);
+        ViewEngineData.clearStubs();
     }
 
     @IsTest

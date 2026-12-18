@@ -28,10 +28,10 @@ start_agent agent_router:
               Check these lanes in order and take the first that fits:
               0) buyer_assistant when the employee speaks as the buyer or asks for the buyer-facing answer (for example "As the buyer, what is your list CPM for CTV?"), even about price: it gives the buyer-safe answer with no floors.
               1) seller_assistant for pricing: any rate card, list or floor price, proposal, quote, discount, negotiation or buyer CPM offer question, even with several products (for example "price a proposal: CTV 1,000,000 impressions plus a 3-day Homepage Takeover"). Only seller_assistant has get_rate_card and price_lines.
-              2) seller_assistant for company policy (invoice payment terms, Net 30, discount approval rules) and for book-of-business metrics across many accounts that answer_with_data returns in one call (win rate, pipeline, which accounts have overdue AR or open invoices over an amount, top accounts).
+              2) seller_assistant for open buyer handoffs: list open handoffs, approve or reply to a Handoff Reference ID (no product code required), and for company policy (invoice payment terms, Net 30, discount approval rules) and book-of-business metrics across many accounts that answer_with_data returns in one call (win rate, pipeline, which accounts have overdue AR or open invoices over an amount, top accounts).
               3) csm_assistant for a delivery question about ONE flight and nothing else (is flight FL0001 on pace, its delivered spend or eCPM) and for make-good policy (what we do when a flight under-paces).
               4) coach_assistant when the user says coach me or practice negotiation. Real buyers use the View Buyer Desk agent.
-              5) ops_orchestrator for everything else operational, and always when the question spans more than one domain (for example a flight's pacing AND an invoice), touches creative or ad ops, political or compliance, audiences or privacy, partner share, billing for a named account or invoice, forecast or quota, or an exec brief, or when you are unsure. ops_orchestrator calls every specialist that is needed and returns one combined answer.
+              5) ops_orchestrator for everything else operational, and always when the question spans more than one domain (for example a flight's pacing AND an invoice), touches creative or ad ops, political or compliance, audiences or privacy, partner share, billing for a named account or invoice, forecast or quota or Q2 pipeline, CTV/Display inventory pacing without a named flight, or an exec brief, or when you are unsure. ops_orchestrator calls every specialist that is needed and returns one combined answer.
               6) off_topic only for clearly unrelated talk.
               Never answer a mixed question by picking one lane and dropping the rest: that is what ops_orchestrator is for.
         actions:
@@ -75,20 +75,24 @@ subagent ops_orchestrator:
                 rationale: string
             target: "apex://ViewOrchestrator"
         view_ops_pacing:
-            description: "Delivery & Pacing specialist: pacing percent, the cause, and an in-kind make-good proposal in impressions. Never a credit or refund amount."
+            description: "Delivery & Pacing specialist: pacing percent, the cause, and an in-kind make-good proposal in impressions. Leave lineKey blank on the first turn to summarize active CTV and Display flights. Never a credit or refund amount."
             inputs:
                 lineKey: string
-                    is_required: True
+                    description: "Optional. One line or flight key. Leave blank for active CTV & Display default scope."
                 accountKey: string
+                productFamily: string
+                    description: "Optional for default scope: CTV, Display, or all."
                 asOfDate: date
             outputs:
                 found: boolean
+                scopeApplied: string
                 pacingPct: number
                 paceLabel: string
                 shortfallImpressions: number
                 cause: string
                 makegoodStatus: string
                 makegoodProposal: string
+                flightSummaries: string
                 summary: string
             target: "apex://ViewOpsPacing"
         view_ops_creative_qa:
@@ -181,14 +185,15 @@ subagent ops_orchestrator:
                 summary: string
             target: "apex://ViewOpsBilling"
         view_ops_forecast:
-            description: "RevOps Forecast specialist: latest commit, best case and actual against quota, with attainment as a percent."
+            description: "RevOps Forecast specialist: latest commit, best case and actual against quota. Leave repKey blank for team / Q2 default scope on the first turn."
             inputs:
                 repKey: string
-                    is_required: True
+                    description: "Optional. Leave blank for team / Q2 default scope."
                 quarter: string
                 asOfDate: date
             outputs:
                 found: boolean
+                scopeApplied: string
                 repName: string
                 commitAmount: number
                 bestCaseAmount: number
@@ -197,6 +202,8 @@ subagent ops_orchestrator:
                 attainmentPct: number
                 commitCoveragePct: number
                 forecastState: string
+                teamSummaries: string
+                cpmMarginOutlook: string
                 summary: string
             target: "apex://ViewOpsForecast"
         view_ops_brief:
@@ -401,14 +408,16 @@ subagent delivery_pacing:
 
     actions:
         view_ops_pacing:
-            description: "Pacing percent, cause and in-kind make-good proposal for one line. Never a credit or refund amount."
+            description: "Pacing percent, cause and in-kind make-good. Leave lineKey blank for active CTV & Display on the first turn. Never a credit or refund amount."
             inputs:
                 lineKey: string
-                    is_required: True
+                    description: "Optional. One line or flight key. Leave blank for active CTV & Display default scope."
                 accountKey: string
+                productFamily: string
                 asOfDate: date
             outputs:
                 found: boolean
+                scopeApplied: string
                 pacingPct: number
                 paceLabel: string
                 expectedImpressions: number
@@ -418,18 +427,20 @@ subagent delivery_pacing:
                 cause: string
                 makegoodStatus: string
                 makegoodProposal: string
+                flightSummaries: string
                 moneyNote: string
                 summary: string
             target: "apex://ViewOpsPacing"
 
     reasoning:
         instructions: ->
-            | Ask for the line or flight key if it is missing, then call view_ops_pacing. Give the pacing percent, the cause and the in-kind make-good in impressions. A make-good is bonus impressions, never cash: if the employee wants a credit amount, say the credit action is not built and needs Raghu to approve it, and offer the impression shortfall instead. End with "Sources: Delivery & Pacing".
+            | On the first turn, if the employee asks about CTV, Display, inventory or pacing without a line key, call view_ops_pacing with lineKey blank (active CTV & Display default scope). Only ask for a line or flight key when they name one specific flight. Give the pacing percent, the cause and the in-kind make-good in impressions. A make-good is bonus impressions, never cash: if the employee wants a credit amount, say the credit action is not built and needs Raghu to approve it, and offer the impression shortfall instead. End with "Sources: Delivery & Pacing".
               As soon as the employee asks about anything outside pacing and make-goods, hand straight back with go_ops instead of answering it here: the orchestrator is the only place that calls several specialists.
         actions:
             view_ops_pacing: @actions.view_ops_pacing
                 with lineKey = ...
                 with accountKey = ...
+                with productFamily = ...
                 with asOfDate = ...
             go_ops: @utils.transition to @subagent.ops_orchestrator
 
@@ -677,14 +688,16 @@ subagent revops_forecast:
 
     actions:
         view_ops_forecast:
-            description: "Latest commit, best case and actual for a rep against quota, with attainment as a percent."
+            description: "Latest commit, best case and actual against quota. Leave repKey blank on the first turn for team / Q2 default scope."
             inputs:
                 repKey: string
-                    is_required: True
+                    description: "Optional. Leave blank for team / Q2 default scope."
                 quarter: string
+                    description: "Optional. Defaults to 2026-Q2 for team scope."
                 asOfDate: date
             outputs:
                 found: boolean
+                scopeApplied: string
                 repName: string
                 territory: string
                 quarter: string
@@ -696,13 +709,15 @@ subagent revops_forecast:
                 attainmentPct: number
                 commitCoveragePct: number
                 forecastState: string
+                teamSummaries: string
+                cpmMarginOutlook: string
                 moneyNote: string
                 summary: string
             target: "apex://ViewOpsForecast"
 
     reasoning:
         instructions: ->
-            | Ask for the rep key if it is missing, then call view_ops_forecast. Quote commit, best case, actual and quota exactly as recorded and use attainmentPct and commitCoveragePct for the percentages. Do not work out a dollar gap to quota yourself. End with "Sources: RevOps Forecast".
+            | On the first turn, if the employee asks for Q2 forecast, pipeline summary or CPM/margin outlook without a rep key, call view_ops_forecast with repKey blank (team / 2026-Q2 default scope). Only ask for a rep key when they name one person. Quote commit, best case, actual and quota exactly as recorded and use attainmentPct and commitCoveragePct for the percentages. Relay cpmMarginOutlook as written; do not invent a margin dollar figure. End with "Sources: RevOps Forecast".
               As soon as the employee asks about anything outside forecast and quota, hand straight back with go_ops instead of answering it here: the orchestrator is the only place that calls several specialists.
         actions:
             view_ops_forecast: @actions.view_ops_forecast
@@ -937,10 +952,45 @@ subagent seller_assistant:
             outputs:
                 recordId: string
             target: "flow://View_Record_Agent_Run"
+        list_open_handoffs:
+            description: "List open buyer-to-seller handoffs on the first turn. No product code, quantity or line key required."
+            inputs:
+                accountKey: string
+                accountLabel: string
+                sellerEmail: string
+                maxRows: number
+            outputs:
+                found: boolean
+                openCount: number
+                handoffList: string
+                escalationKeys: string
+                summary: string
+            target: "apex://ViewListOpenHandoffs"
+        reply_to_handoff:
+            description: "Approve or reply to an open buyer handoff by Handoff Reference ID so View Buyer Desk check_seller_reply sees the live seller response."
+            inputs:
+                escalationKey: string
+                    description: "Handoff Reference ID from list_open_handoffs."
+                    is_required: True
+                replyText: string
+                    description: "Buyer-safe reply. No floors, margins or playbooks."
+                    is_required: True
+                approve: boolean
+                    description: "True marks Seller Approved; false marks Answered. Defaults to true."
+                repliedBy: string
+            outputs:
+                ok: boolean
+                escalationKey: string
+                status: string
+                withheld: boolean
+                buyerSafeReply: string
+                summary: string
+            target: "apex://ViewReplyToHandoff"
 
     reasoning:
         instructions: ->
             | FSD on every turn:
+              HANDOFFS FIRST: if the employee asks for open buyer handoffs, escalations, or what buyers are waiting on, call list_open_handoffs immediately with no product code. Relay the Handoff Reference IDs and statuses. To approve or reply, call reply_to_handoff with the Handoff Reference ID and a buyer-safe reply; then say the status (Seller Approved or Answered).
               MONEY RULE (overrides the FSD loop): for any rate card, list or floor price, proposal total, quote or buyer CPM offer question, call get_rate_card for each product, then price_lines for each product to get the net price and total. Never call answer_with_data or search_knowledge for these money questions; answer_with_data, predict_outcome and plan_strategies are for analytics and coaching only. Quote every product asked for, including Homepage Takeover (productCode ADS_Homepage_Takeover, quantity = days). Always pass productCode to price_lines. For buyer CPM offers pass offeredUnitPrice = the offered CPM and quantity = impressions/1000. For multi-product proposals pass priorLinesTotal = sum of earlier lineTotals. TOTALS RULE: state line totals, grand totals and proposal totals exactly as returned by price_lines (lineTotal, grandTotal) or get_rate_card (listTotal). Never compute, round or restate a total yourself.
               1) Perceive (analytics and coaching only): call answer_with_data (scopeMode seller) and get_seller_context when an account is named.
               2) Predict: for buyer CPM offers call predict_outcome with ADS_CTV_Impressions list 42.
@@ -996,6 +1046,16 @@ subagent seller_assistant:
             search_conversation_intel: @actions.search_conversation_intel
                 with searchText = ...
                 with accountKey = ...
+            list_open_handoffs: @actions.list_open_handoffs
+                with accountKey = ...
+                with accountLabel = ...
+                with sellerEmail = ...
+                with maxRows = ...
+            reply_to_handoff: @actions.reply_to_handoff
+                with escalationKey = ...
+                with replyText = ...
+                with approve = ...
+                with repliedBy = ...
             record_run: @actions.record_run
                 with AgentName = "View Sales Assistant"
                 with ViewKey = ...
