@@ -426,22 +426,22 @@ public with sharing class ViewShowcaseController {
             return line;
         }
         Integer start = idx + marker.length();
-        Integer end = start;
-        while (end < line.length()) {
-            String ch = line.substring(end, end + 1);
+        Integer endIdx = start;
+        while (endIdx < line.length()) {
+            String ch = line.substring(endIdx, endIdx + 1);
             if ((ch >= '0' && ch <= '9') || ch == '.' || ch == '-') {
-                end++;
+                endIdx++;
             } else {
                 break;
             }
         }
-        if (end <= start) {
+        if (endIdx <= start) {
             return line;
         }
-        String raw = line.substring(start, end);
+        String raw = line.substring(start, endIdx);
         try {
             Decimal value = Decimal.valueOf(raw);
-            return line.substring(0, start) + moneyLabel(value) + line.substring(end);
+            return line.substring(0, start) + moneyLabel(value) + line.substring(endIdx);
         } catch (Exception e) {
             return line;
         }
