@@ -82,9 +82,11 @@ public with sharing class ViewEscalationStatus {
         res.status = row.Status__c;
         res.requestType = row.Request_Type__c;
         res.repliedAt = row.Replied_At__c;
-        res.answered = row.Status__c == ViewBuyerEscalation.STATUS_ANSWERED;
+        res.answered =
+            row.Status__c == ViewBuyerEscalation.STATUS_ANSWERED ||
+            row.Status__c == ViewBuyerEscalation.STATUS_SELLER_APPROVED;
         if (!res.answered) {
-            res.buyerMessage = WAITING_MESSAGE;
+            res.buyerMessage = WAITING_MESSAGE + ' Handoff Reference ID: ' + res.escalationKey + '.';
             return res;
         }
         res.repliedByFirstName = ViewBuyerEscalation.firstName(row.Replied_By__c);

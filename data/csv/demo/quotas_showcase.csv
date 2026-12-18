@@ -1,0 +1,3 @@
+record_id,view_key,kind,rep_key,rep_name,quarter,quota,territory
+QT-U001-2026Q2,QT-U001-2026Q2,Quota,U001,Maya Chen,2026-Q2,500000,Hyderabad Metro
+QT-U002-2026Q2,QT-U002-2026Q2,Quota,U002,Jordan Lee,2026-Q2,450000,Bay Area

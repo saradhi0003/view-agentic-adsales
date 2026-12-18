@@ -15,7 +15,16 @@ public with sharing class ViewBuyerEscalation {
     public static final String STATUS_NEW = 'New';
     public static final String STATUS_NOTIFIED = 'Notified';
     public static final String STATUS_ANSWERED = 'Answered';
+    public static final String STATUS_SELLER_APPROVED = 'Seller Approved';
     public static final String TYPE_OTHER = 'Other';
+
+    /** Buyer-facing sentence that always includes the Handoff Reference ID when a key exists. */
+    public static String buyerMessageWithHandoff(String escalationKey) {
+        if (String.isBlank(escalationKey)) {
+            return BUYER_MESSAGE;
+        }
+        return BUYER_MESSAGE + ' Handoff Reference ID: ' + escalationKey + '.';
+    }
 
     /** Buyer-visible reply is held back when any of these show up in it. */
     static final List<String> NEVER_TO_BUYER = new List<String>{
@@ -125,6 +134,7 @@ public with sharing class ViewBuyerEscalation {
                 slackText(key, r, people)
             );
             res.escalationKey = key;
+            res.buyerMessage = buyerMessageWithHandoff(key);
             res.slackPosted = post.posted;
             res.slackChannel = post.channel;
             res.status = post.posted == true ? STATUS_NOTIFIED : STATUS_NEW;

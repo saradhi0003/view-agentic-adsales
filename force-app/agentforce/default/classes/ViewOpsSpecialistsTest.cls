@@ -151,7 +151,8 @@ private class ViewOpsSpecialistsTest {
         ViewOpsPacing.Req blank = new ViewOpsPacing.Req();
         ViewOpsPacing.Res noKey = ViewOpsPacing.one(blank);
         System.assertEquals(false, noKey.found);
-        System.assert(noKey.summary.contains('Name the line'));
+        System.assertEquals('active_ctv_display', noKey.scopeApplied);
+        System.assert(noKey.summary.contains('No delivery rows for active CTV/Display'), noKey.summary);
         System.assertEquals(false, ViewOpsPacing.one(null).found);
 
         ViewOpsPacing.Req r = new ViewOpsPacing.Req();
@@ -161,6 +162,40 @@ private class ViewOpsSpecialistsTest {
         System.assertEquals(false, batch[0].found);
         System.assert(batch[0].cause.contains('No delivery rows'), batch[0].cause);
         System.assert(batch[0].summary.contains('No delivery logged'));
+    }
+
+    @IsTest
+    static void pacingDefaultScopeSummarizesActiveCtvAndDisplay() {
+        ViewEngineData.stub(
+            ViewEngineData.DELIVERY_LOG,
+            new List<Map<String, Object>>{
+                new Map<String, Object>{
+                    'LineKey' => 'FL_ACURA_CTV',
+                    'Date' => '2026-12-01',
+                    'Expected' => 100000,
+                    'Delivered' => 72000,
+                    'AvgFrequency' => 2
+                },
+                new Map<String, Object>{
+                    'LineKey' => 'FL_ACURA_DISP',
+                    'Date' => '2026-12-01',
+                    'Expected' => 50000,
+                    'Delivered' => 48000,
+                    'AvgFrequency' => 1.5
+                }
+            }
+        );
+        ViewOpsPacing.Req r = new ViewOpsPacing.Req();
+        r.asOfDate = AS_OF;
+        ViewOpsPacing.Res res = ViewOpsPacing.one(r);
+        System.assertEquals(true, res.found);
+        System.assertEquals('active_ctv_display', res.scopeApplied);
+        System.assert(res.flightSummaries.contains('FL_ACURA_CTV'), res.flightSummaries);
+        System.assert(res.flightSummaries.contains('FL_ACURA_DISP'), res.flightSummaries);
+        System.assertEquals(120000, res.expectedImpressions);
+        System.assertEquals(72000 + 48000, res.deliveredImpressions);
+        System.assert(res.summary.contains('Active CTV & Display'), res.summary);
+        ViewEngineData.clearStubs();
     }
 
     @IsTest

@@ -18,11 +18,11 @@ private class ViewOrchestratorTest {
         System.assert(res.actions.contains('view_ops_pacing'), res.actions);
         System.assert(res.actions.contains('view_ops_billing'), res.actions);
         System.assertEquals(false, res.needsMoneyActions, 'no price is being asked for');
-        System.assert(res.missingInputs.contains('Delivery & Pacing needs lineKey'), res.missingInputs);
+        System.assertEquals('none', res.missingInputs, 'pacing uses active CTV/Display default scope; no lineKey required');
         System.assert(res.sourcesLine.startsWith('Sources: '));
         System.assert(res.plan.contains('ONE answer'), res.plan);
         System.assert(res.rationale.contains('combined answer'));
-        System.assertEquals('p2o-1', res.routeVersion);
+        System.assertEquals('p2o-showcase-1', res.routeVersion);
     }
 
     @IsTest

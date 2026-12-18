@@ -11,7 +11,7 @@
  * money actions (get_rate_card, price_lines) for the agent to call instead.
  */
 public with sharing class ViewOrchestrator {
-    public static final String ROUTE_VERSION = 'p2o-1';
+    public static final String ROUTE_VERSION = 'p2o-showcase-1';
     public static final String MONEY_ACTIONS = 'get_rate_card, price_lines';
     public static final String FALLBACK_SPECIALIST = 'Data & Policy';
     public static final String FALLBACK_ACTION = 'answer_with_data';
@@ -43,9 +43,11 @@ public with sharing class ViewOrchestrator {
                 'view_ops_pacing',
                 new List<String>{
                     'pacing', 'pace', 'delivery', 'delivering', 'deliver', 'under-deliver', 'underdeliver',
-                    'shortfall', 'make-good', 'makegood', 'make good', 'behind', 'flight'
+                    'shortfall', 'make-good', 'makegood', 'make good', 'behind', 'flight', 'ctv', 'display',
+                    'inventory'
                 },
-                new List<String>{ 'lineKey' }
+                // lineKey optional: ViewOpsPacing defaults to active CTV & Display scope.
+                new List<String>()
             )
         );
         rules.add(
@@ -104,8 +106,12 @@ public with sharing class ViewOrchestrator {
             new Rule(
                 'RevOps Forecast',
                 'view_ops_forecast',
-                new List<String>{ 'forecast', 'quota', 'commit', 'attainment', 'pipeline', 'best case', 'territory' },
-                new List<String>{ 'repKey' }
+                new List<String>{
+                    'forecast', 'quota', 'commit', 'attainment', 'pipeline', 'best case', 'territory',
+                    'revops', 'margin', 'q2'
+                },
+                // repKey optional: ViewOpsForecast defaults to team / Q2 scope.
+                new List<String>()
             )
         );
         rules.add(
