@@ -36,7 +36,8 @@ private class ViewSellerHandoffsTest {
         System.assert(res.handoffList.contains('ESC-OPEN-1'), res.handoffList);
         System.assert(res.handoffList.contains('ESC-OPEN-2'), res.handoffList);
         System.assert(!res.handoffList.contains('ESC-DONE'), 'answered handoffs stay out of the open list');
-        System.assert(res.summary.contains('Product code is not required'), res.summary);
+        System.assert(res.summary.contains('Handoff Reference ID'), res.summary);
+        System.assert(!res.summary.contains('reply_to_handoff'), res.summary);
 
         ViewListOpenHandoffs.Res empty = ViewListOpenHandoffs.listOpen(
             new List<ViewListOpenHandoffs.Req>{ new ViewListOpenHandoffs.Req() }
@@ -59,7 +60,9 @@ private class ViewSellerHandoffsTest {
         System.assertEquals(true, res.ok);
         System.assertEquals(ViewBuyerEscalation.STATUS_SELLER_APPROVED, res.status);
         System.assertEquals(false, res.withheld);
-        System.assert(res.summary.contains('check_seller_reply'), res.summary);
+        System.assert(res.summary.contains('Seller Approved'), res.summary);
+        System.assert(res.summary.contains('handoff status'), res.summary);
+        System.assert(!res.summary.contains('check_seller_reply'), res.summary);
 
         View_Escalation__c row = [
             SELECT Status__c, Buyer_Reply__c, Replied_By__c

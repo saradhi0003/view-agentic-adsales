@@ -144,7 +144,7 @@ public with sharing class ViewOpsForecast {
                 ', quota ' +
                 amount(one.quotaAmount) +
                 ' (' +
-                one.forecastState +
+                humanForecast(one.forecastState) +
                 ')'
             );
         }
@@ -192,7 +192,7 @@ public with sharing class ViewOpsForecast {
             res.summary =
                 'No forecast snapshot or quota rows for team scope in ' +
                 quarter +
-                '. Seed with scripts/demo/seed_showcase.py or name a rep key. ' +
+                '. Name a rep key or wait for the RevOps feeds to land. ' +
                 safe(res.moneyNote);
             return res;
         }
@@ -313,14 +313,14 @@ public with sharing class ViewOpsForecast {
 
     static String cpmMarginNote(Res res) {
         if (res == null || res.commitCoveragePct == null) {
-            return 'CPM/margin outlook: no quota coverage yet; any unit price must still come from price_lines.';
+            return 'CPM/margin outlook: no quota coverage yet; keep list and floor discipline on open pipeline.';
         }
         if (res.forecastState == 'at risk') {
             return 'CPM/margin outlook: commit is below the ' +
                 AT_RISK_BELOW_PCT +
-                '% coverage bar, so protect rate-card CPM on open pipeline (use price_lines for any number; no margin is computed here).';
+                '% coverage bar — protect rate-card CPM on open pipeline (no margin figure is invented here).';
         }
-        return 'CPM/margin outlook: commit coverage is on track versus quota; keep list/floor discipline via get_rate_card and price_lines (no margin figure is invented here).';
+        return 'CPM/margin outlook: commit coverage is on track versus quota; keep list and floor discipline (no margin figure is invented here).';
     }
 
     static String summary(Res res, Date asOf) {
@@ -365,10 +365,32 @@ public with sharing class ViewOpsForecast {
     }
 
     static String amount(Decimal v) {
-        return v == null ? 'unrecorded' : String.valueOf(v);
+        if (v == null) {
+            return 'unrecorded';
+        }
+        Decimal abs = v.abs();
+        String sign = v < 0 ? '-' : '';
+        if (abs >= 1000000) {
+            return sign + '$' + (abs / 1000000).setScale(2, RoundingMode.HALF_UP) + 'M';
+        }
+        if (abs >= 1000) {
+            Long whole = abs.setScale(0, RoundingMode.HALF_UP).longValue();
+            return sign + '$' + String.valueOf(whole);
+        }
+        return sign + '$' + String.valueOf(abs.setScale(2, RoundingMode.HALF_UP));
     }
 
     static String safe(String value) {
         return value == null ? '' : value;
+    }
+
+    static String humanForecast(String state) {
+        if (state == 'at risk') {
+            return 'At Risk';
+        }
+        if (state == 'on track') {
+            return 'On Track';
+        }
+        return String.isBlank(state) ? 'Unknown' : state;
     }
 }

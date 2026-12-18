@@ -87,10 +87,9 @@ private class ViewShowcaseControllerTest {
             'seller',
             'Approve handoff ' + buyer.handoffKey
         );
-        System.assert(
-            sellerApprove.reply.contains('Seller Approved') || sellerApprove.reply.contains('check_seller_reply'),
-            sellerApprove.reply
-        );
+        System.assert(sellerApprove.reply.contains('Seller Approved'), sellerApprove.reply);
+        System.assert(!sellerApprove.reply.contains('check_seller_reply'), sellerApprove.reply);
+        System.assert(!sellerList.reply.contains('reply_to_handoff'), sellerList.reply);
 
         ViewShowcaseController.ChatResult buyerStatus = ViewShowcaseController.sendMessage(
             'buyer',
@@ -100,15 +99,24 @@ private class ViewShowcaseControllerTest {
 
         ViewShowcaseController.ChatResult ops = ViewShowcaseController.sendMessage(
             'ops',
-            'Summarize CTV and Display flight inventory and pacing'
+            'Summarize current CTV and Display flight inventory and pacing'
         );
-        System.assert(ops.reply.contains('CTV') || ops.reply.contains('Active'), ops.reply);
+        System.assert(String.isNotBlank(ops.reply), 'Ad Ops must always return a chat reply');
+        System.assert(ops.reply.contains('CTV') || ops.reply.contains('Active') || ops.reply.contains('pacing'), ops.reply);
+        System.assert(!ops.reply.contains('seed_showcase'), ops.reply);
+        System.assert(!ops.reply.contains('price_lines'), ops.reply);
+        System.assertNotEquals(null, ops.state.pacingPctLabel);
+        System.assertEquals(true, String.isNotBlank(ops.state.paceLabelHuman));
 
         ViewShowcaseController.ChatResult revops = ViewShowcaseController.sendMessage(
             'revops',
             'What is the Q2 forecast and CPM margin outlook?'
         );
         System.assert(revops.reply.contains('2026-Q2') || revops.reply.contains('Team'), revops.reply);
+        System.assert(!revops.reply.contains('price_lines'), revops.reply);
+        System.assert(!revops.reply.contains('7005513.830000'), revops.reply);
+        System.assert(revops.state.commitLabel != null && revops.state.commitLabel.startsWith('$'), revops.state.commitLabel);
+        System.assertEquals(true, String.isNotBlank(revops.state.forecastStateHuman));
 
         ViewShowcaseController.LiveState reset = ViewShowcaseController.resetDemo();
         System.assertEquals('Holding Company Acura', reset.accountLabel);

@@ -100,7 +100,7 @@ public with sharing class ViewReplyToHandoff {
               row.Escalation_Key__c +
               ' marked ' +
               status +
-              '. View Buyer Desk check_seller_reply will now return the seller reply.';
+              '. The buyer can now check handoff status for this reply.';
         return res;
     }
 }
