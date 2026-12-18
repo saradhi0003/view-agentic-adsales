@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomApplication xmlns="http://soap.sforce.com/2006/04/metadata">
+    <brand>
+        <headerColor>#0B1220</headerColor>
+        <shouldOverrideOrgTheme>true</shouldOverrideOrgTheme>
+    </brand>
+    <description>Demo-ready split-screen live desk for Buyer, Seller, Ad Ops and RevOps.</description>
+    <formFactors>Large</formFactors>
+    <formFactors>Small</formFactors>
+    <isNavAutoTempTabsDisabled>false</isNavAutoTempTabsDisabled>
+    <isNavPersonalizationDisabled>false</isNavPersonalizationDisabled>
+    <isNavTabPersistenceDisabled>false</isNavTabPersistenceDisabled>
+    <label>View Agentforce Showcase</label>
+    <navType>Standard</navType>
+    <tabs>View_Agentforce_Showcase</tabs>
+    <tabs>standard-Account</tabs>
+    <tabs>View_Escalation__c</tabs>
+    <uiType>Lightning</uiType>
+</CustomApplication>

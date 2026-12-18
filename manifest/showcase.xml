@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  View Agentforce Showcase: handoff Reference ID, seller list/reply, Ops/RevOps default scope,
+  split-screen LWC desk. Target org: view-af.
+  Deploy: sf project deploy start -x manifest/showcase.xml -o view-af
+-->
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>ViewBuyerEscalation</members>
+        <members>ViewBuyerEscalationTest</members>
+        <members>ViewEscalationStatus</members>
+        <members>ViewEscalationReply</members>
+        <members>ViewEscalationReplyTest</members>
+        <members>ViewListOpenHandoffs</members>
+        <members>ViewReplyToHandoff</members>
+        <members>ViewSellerHandoffsTest</members>
+        <members>ViewOpsPacing</members>
+        <members>ViewOpsForecast</members>
+        <members>ViewOpsSpecialistsTest</members>
+        <members>ViewOpsRevenueTest</members>
+        <members>ViewOrchestrator</members>
+        <members>ViewOrchestratorTest</members>
+        <members>ViewEngineData</members>
+        <members>ViewShowcaseController</members>
+        <members>ViewShowcaseControllerTest</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>viewAgentforceShowcase</members>
+        <name>LightningComponentBundle</name>
+    </types>
+    <types>
+        <members>View_Agentforce_Showcase</members>
+        <members>View_Escalation__c</members>
+        <name>CustomTab</name>
+    </types>
+    <types>
+        <members>View_Agentforce_Showcase</members>
+        <name>CustomApplication</name>
+    </types>
+    <types>
+        <members>View_Escalation__c.Status__c</members>
+        <name>CustomField</name>
+    </types>
+    <types>
+        <members>View_Agent_Orchestrator</members>
+        <members>View_Team_Desk_Access</members>
+        <members>View_Escalation_Desk</members>
+        <name>PermissionSet</name>
+    </types>
+    <version>68.0</version>
+</Package>

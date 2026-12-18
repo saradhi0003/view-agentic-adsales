@@ -3,6 +3,9 @@
  * Reads view_delivery_log, view_measurement and makegood through ViewEngineData and explains the
  * pacing it finds: percent, cause, and an in-kind make-good proposal in impressions.
  *
+ * Default / first-turn scope: when lineKey is blank, summarizes active CTV and Display flights from
+ * the delivery feed (demo showcase keys plus any other recent lines). No product code is required.
+ *
  * Money guardrail: this action never computes a credit, refund or any currency amount. The credit
  * action (ViewMakegoodCredit) is not built and needs Raghu's OK first.
  */
@@ -13,11 +16,17 @@ public with sharing class ViewOpsPacing {
     public static final Decimal LOW_VIEWABILITY_PCT = 70;
     public static final Decimal HIGH_FREQUENCY = 4;
 
+    /** Showcase defaults: grounded fictional CTV / Display flights. Seeded by scripts/demo/seed_showcase.py. */
+    public static final List<String> DEFAULT_CTV_LINES = new List<String>{ 'FL_ACURA_CTV', 'FL0110' };
+    public static final List<String> DEFAULT_DISPLAY_LINES = new List<String>{ 'FL_ACURA_DISP', 'FL0002' };
+
     public class Req {
-        @InvocableVariable(required=true label='Line or flight key' description='View key of the line item, e.g. F0101')
+        @InvocableVariable(label='Line or flight key' description='Optional. View key of one line. Leave blank for active CTV & Display scope.')
         public String lineKey;
         @InvocableVariable(label='Account name or key')
         public String accountKey;
+        @InvocableVariable(label='Product family' description='Optional filter for default scope: CTV, Display, or all. Defaults to all.')
+        public String productFamily;
         @InvocableVariable(label='As-of date' description='Delivery on or before this date. Defaults to today.')
         public Date asOfDate;
     }
@@ -25,6 +34,7 @@ public with sharing class ViewOpsPacing {
     public class Res {
         @InvocableVariable public Boolean found;
         @InvocableVariable public String lineKey;
+        @InvocableVariable public String scopeApplied;
         @InvocableVariable public Decimal pacingPct;
         @InvocableVariable(description='behind, on_track, ahead or not_started') public String paceLabel;
         @InvocableVariable public Integer expectedImpressions;
@@ -41,11 +51,12 @@ public with sharing class ViewOpsPacing {
         @InvocableVariable public String moneyNote;
         @InvocableVariable public String summary;
         @InvocableVariable public String sources;
+        @InvocableVariable(description='Multi-flight overview when default scope is used') public String flightSummaries;
     }
 
     @InvocableMethod(
         label='View Ops Pacing'
-        description='Delivery and pacing specialist: pacing percent, the likely cause, and an in-kind make-good proposal in impressions. Never computes a credit or refund.'
+        description='Delivery and pacing specialist: pacing percent, the cause, and an in-kind make-good proposal in impressions. Leave lineKey blank for active CTV & Display. Never computes a credit or refund.'
         category='View'
     )
     public static List<Res> explain(List<Req> reqs) {
@@ -64,18 +75,139 @@ public with sharing class ViewOpsPacing {
         res.deliveredImpressions = 0;
         res.shortfallImpressions = 0;
         res.paceLabel = 'not_started';
+        res.scopeApplied = 'single';
         res.sources = ViewEngineData.sourceNote(
             new List<String>{ ViewEngineData.DELIVERY_LOG, ViewEngineData.MEASUREMENT, ViewEngineData.MAKEGOOD }
         );
         res.moneyNote =
             'In-kind impressions only. Credit and refund amounts are not computed here: the credit action ' +
             'is not built and needs Raghu OK. Any dollar figure must come from price_lines or an invoice already issued.';
+        Date asOf = r == null || r.asOfDate == null ? Date.today() : r.asOfDate;
         if (r == null || String.isBlank(r.lineKey)) {
-            res.summary = 'Name the line or flight key to check pacing.';
+            return summarizeActive(r, asOf, res);
+        }
+        return explainOne(r.lineKey.trim(), asOf, res);
+    }
+
+    static Res summarizeActive(Req r, Date asOf, Res res) {
+        res.scopeApplied = 'active_ctv_display';
+        String family = r == null || String.isBlank(r.productFamily) ? 'all' : r.productFamily.trim().toLowerCase();
+        List<String> keys = new List<String>();
+        if (family == 'ctv' || family == 'all') {
+            keys.addAll(DEFAULT_CTV_LINES);
+        }
+        if (family == 'display' || family == 'all') {
+            keys.addAll(DEFAULT_DISPLAY_LINES);
+        }
+        // Also pick up other recent lines from the feed so a live org without the seed keys still answers.
+        for (ViewEngineData.Row row : ViewEngineData.fetch(
+            ViewEngineData.DELIVERY_LOG,
+            new List<String>{ 'LineKey', 'Date', 'Expected', 'Delivered' },
+            new Map<String, String>(),
+            500
+        )) {
+            String lk = row.str('LineKey');
+            Date day = row.dt('Date');
+            if (String.isBlank(lk) || (day != null && day > asOf)) {
+                continue;
+            }
+            if (!keys.contains(lk) && keys.size() < 12) {
+                keys.add(lk);
+            }
+        }
+
+        List<String> lines = new List<String>();
+        Integer foundCount = 0;
+        Decimal totalExpected = 0;
+        Decimal totalDelivered = 0;
+        for (String key : keys) {
+            Res one = new Res();
+            one.found = false;
+            one.expectedImpressions = 0;
+            one.deliveredImpressions = 0;
+            one.shortfallImpressions = 0;
+            one.paceLabel = 'not_started';
+            one.moneyNote = res.moneyNote;
+            one.sources = res.sources;
+            explainOne(key, asOf, one);
+            if (!one.found) {
+                continue;
+            }
+            foundCount++;
+            totalExpected += one.expectedImpressions == null ? 0 : one.expectedImpressions;
+            totalDelivered += one.deliveredImpressions == null ? 0 : one.deliveredImpressions;
+            String familyLabel = familyFor(key);
+            lines.add(
+                familyLabel +
+                ' ' +
+                key +
+                ': ' +
+                (one.pacingPct == null ? 'unknown' : String.valueOf(one.pacingPct) + '%') +
+                ' (' +
+                one.paceLabel +
+                '), delivered ' +
+                one.deliveredImpressions +
+                ' / expected ' +
+                one.expectedImpressions
+            );
+        }
+        res.flightSummaries = lines.isEmpty() ? '' : String.join(lines, '\n');
+        res.found = foundCount > 0;
+        res.expectedImpressions = totalExpected.intValue();
+        res.deliveredImpressions = totalDelivered.intValue();
+        if (totalExpected > 0) {
+            res.pacingPct = (totalDelivered / totalExpected * 100).setScale(1, RoundingMode.HALF_UP);
+            res.paceLabel = res.pacingPct < BEHIND_BELOW ? 'behind' : (res.pacingPct > AHEAD_ABOVE ? 'ahead' : 'on_track');
+            if (totalDelivered < totalExpected) {
+                res.shortfallImpressions = (totalExpected - totalDelivered).intValue();
+            }
+        }
+        if (!res.found) {
+            res.cause =
+                'No delivery rows for active CTV/Display flights as of ' +
+                asOf.format() +
+                '. Seed showcase delivery with scripts/demo/seed_showcase.py or name a line key.';
+            res.makegoodProposal = 'No make-good needed until delivery is on file.';
+            res.summary = res.cause + ' ' + res.moneyNote;
             return res;
         }
-        Date asOf = r.asOfDate == null ? Date.today() : r.asOfDate;
+        res.cause = 'Active CTV and Display flights summarized from Data 360 delivery (default scope).';
+        res.makegoodProposal =
+            res.shortfallImpressions != null && res.shortfallImpressions > 0
+                ? 'Combined shortfall ' +
+                  res.shortfallImpressions +
+                  ' impressions across active lines. Offer in-kind bonus impressions only; no credit amount.'
+                : 'No combined make-good needed on the active-scope read.';
+        res.summary =
+            'Active CTV & Display pacing as of ' +
+            asOf.format() +
+            ': overall ' +
+            (res.pacingPct == null ? 'unknown' : String.valueOf(res.pacingPct) + '%') +
+            ' (' +
+            res.paceLabel +
+            '), delivered ' +
+            res.deliveredImpressions +
+            ' against ' +
+            res.expectedImpressions +
+            ' expected. Flights:\n' +
+            res.flightSummaries +
+            ' ' +
+            res.makegoodProposal;
+        return res;
+    }
 
+    static String familyFor(String lineKey) {
+        if (DEFAULT_CTV_LINES.contains(lineKey) || (lineKey != null && lineKey.toUpperCase().contains('CTV'))) {
+            return 'CTV';
+        }
+        if (DEFAULT_DISPLAY_LINES.contains(lineKey) || (lineKey != null && lineKey.toUpperCase().contains('DISP'))) {
+            return 'Display';
+        }
+        return 'Flight';
+    }
+
+    static Res explainOne(String lineKey, Date asOf, Res res) {
+        res.lineKey = lineKey;
         Decimal expected = 0;
         Decimal delivered = 0;
         Decimal frequencySum = 0;
@@ -84,7 +216,7 @@ public with sharing class ViewOpsPacing {
         for (ViewEngineData.Row row : ViewEngineData.fetch(
             ViewEngineData.DELIVERY_LOG,
             new List<String>{ 'LineKey', 'Date', 'Expected', 'Delivered', 'Completion', 'AvgFrequency' },
-            new Map<String, String>{ 'LineKey' => r.lineKey },
+            new Map<String, String>{ 'LineKey' => lineKey },
             1000
         )) {
             Date day = row.dt('Date');
@@ -118,8 +250,8 @@ public with sharing class ViewOpsPacing {
             }
         }
 
-        readMeasurement(r.lineKey, asOf, res);
-        readMakegood(r.lineKey, res);
+        readMeasurement(lineKey, asOf, res);
+        readMakegood(lineKey, res);
         res.cause = cause(res, dayCount);
         res.summary = summary(res, asOf);
         return res;
