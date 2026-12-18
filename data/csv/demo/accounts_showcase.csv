@@ -1,0 +1,3 @@
+AccountKey,Name,Type,Industry,OwnerKey,Terms,IsSeed,Source
+A_ACURA,Holding Company Acura,Holding Company,Automotive,U001,Net 30,true,showcase
+A009,Acme Motors,Advertiser,Automotive,U001,Net 30,true,showcase-optional

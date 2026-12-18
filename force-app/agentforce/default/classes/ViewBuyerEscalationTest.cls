@@ -81,8 +81,12 @@ private class ViewBuyerEscalationTest {
         System.assertEquals(true, res.slackPosted);
         System.assertEquals('Notified', res.status);
         System.assertEquals('Priya', res.sellerFirstName, 'buyers never get more than the first name');
-        System.assertEquals('A View seller is reviewing this and will reply here.', res.buyerMessage);
         System.assertNotEquals(null, res.escalationKey);
+        System.assert(
+            res.buyerMessage.contains('Handoff Reference ID: ' + res.escalationKey),
+            'buyer must see the Handoff Reference ID: ' + res.buyerMessage
+        );
+        System.assert(res.buyerMessage.startsWith('A View seller is reviewing this and will reply here.'));
         System.assertNotEquals(null, res.recordId);
         System.assert(lastEndpoint.startsWith('callout:View_Slack'), lastEndpoint);
         System.assert(lastRequestBody.contains('Crestline Motors'), 'account name resolved from Data 360');
