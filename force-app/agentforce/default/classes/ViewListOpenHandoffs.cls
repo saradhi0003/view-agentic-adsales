@@ -103,7 +103,7 @@ public with sharing class ViewListOpenHandoffs {
         res.summary =
             'Open buyer handoffs: ' +
             res.openCount +
-            '. Use reply_to_handoff with the Handoff Reference ID to approve or reply. Product code is not required to list these.\n' +
+            '. Approve or reply with the Handoff Reference ID.\n' +
             res.handoffList;
         return res;
     }

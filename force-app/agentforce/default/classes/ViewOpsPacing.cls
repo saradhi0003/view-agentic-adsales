@@ -80,8 +80,8 @@ public with sharing class ViewOpsPacing {
             new List<String>{ ViewEngineData.DELIVERY_LOG, ViewEngineData.MEASUREMENT, ViewEngineData.MAKEGOOD }
         );
         res.moneyNote =
-            'In-kind impressions only. Credit and refund amounts are not computed here: the credit action ' +
-            'is not built and needs Raghu OK. Any dollar figure must come from price_lines or an invoice already issued.';
+            'In-kind impressions only. Credit and refund amounts are not computed here; ' +
+            'any dollar figure must come from a priced invoice already on file.';
         Date asOf = r == null || r.asOfDate == null ? Date.today() : r.asOfDate;
         if (r == null || String.isBlank(r.lineKey)) {
             return summarizeActive(r, asOf, res);
@@ -144,7 +144,7 @@ public with sharing class ViewOpsPacing {
                 ': ' +
                 (one.pacingPct == null ? 'unknown' : String.valueOf(one.pacingPct) + '%') +
                 ' (' +
-                one.paceLabel +
+                humanPace(one.paceLabel) +
                 '), delivered ' +
                 one.deliveredImpressions +
                 ' / expected ' +
@@ -166,7 +166,7 @@ public with sharing class ViewOpsPacing {
             res.cause =
                 'No delivery rows for active CTV/Display flights as of ' +
                 asOf.format() +
-                '. Seed showcase delivery with scripts/demo/seed_showcase.py or name a line key.';
+                '. Name a line key or wait for delivery to land in Data 360.';
             res.makegoodProposal = 'No make-good needed until delivery is on file.';
             res.summary = res.cause + ' ' + res.moneyNote;
             return res;
@@ -204,6 +204,22 @@ public with sharing class ViewOpsPacing {
             return 'Display';
         }
         return 'Flight';
+    }
+
+    static String humanPace(String paceLabel) {
+        if (paceLabel == 'behind') {
+            return 'Behind';
+        }
+        if (paceLabel == 'ahead') {
+            return 'Ahead';
+        }
+        if (paceLabel == 'on_track') {
+            return 'On Track';
+        }
+        if (paceLabel == 'not_started') {
+            return 'Not Started';
+        }
+        return String.isBlank(paceLabel) ? 'Unknown' : paceLabel;
     }
 
     static Res explainOne(String lineKey, Date asOf, Res res) {

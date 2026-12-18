@@ -57,6 +57,8 @@ private class ViewOpsSpecialistsTest {
         System.assert(res.makegoodProposal.contains('bonus impressions'), 'in-kind remedy');
         System.assert(res.makegoodProposal.contains('No credit or refund amount'), 'never proposes money');
         System.assert(res.moneyNote.contains('not computed here'));
+        System.assert(!res.moneyNote.contains('Raghu OK'), res.moneyNote);
+        System.assert(!res.moneyNote.contains('price_lines'), res.moneyNote);
         System.assert(res.summary.contains('70'));
         ViewEngineData.clearStubs();
     }
