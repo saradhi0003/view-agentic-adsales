@@ -49,7 +49,8 @@ sf project deploy start --dry-run -o view-af -x manifest/showcase.xml
 sf project deploy start -o view-af -x manifest/showcase.xml \
   --test-level RunSpecifiedTests \
   -t ViewBuyerEscalationTest -t ViewSellerHandoffsTest -t ViewOpsSpecialistsTest \
-  -t ViewOpsRevenueTest -t ViewOrchestratorTest -t ViewShowcaseControllerTest
+  -t ViewOpsRevenueTest -t ViewOrchestratorTest -t ViewShowcaseControllerTest \
+  -t ViewEscalationReplyTest -t ViewEngineDataTest
 
 sf agent validate authoring-bundle --api-name View_Sales_Assistant -o view-af
 sf agent publish authoring-bundle --api-name View_Sales_Assistant -o view-af

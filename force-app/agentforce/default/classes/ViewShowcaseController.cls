@@ -2,11 +2,9 @@
  * Live state + persona chat for the View Agentforce Showcase LWC.
  *
  * Left pane chat is Salesforce-native: messages are routed through the same Apex actions the
- * agents use (hand_to_seller, list_open_handoffs, reply_to_handoff, ViewOpsPacing, ViewOpsForecast,
- * ViewBuyerQuote). Embedded Messaging / Agent API can sit beside this once the org deployments
- * exist; this controller never hardcodes org URLs.
- *
- * All amounts and accounts are fictional demo data.
+ * agents use (hand_to_seller, list_open_handoffs, reply_to_handoff, ViewOpsPacing, ViewOpsForecast).
+ * Showcase replies are formatted for the video desk: clean numbers, human status labels, no
+ * internal/dev action names. All amounts and accounts are fictional demo data.
  */
 public with sharing class ViewShowcaseController {
     public static final String DEMO_ACCOUNT_LABEL = 'Holding Company Acura';
@@ -20,15 +18,22 @@ public with sharing class ViewShowcaseController {
         @AuraEnabled public List<QuoteRow> quotes;
         @AuraEnabled public List<HandoffRow> handoffs;
         @AuraEnabled public String pacingSummary;
+        @AuraEnabled public String pacingAggregate;
         @AuraEnabled public String pacingFlights;
         @AuraEnabled public Decimal pacingPct;
+        @AuraEnabled public String pacingPctLabel;
         @AuraEnabled public String paceLabel;
+        @AuraEnabled public String paceLabelHuman;
         @AuraEnabled public String forecastSummary;
         @AuraEnabled public String forecastQuarter;
         @AuraEnabled public Decimal commitAmount;
         @AuraEnabled public Decimal quotaAmount;
+        @AuraEnabled public String commitLabel;
+        @AuraEnabled public String quotaLabel;
         @AuraEnabled public Decimal attainmentPct;
+        @AuraEnabled public String attainmentLabel;
         @AuraEnabled public String forecastState;
+        @AuraEnabled public String forecastStateHuman;
         @AuraEnabled public String cpmMarginOutlook;
         @AuraEnabled public Datetime refreshedAt;
         @AuraEnabled public String note;
@@ -38,6 +43,7 @@ public with sharing class ViewShowcaseController {
         @AuraEnabled public String name;
         @AuraEnabled public String status;
         @AuraEnabled public Decimal amount;
+        @AuraEnabled public String amountLabel;
     }
 
     public class HandoffRow {
@@ -67,23 +73,23 @@ public with sharing class ViewShowcaseController {
         state.refreshedAt = Datetime.now();
         state.note = 'Example data. Numbers come from Data 360 delivery and RevOps feeds.';
 
-        ViewOpsPacing.Req pacingReq = new ViewOpsPacing.Req();
-        ViewOpsPacing.Res pacing = ViewOpsPacing.one(pacingReq);
-        state.pacingSummary = pacing.summary;
-        state.pacingFlights = pacing.flightSummaries;
-        state.pacingPct = pacing.pacingPct;
-        state.paceLabel = pacing.paceLabel;
-
-        ViewOpsForecast.Req forecastReq = new ViewOpsForecast.Req();
-        forecastReq.quarter = DEMO_QUARTER;
-        ViewOpsForecast.Res forecast = ViewOpsForecast.one(forecastReq);
-        state.forecastSummary = forecast.summary;
-        state.forecastQuarter = forecast.quarter;
-        state.commitAmount = forecast.commitAmount;
-        state.quotaAmount = forecast.quotaAmount;
-        state.attainmentPct = forecast.attainmentPct;
-        state.forecastState = forecast.forecastState;
-        state.cpmMarginOutlook = forecast.cpmMarginOutlook;
+        // Isolate feed reads so a flaky pacing/forecast call never blanks the whole desk.
+        try {
+            applyPacing(state, ViewOpsPacing.one(new ViewOpsPacing.Req()));
+        } catch (Exception e) {
+            state.pacingSummary = 'Pacing feed temporarily unavailable.';
+            state.pacingFlights = '';
+            state.paceLabelHuman = 'Unavailable';
+        }
+        try {
+            ViewOpsForecast.Req forecastReq = new ViewOpsForecast.Req();
+            forecastReq.quarter = DEMO_QUARTER;
+            applyForecast(state, ViewOpsForecast.one(forecastReq));
+        } catch (Exception e) {
+            state.forecastSummary = 'Forecast feed temporarily unavailable.';
+            state.forecastQuarter = DEMO_QUARTER;
+            state.forecastStateHuman = 'Unavailable';
+        }
         return state;
     }
 
@@ -94,22 +100,32 @@ public with sharing class ViewShowcaseController {
         String text = message == null ? '' : message.trim();
         if (String.isBlank(text)) {
             out.reply = 'Type a message to continue the live showcase.';
-            out.state = getLiveState();
+            out.state = safeLiveState();
             return out;
         }
 
-        if (out.persona == 'buyer') {
-            out = handleBuyer(text, out);
-        } else if (out.persona == 'seller') {
-            out = handleSeller(text, out);
-        } else if (out.persona == 'ops') {
-            out = handleOps(text, out);
-        } else if (out.persona == 'revops') {
-            out = handleRevOps(text, out);
-        } else {
-            out.reply = 'Unknown persona. Use Buyer, Seller, Ad Ops, or RevOps.';
+        try {
+            if (out.persona == 'buyer') {
+                out = handleBuyer(text, out);
+            } else if (out.persona == 'seller') {
+                out = handleSeller(text, out);
+            } else if (out.persona == 'ops') {
+                out = handleOps(text, out);
+            } else if (out.persona == 'revops') {
+                out = handleRevOps(text, out);
+            } else {
+                out.reply = 'Unknown persona. Use Buyer, Seller, Ad Ops, or RevOps.';
+            }
+        } catch (Exception e) {
+            out.reply =
+                'That live action hit a temporary error. Try again, or switch persona and retry. ' +
+                '(Showcase kept the last known desk state.)';
         }
-        out.state = getLiveState();
+        if (String.isBlank(out.reply)) {
+            out.reply = 'No reply was produced for that turn. Try the suggested prompt again.';
+        }
+        out.reply = sanitizePublic(out.reply);
+        out.state = safeLiveState();
         return out;
     }
 
@@ -127,7 +143,22 @@ public with sharing class ViewShowcaseController {
         if (!openRows.isEmpty()) {
             update openRows;
         }
-        return getLiveState();
+        return safeLiveState();
+    }
+
+    static LiveState safeLiveState() {
+        try {
+            return getLiveState();
+        } catch (Exception e) {
+            LiveState fallback = new LiveState();
+            fallback.accountLabel = DEMO_ACCOUNT_LABEL;
+            fallback.accountKey = DEMO_ACCOUNT_KEY;
+            fallback.quotes = new List<QuoteRow>();
+            fallback.handoffs = new List<HandoffRow>();
+            fallback.refreshedAt = Datetime.now();
+            fallback.note = 'Example data. Live feeds temporarily unavailable.';
+            return fallback;
+        }
     }
 
     static ChatResult handleBuyer(String text, ChatResult out) {
@@ -161,17 +192,16 @@ public with sharing class ViewShowcaseController {
             out.handoffKey = res.escalationKey;
             return out;
         }
-        // Quote path: list CTV for the demo account when asked about price/list.
         if (lower.contains('list') || lower.contains('price') || lower.contains('quote') || lower.contains('cpm')) {
             out.reply =
                 'For ' +
                 DEMO_ACCOUNT_LABEL +
-                ' (example data): list CTV is $42.00 CPM via View Buyer Desk buyer_quote. ' +
-                'To create a live handoff in this showcase, ask for a custom package at $20 CPM, then switch to Seller.';
+                ' (example data): list CTV is $42.00 CPM. ' +
+                'To create a live handoff, ask for a custom package at $20 CPM, then switch to Seller.';
             return out;
         }
         out.reply =
-            'Buyer Desk (live Apex path): try "Can I get CTV at $20 CPM for a custom package?" to open a handoff, ' +
+            'Try "Can I get CTV at $20 CPM for a custom package?" to open a handoff, ' +
             'or "What is the handoff status?" after the seller replies.';
         return out;
     }
@@ -219,7 +249,7 @@ public with sharing class ViewShowcaseController {
             r.productFamily = 'CTV';
         }
         ViewOpsPacing.Res res = ViewOpsPacing.one(r);
-        out.reply = res.summary;
+        out.reply = showcasePacingReply(res);
         return out;
     }
 
@@ -227,13 +257,323 @@ public with sharing class ViewShowcaseController {
         ViewOpsForecast.Req r = new ViewOpsForecast.Req();
         r.quarter = DEMO_QUARTER;
         ViewOpsForecast.Res res = ViewOpsForecast.one(r);
-        out.reply = res.summary;
+        out.reply = showcaseForecastReply(res);
         return out;
+    }
+
+    static void applyPacing(LiveState state, ViewOpsPacing.Res pacing) {
+        if (pacing == null) {
+            return;
+        }
+        state.pacingPct = pacing.pacingPct;
+        state.pacingPctLabel = pctLabel(pacing.pacingPct);
+        state.paceLabel = pacing.paceLabel;
+        state.paceLabelHuman = humanStatus(pacing.paceLabel);
+        state.pacingFlights = formatFlightBlock(pacing.flightSummaries);
+        state.pacingAggregate = showcasePacingAggregate(pacing);
+        state.pacingSummary = showcasePacingReply(pacing);
+    }
+
+    static void applyForecast(LiveState state, ViewOpsForecast.Res forecast) {
+        if (forecast == null) {
+            return;
+        }
+        state.forecastQuarter = String.isBlank(forecast.quarter) ? DEMO_QUARTER : forecast.quarter;
+        state.commitAmount = forecast.commitAmount;
+        state.quotaAmount = forecast.quotaAmount;
+        state.commitLabel = moneyLabel(forecast.commitAmount);
+        state.quotaLabel = moneyLabel(forecast.quotaAmount);
+        state.attainmentPct = forecast.attainmentPct;
+        state.attainmentLabel = pctLabel(forecast.attainmentPct);
+        state.forecastState = forecast.forecastState;
+        state.forecastStateHuman = humanStatus(forecast.forecastState);
+        state.cpmMarginOutlook = sanitizePublic(showcaseCpmOutlook(forecast));
+        state.forecastSummary = showcaseForecastReply(forecast);
+    }
+
+    /** Short aggregate line for the right-hand pacing card (no flight dump). */
+    static String showcasePacingAggregate(ViewOpsPacing.Res res) {
+        if (res == null || res.found != true) {
+            return 'No active CTV/Display delivery rows on file yet.';
+        }
+        String line =
+            'Delivered ' +
+            intLabel(res.deliveredImpressions) +
+            ' of ' +
+            intLabel(res.expectedImpressions) +
+            ' expected impressions';
+        if (res.shortfallImpressions != null && res.shortfallImpressions > 0) {
+            line += ' · ' + intLabel(res.shortfallImpressions) + ' shortfall';
+        }
+        return line;
+    }
+
+    /** Crisp Ad Ops chat copy: overall % plus a short flight list. */
+    static String showcasePacingReply(ViewOpsPacing.Res res) {
+        if (res == null || res.found != true) {
+            return 'No active CTV/Display delivery rows are on file yet for this showcase account.';
+        }
+        List<String> parts = new List<String>();
+        parts.add(
+            'Active CTV & Display pacing: ' +
+            pctLabel(res.pacingPct) +
+            ' (' +
+            humanStatus(res.paceLabel) +
+            '). ' +
+            showcasePacingAggregate(res) +
+            '.'
+        );
+        String flights = formatFlightBlock(res.flightSummaries);
+        if (String.isNotBlank(flights)) {
+            parts.add('Flights:\n' + flights);
+        }
+        if (res.shortfallImpressions != null && res.shortfallImpressions > 0) {
+            parts.add('Offer in-kind bonus impressions only; no credit amount.');
+        } else {
+            parts.add('No combined make-good needed on this read.');
+        }
+        return String.join(parts, '\n');
+    }
+
+    /** Headline totals + top few reps — never a raw 12-row wall of floats. */
+    static String showcaseForecastReply(ViewOpsForecast.Res res) {
+        if (res == null || res.found != true) {
+            return 'No Q2 forecast snapshot is on file yet for the View team.';
+        }
+        String quarter = String.isBlank(res.quarter) ? DEMO_QUARTER : res.quarter;
+        List<String> parts = new List<String>();
+        parts.add(
+            'Team RevOps forecast for ' +
+            quarter +
+            ': commit ' +
+            moneyLabel(res.commitAmount) +
+            ', best case ' +
+            moneyLabel(res.bestCaseAmount) +
+            ', actual ' +
+            moneyLabel(res.actualAmount) +
+            ', quota ' +
+            moneyLabel(res.quotaAmount) +
+            '. Attainment ' +
+            pctLabel(res.attainmentPct) +
+            '; commit covers ' +
+            pctLabel(res.commitCoveragePct) +
+            ' of quota (' +
+            humanStatus(res.forecastState) +
+            ').'
+        );
+        String topReps = topTeamLines(res.teamSummaries, 4);
+        if (String.isNotBlank(topReps)) {
+            parts.add('Top reps:\n' + topReps);
+        }
+        parts.add(showcaseCpmOutlook(res));
+        return String.join(parts, '\n');
+    }
+
+    static String showcaseCpmOutlook(ViewOpsForecast.Res res) {
+        if (res == null || res.commitCoveragePct == null) {
+            return 'CPM/margin outlook: no quota coverage yet; keep list and floor discipline on open pipeline.';
+        }
+        if (res.forecastState == 'at risk') {
+            return 'CPM/margin outlook: commit is below the coverage bar — protect rate-card CPM on open pipeline.';
+        }
+        return 'CPM/margin outlook: commit coverage is on track versus quota; keep list and floor discipline.';
+    }
+
+    static String formatFlightBlock(String raw) {
+        if (String.isBlank(raw)) {
+            return '';
+        }
+        List<String> out = new List<String>();
+        for (String line : raw.split('\n')) {
+            if (String.isBlank(line)) {
+                continue;
+            }
+            String cleaned = line
+                .replace('(behind)', '(Behind)')
+                .replace('(on_track)', '(On Track)')
+                .replace('(ahead)', '(Ahead)')
+                .replace('(not_started)', '(Not Started)')
+                .replace('(unknown)', '(Unknown)');
+            out.add(cleaned);
+            if (out.size() >= 8) {
+                break;
+            }
+        }
+        return String.join(out, '\n');
+    }
+
+    static String topTeamLines(String teamSummaries, Integer maxLines) {
+        if (String.isBlank(teamSummaries)) {
+            return '';
+        }
+        List<String> out = new List<String>();
+        for (String line : teamSummaries.split('\n')) {
+            if (String.isBlank(line)) {
+                continue;
+            }
+            out.add(sanitizePublic(reformatTeamLine(line)));
+            if (out.size() >= maxLines) {
+                break;
+            }
+        }
+        return String.join(out, '\n');
+    }
+
+    /** Rewrite a team line's raw decimals into money labels and human status. */
+    static String reformatTeamLine(String line) {
+        String s = line;
+        // Replace long decimal runs after known keywords.
+        s = replaceAmountAfter(s, 'commit ');
+        s = replaceAmountAfter(s, 'best ');
+        s = replaceAmountAfter(s, 'actual ');
+        s = replaceAmountAfter(s, 'quota ');
+        s = s.replace('(at risk)', '(At Risk)')
+            .replace('(on track)', '(On Track)')
+            .replace('(unknown)', '(Unknown)');
+        return s;
+    }
+
+    static String replaceAmountAfter(String line, String marker) {
+        Integer idx = line.indexOf(marker);
+        if (idx < 0) {
+            return line;
+        }
+        Integer start = idx + marker.length();
+        Integer endIdx = start;
+        while (endIdx < line.length()) {
+            String ch = line.substring(endIdx, endIdx + 1);
+            if ((ch >= '0' && ch <= '9') || ch == '.' || ch == '-') {
+                endIdx++;
+            } else {
+                break;
+            }
+        }
+        if (endIdx <= start) {
+            return line;
+        }
+        String raw = line.substring(start, endIdx);
+        try {
+            Decimal value = Decimal.valueOf(raw);
+            return line.substring(0, start) + moneyLabel(value) + line.substring(endIdx);
+        } catch (Exception e) {
+            return line;
+        }
+    }
+
+    static String sanitizePublic(String text) {
+        if (String.isBlank(text)) {
+            return text;
+        }
+        String s = text;
+        s = s.replace(
+            'Use reply_to_handoff with the Handoff Reference ID to approve or reply. Product code is not required to list these.',
+            'Approve or reply with the Handoff Reference ID.'
+        );
+        s = s.replace(
+            'View Buyer Desk check_seller_reply will now return the seller reply.',
+            'The buyer can now check handoff status for this reply.'
+        );
+        s = s.replace('Seed showcase delivery with scripts/demo/seed_showcase.py or name a line key.', '');
+        s = s.replace('Seed with scripts/demo/seed_showcase.py or name a rep key.', '');
+        s = s.replace(
+            'the credit action is not built and needs Raghu OK. Any dollar figure must come from price_lines or an invoice already issued.',
+            'credits are not computed here.'
+        );
+        s = s.replace(
+            'Credit and refund amounts are not computed here: the credit action is not built and needs Raghu OK.',
+            'Credit and refund amounts are not computed here.'
+        );
+        s = s.replace('(use price_lines for any number; no margin is computed here).', '');
+        s = s.replace('use price_lines for any number; no margin is computed here', 'no margin figure is invented here');
+        s = s.replace('via get_rate_card and price_lines ', '');
+        s = s.replace('from price_lines.', 'from the priced rate card.');
+        s = s.replace('from price_lines', 'from the priced rate card');
+        s = s.replace('price_lines', 'the priced rate card');
+        s = s.replace('get_rate_card', 'the rate card');
+        s = s.replace('reply_to_handoff', 'Approve handoff');
+        s = s.replace('check_seller_reply', 'handoff status');
+        s = s.replace('hand_to_seller', 'handoff');
+        s = s.replace('list_open_handoffs', 'open handoffs');
+        s = s.replaceAll('\\s{2,}', ' ').trim();
+        return s;
+    }
+
+    static String humanStatus(String raw) {
+        if (String.isBlank(raw)) {
+            return 'Unknown';
+        }
+        String key = raw.trim().toLowerCase().replace(' ', '_');
+        if (key == 'at_risk' || key == 'at-risk') {
+            return 'At Risk';
+        }
+        if (key == 'on_track' || key == 'on-track' || key == 'ontrack') {
+            return 'On Track';
+        }
+        if (key == 'not_started' || key == 'not-started') {
+            return 'Not Started';
+        }
+        if (key == 'behind') {
+            return 'Behind';
+        }
+        if (key == 'ahead') {
+            return 'Ahead';
+        }
+        if (key == 'unknown') {
+            return 'Unknown';
+        }
+        // Title-case simple words already spaced.
+        if (raw.contains(' ')) {
+            return raw;
+        }
+        return raw.substring(0, 1).toUpperCase() + raw.substring(1);
+    }
+
+    static String moneyLabel(Decimal value) {
+        if (value == null) {
+            return '—';
+        }
+        Decimal abs = value.abs();
+        String sign = value < 0 ? '-' : '';
+        if (abs >= 1000000) {
+            return sign + '$' + (abs / 1000000).setScale(2, RoundingMode.HALF_UP) + 'M';
+        }
+        if (abs >= 1000) {
+            return sign + '$' + (abs / 1000).setScale(0, RoundingMode.HALF_UP) + 'K';
+        }
+        return sign + '$' + String.valueOf(abs.setScale(2, RoundingMode.HALF_UP));
+    }
+
+    static String formatWithCommas(Decimal whole) {
+        String digits = String.valueOf(whole.longValue());
+        String out = '';
+        Integer count = 0;
+        for (Integer i = digits.length() - 1; i >= 0; i--) {
+            out = digits.substring(i, i + 1) + out;
+            count++;
+            if (count == 3 && i > 0) {
+                out = ',' + out;
+                count = 0;
+            }
+        }
+        return out;
+    }
+
+    static String pctLabel(Decimal value) {
+        if (value == null) {
+            return '—';
+        }
+        return String.valueOf(value.setScale(1, RoundingMode.HALF_UP)) + '%';
+    }
+
+    static String intLabel(Integer value) {
+        if (value == null) {
+            return '0';
+        }
+        return formatWithCommas(Decimal.valueOf(value));
     }
 
     static List<QuoteRow> loadQuotes() {
         List<QuoteRow> rows = new List<QuoteRow>();
-        // Quotes may not exist in every org; degrade cleanly.
         try {
             for (SObject record : Database.query(
                 'SELECT Name, Status, GrandTotal FROM Quote WHERE Account.Name = \'' +
@@ -244,23 +584,25 @@ public with sharing class ViewShowcaseController {
                 row.name = (String) record.get('Name');
                 row.status = (String) record.get('Status');
                 row.amount = (Decimal) record.get('GrandTotal');
+                row.amountLabel = moneyLabel(row.amount);
                 rows.add(row);
             }
         } catch (Exception e) {
-            QuoteRow demo = new QuoteRow();
-            demo.name = 'Acura CTV Q2 (example)';
-            demo.status = 'Draft';
-            demo.amount = 84000;
-            rows.add(demo);
+            // Quotes object may be unavailable; fall through to the demo row.
         }
         if (rows.isEmpty()) {
-            QuoteRow demo = new QuoteRow();
-            demo.name = 'Acura CTV Q2 (example)';
-            demo.status = 'Draft';
-            demo.amount = 84000;
-            rows.add(demo);
+            rows.add(demoQuote());
         }
         return rows;
+    }
+
+    static QuoteRow demoQuote() {
+        QuoteRow demo = new QuoteRow();
+        demo.name = 'Acura CTV Q2';
+        demo.status = 'Draft';
+        demo.amount = 84000;
+        demo.amountLabel = moneyLabel(demo.amount);
+        return demo;
     }
 
     static List<HandoffRow> loadHandoffs() {
