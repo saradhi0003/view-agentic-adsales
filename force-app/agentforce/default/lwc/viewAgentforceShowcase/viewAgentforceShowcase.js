@@ -33,6 +33,8 @@ export default class ViewAgentforceShowcase extends LightningElement {
         paceLabelHuman: '',
         pacingFlights: '',
         pacingSummary: '',
+        pacingAggregate: '',
+        composerKey: 0,
         forecastQuarter: '2026-Q2',
         forecastState: '',
         forecastStateHuman: '',
@@ -106,10 +108,16 @@ export default class ViewAgentforceShowcase extends LightningElement {
         if (!this.hasQuotes) {
             return [];
         }
-        return this.state.quotes.map((q) => ({
-            ...q,
-            amountLabel: q.amountLabel || this.formatMoney(q.amount)
-        }));
+        return this.state.quotes.map((q) => {
+            const amountLabel = q.amountLabel || this.formatMoney(q.amount);
+            const name = (q.name || '').replace(/\s*\(example\)\s*/i, '').trim();
+            return {
+                ...q,
+                name,
+                amountLabel,
+                displayLine: [name, q.status, amountLabel].filter(Boolean).join(' · ')
+            };
+        });
     }
 
     get refreshedLabel() {
@@ -145,8 +153,8 @@ export default class ViewAgentforceShowcase extends LightningElement {
         return this.state.pacingFlights || 'Waiting for delivery rows…';
     }
 
-    get pacingSummaryDisplay() {
-        return this.state.pacingSummary || '';
+    get pacingAggregateDisplay() {
+        return this.state.pacingAggregate || this.state.pacingSummary || '';
     }
 
     get forecastQuarterDisplay() {
@@ -193,7 +201,7 @@ export default class ViewAgentforceShowcase extends LightningElement {
             return;
         }
         this.persona = next;
-        this.draft = PROMPTS[next] || '';
+        this.clearDraft();
         this.messages = [
             ...this.messages,
             {
@@ -202,6 +210,7 @@ export default class ViewAgentforceShowcase extends LightningElement {
                 text: 'Switched to ' + (this.personas.find((p) => p.id === next) || {}).label
             }
         ];
+        this.scrollChat();
     }
 
     handleDraftChange(event) {
@@ -225,7 +234,8 @@ export default class ViewAgentforceShowcase extends LightningElement {
             ...this.messages,
             { id: 'u-' + Date.now(), role: 'user', text, persona }
         ];
-        this.draft = '';
+        this.clearDraft();
+        this.scrollChat();
         this.busy = true;
         this.error = undefined;
         try {
@@ -276,7 +286,7 @@ export default class ViewAgentforceShowcase extends LightningElement {
                 }
             ];
             this.persona = 'buyer';
-            this.draft = PROMPTS.buyer;
+            this.clearDraft();
         } catch (e) {
             this.error = e.body && e.body.message ? e.body.message : e.message || 'Reset failed';
         } finally {
@@ -318,6 +328,7 @@ export default class ViewAgentforceShowcase extends LightningElement {
             merged.paceLabelHuman = prev.paceLabelHuman;
             merged.pacingFlights = prev.pacingFlights;
             merged.pacingSummary = prev.pacingSummary;
+            merged.pacingAggregate = prev.pacingAggregate;
         }
 
         const nextForecastEmpty =
@@ -374,20 +385,37 @@ export default class ViewAgentforceShowcase extends LightningElement {
         if (abs >= 1000000) {
             return sign + '$' + (abs / 1000000).toFixed(2) + 'M';
         }
-        return (
-            sign +
-            '$' +
-            Math.round(abs).toLocaleString('en-US', { maximumFractionDigits: 0 })
-        );
+        if (abs >= 1000) {
+            return sign + '$' + Math.round(abs / 1000) + 'K';
+        }
+        return sign + '$' + abs.toFixed(2);
+    }
+
+    clearDraft() {
+        this.draft = '';
+        this.composerKey = (this.composerKey || 0) + 1;
+        // Force-clear in case the textarea lagged behind the tracked value.
+        // eslint-disable-next-line @lwc/lwc/no-async-operation
+        setTimeout(() => {
+            const box = this.template.querySelector('textarea');
+            if (box) {
+                box.value = '';
+            }
+        }, 0);
     }
 
     scrollChat() {
-        // eslint-disable-next-line @lwc/lwc/no-async-operation
-        requestAnimationFrame(() => {
+        const bump = () => {
             const pane = this.template.querySelector('.messages');
             if (pane) {
                 pane.scrollTop = pane.scrollHeight;
             }
+        };
+        // eslint-disable-next-line @lwc/lwc/no-async-operation
+        requestAnimationFrame(() => {
+            bump();
+            // eslint-disable-next-line @lwc/lwc/no-async-operation
+            setTimeout(bump, 0);
         });
     }
 }

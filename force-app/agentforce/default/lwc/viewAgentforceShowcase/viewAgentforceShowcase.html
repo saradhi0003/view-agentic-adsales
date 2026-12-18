@@ -57,6 +57,7 @@
                     <textarea
                         value={draft}
                         onchange={handleDraftChange}
+                        oninput={handleDraftChange}
                         onkeydown={handleKeydown}
                         rows="3"
                         placeholder="Type a live showcase message"
@@ -82,8 +83,7 @@
                             <ul>
                                 <template for:each={quoteRows} for:item="q">
                                     <li key={q.name}>
-                                        <span>{q.name}</span>
-                                        <span class="muted">{q.status} · {q.amountLabel}</span>
+                                        <span class="quote-line">{q.displayLine}</span>
                                     </li>
                                 </template>
                             </ul>
@@ -118,7 +118,7 @@
                             <span class={pacePillClass}>{paceLabelDisplay}</span>
                         </div>
                         <pre class="block">{pacingFlightsDisplay}</pre>
-                        <p class="muted">{pacingSummaryDisplay}</p>
+                        <p class="muted">{pacingAggregateDisplay}</p>
                     </div>
 
                     <div class="card">

@@ -97,9 +97,12 @@ private class ViewShowcaseControllerTest {
         );
         System.assertEquals(true, buyerStatus.state.handoffs.size() > 0);
 
+        ViewOpsPacing.activeScopeCache.clear();
+        ViewEngineData.queryInvocations = 0;
+        Integer calloutsBefore = Limits.getCallouts();
         ViewShowcaseController.ChatResult ops = ViewShowcaseController.sendMessage(
             'ops',
-            'Summarize current CTV and Display flight inventory and pacing'
+            'How is CTV and Display pacing for active flights?'
         );
         System.assert(String.isNotBlank(ops.reply), 'Ad Ops must always return a chat reply');
         System.assert(ops.reply.contains('CTV') || ops.reply.contains('Active') || ops.reply.contains('pacing'), ops.reply);
@@ -107,6 +110,15 @@ private class ViewShowcaseControllerTest {
         System.assert(!ops.reply.contains('price_lines'), ops.reply);
         System.assertNotEquals(null, ops.state.pacingPctLabel);
         System.assertEquals(true, String.isNotBlank(ops.state.paceLabelHuman));
+        System.assertEquals(true, String.isNotBlank(ops.state.pacingAggregate), ops.state.pacingAggregate);
+        System.assert(
+            Limits.getCallouts() - calloutsBefore <= 10,
+            'Ad Ops showcase turn must stay under 10 callouts; used ' + (Limits.getCallouts() - calloutsBefore)
+        );
+        System.assert(
+            ViewEngineData.queryInvocations <= 8,
+            'Ad Ops + live-state refresh must not query per flight; got ' + ViewEngineData.queryInvocations
+        );
 
         ViewShowcaseController.ChatResult revops = ViewShowcaseController.sendMessage(
             'revops',
