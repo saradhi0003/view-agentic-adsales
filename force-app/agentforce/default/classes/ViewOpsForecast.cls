@@ -120,11 +120,9 @@ public with sharing class ViewOpsForecast {
                 continue;
             }
             repKeys.add(rk);
-            Res one = new Res();
-            one.moneyNote = res.moneyNote;
-            one.sources = res.sources;
+            Res one = newBlankRes(res);
             explainOne(rk, quarter, asOf, one);
-            if (!one.found) {
+            if (one.found != true) {
                 continue;
             }
             repsFound++;
@@ -153,11 +151,9 @@ public with sharing class ViewOpsForecast {
 
         // Showcase fallback: if the quarter feed is empty, still try the default demo rep.
         if (repsFound == 0) {
-            Res demo = new Res();
-            demo.moneyNote = res.moneyNote;
-            demo.sources = res.sources;
+            Res demo = newBlankRes(res);
             explainOne(DEFAULT_SHOWCASE_REP, quarter, asOf, demo);
-            if (demo.found) {
+            if (demo.found == true) {
                 repsFound = 1;
                 teamCommit = demo.commitAmount == null ? 0 : demo.commitAmount;
                 teamBest = demo.bestCaseAmount == null ? 0 : demo.bestCaseAmount;
@@ -192,12 +188,12 @@ public with sharing class ViewOpsForecast {
             res.forecastState = res.commitCoveragePct < AT_RISK_BELOW_PCT ? 'at risk' : 'on track';
         }
         res.cpmMarginOutlook = cpmMarginNote(res);
-        if (!res.found) {
+        if (res.found != true) {
             res.summary =
                 'No forecast snapshot or quota rows for team scope in ' +
                 quarter +
                 '. Seed with scripts/demo/seed_showcase.py or name a rep key. ' +
-                res.moneyNote;
+                safe(res.moneyNote);
             return res;
         }
         res.summary =
@@ -218,19 +214,43 @@ public with sharing class ViewOpsForecast {
             '; commit covers ' +
             (res.commitCoveragePct == null ? 'n/a' : String.valueOf(res.commitCoveragePct) + '%') +
             ' of quota (' +
-            res.forecastState +
+            safe(res.forecastState) +
             '). Pipeline summary:\n' +
-            res.teamSummaries +
+            safe(res.teamSummaries) +
             ' ' +
-            res.cpmMarginOutlook +
+            safe(res.cpmMarginOutlook) +
             ' ' +
-            res.moneyNote;
+            safe(res.moneyNote);
         return res;
     }
 
+    /** Fresh specialist result with non-null counters so team fan-out never hits Boolean/Integer NPEs. */
+    static Res newBlankRes(Res parent) {
+        Res one = new Res();
+        one.found = false;
+        one.snapshotCount = 0;
+        one.forecastState = 'unknown';
+        one.moneyNote = parent == null ? null : parent.moneyNote;
+        one.sources = parent == null ? null : parent.sources;
+        return one;
+    }
+
     static Res explainOne(String repKey, String quarter, Date asOf, Res res) {
+        if (res == null) {
+            res = newBlankRes(null);
+        }
+        if (res.found == null) {
+            res.found = false;
+        }
+        if (res.snapshotCount == null) {
+            res.snapshotCount = 0;
+        }
+        if (String.isBlank(res.forecastState)) {
+            res.forecastState = 'unknown';
+        }
         res.repKey = repKey;
         res.quarter = quarter;
+        Date asOfSafe = asOf == null ? Date.today() : asOf;
         for (ViewEngineData.Row row : ViewEngineData.fetch(
             ViewEngineData.FORECAST_SNAPSHOT,
             new List<String>{ 'RepKey', 'Week', 'Commit', 'BestCase', 'Actual' },
@@ -238,10 +258,10 @@ public with sharing class ViewOpsForecast {
             500
         )) {
             Date week = row.dt('Week');
-            if (week != null && week > asOf) {
+            if (week != null && week > asOfSafe) {
                 continue;
             }
-            res.snapshotCount++;
+            res.snapshotCount = (res.snapshotCount == null ? 0 : res.snapshotCount) + 1;
             res.found = true;
             if (res.snapshotWeek != null && week != null && week < res.snapshotWeek) {
                 continue;
@@ -287,12 +307,12 @@ public with sharing class ViewOpsForecast {
             res.forecastState = res.commitCoveragePct < AT_RISK_BELOW_PCT ? 'at risk' : 'on track';
         }
         res.cpmMarginOutlook = cpmMarginNote(res);
-        res.summary = summary(res, asOf);
+        res.summary = summary(res, asOfSafe);
         return res;
     }
 
     static String cpmMarginNote(Res res) {
-        if (res.commitCoveragePct == null) {
+        if (res == null || res.commitCoveragePct == null) {
             return 'CPM/margin outlook: no quota coverage yet; any unit price must still come from price_lines.';
         }
         if (res.forecastState == 'at risk') {
@@ -304,16 +324,24 @@ public with sharing class ViewOpsForecast {
     }
 
     static String summary(Res res, Date asOf) {
-        if (!res.found) {
-            return 'No forecast snapshot or quota row for rep ' + res.repKey + ' in the RevOps feeds. ' + res.moneyNote;
+        if (res == null) {
+            return 'No forecast result.';
         }
-        String s = 'Rep ' + (String.isBlank(res.repName) ? res.repKey : res.repName + ' (' + res.repKey + ')');
+        Date asOfSafe = asOf == null ? Date.today() : asOf;
+        if (res.found != true) {
+            return 'No forecast snapshot or quota row for rep ' +
+                safe(res.repKey) +
+                ' in the RevOps feeds. ' +
+                safe(res.moneyNote);
+        }
+        String s = 'Rep ' + (String.isBlank(res.repName) ? safe(res.repKey) : res.repName + ' (' + safe(res.repKey) + ')');
         if (String.isNotBlank(res.territory)) {
             s += ', territory ' + res.territory;
         }
+        Integer snaps = res.snapshotCount == null ? 0 : res.snapshotCount;
         s += res.snapshotWeek == null
             ? ': no snapshot week recorded'
-            : ': week of ' + res.snapshotWeek.format() + ' (latest of ' + res.snapshotCount + ' on or before ' + asOf.format() + ')';
+            : ': week of ' + res.snapshotWeek.format() + ' (latest of ' + snaps + ' on or before ' + asOfSafe.format() + ')';
         s +=
             '. Commit ' +
             amount(res.commitAmount) +
@@ -329,14 +357,18 @@ public with sharing class ViewOpsForecast {
             s += 'Attainment ' + res.attainmentPct + '% of quota. ';
         }
         if (res.commitCoveragePct != null) {
-            s += 'Commit covers ' + res.commitCoveragePct + '% of quota, so the quarter reads ' + res.forecastState + '. ';
+            s += 'Commit covers ' + res.commitCoveragePct + '% of quota, so the quarter reads ' + safe(res.forecastState) + '. ';
         } else {
             s += 'No quota on file, so attainment cannot be read. ';
         }
-        return s + res.cpmMarginOutlook + ' ' + res.moneyNote;
+        return s + safe(res.cpmMarginOutlook) + ' ' + safe(res.moneyNote);
     }
 
     static String amount(Decimal v) {
         return v == null ? 'unrecorded' : String.valueOf(v);
+    }
+
+    static String safe(String value) {
+        return value == null ? '' : value;
     }
 }
