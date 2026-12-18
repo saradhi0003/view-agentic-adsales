@@ -30,7 +30,11 @@ ROUTES = {
     ("POST", "/erp/v1/salesorders"): (201, "erp/salesorder.response.json"),
     ("GET", "/erp/v1/invoices"): (200, "erp/invoice.response.json"),
     ("POST", "/buyer/v1/proposals"): (200, "buyer/negotiation.response.json"),
-    ("GET", "/measurement/v1/reach"): (200, "measurement/reach.response.json"),
+    ("POST", "/buyer/v1/proposals/rounds"): (200, "buyer/negotiation.escalate.response.json"),
+    ("POST", "/erp/v1/invoices"): (201, "erp/invoice.create.response.json"),
+    ("GET", "/measurement/v1/campaigns/IO010/reach"): (200, "measurement/reach.response.json"),
+    ("GET", "/measurement/v1/campaigns/IO010/lift"): (200, "measurement/lift.response.json"),
+    ("GET", "/measurement/v1/campaigns/IO010/attribution"): (200, "measurement/attribution.response.json"),
     ("POST", "/mkt/v1/leads/score"): (200, "marketing/lead-score.response.json"),
     ("POST", "/cleanroom/v1/overlap"): (200, "cleanroom/overlap.response.json"),
 }
@@ -46,8 +50,16 @@ def normalize(method: str, path: str) -> tuple[str, str]:
         return method, "/dsp/v1/deals/accept"
     if path.startswith("/erp/v1/invoices/"):
         return method, "/erp/v1/invoices"
-    if "/measurement/" in path and path.endswith("/reach"):
-        return method, "/measurement/v1/reach"
+    if "/measurement/v1/campaigns/" in path and path.endswith("/reach"):
+        return method, "/measurement/v1/campaigns/IO010/reach"
+    if "/measurement/v1/campaigns/" in path and path.endswith("/lift"):
+        return method, "/measurement/v1/campaigns/IO010/lift"
+    if "/measurement/v1/campaigns/" in path and path.endswith("/attribution"):
+        return method, "/measurement/v1/campaigns/IO010/attribution"
+    if path == "/buyer/v1/proposals/rounds":
+        return method, path
+    if path == "/erp/v1/invoices" and method == "POST":
+        return method, path
     if path.endswith("/webhooks/delivery") or path.endswith("/webhooks/deal-activated") or path.endswith("/webhooks/bid-won") or path.endswith("/webhooks/payment-applied") or path.endswith("/webhooks/negotiation"):
         return method, path
     return method, path

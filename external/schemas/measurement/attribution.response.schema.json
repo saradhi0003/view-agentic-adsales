@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "description": "Multi-touch attribution breakdown. Example data.",
+  "properties": {
+    "campaignId": {
+      "type": "string",
+      "description": "View insertion order key."
+    },
+    "adServerOrderId": {
+      "type": "string",
+      "description": "Ad server order id."
+    },
+    "attributionModel": {
+      "type": "string",
+      "description": "Model name."
+    },
+    "channels": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "note": {
+      "type": "string",
+      "description": "Example data marker."
+    }
+  },
+  "required": [
+    "campaignId",
+    "channels",
+    "note"
+  ]
+}

@@ -1,0 +1,2888 @@
+{
+  "info": {
+    "name": "View External Systems",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Mock contracts for the fictional View ad business (Collection v2.1). Each request has success and error saved examples for Postman Mock Server. Send header x-mock-response-name to pick an example. Keys and amounts align with data/csv (IO010, FL0001, VIEW-PR-1001, CTV floor 33.60)."
+  },
+  "variable": [
+    {
+      "key": "adServerBaseUrl",
+      "value": "https://YOUR-MOCK-ID.mock.pstmn.io"
+    },
+    {
+      "key": "sspBaseUrl",
+      "value": "https://YOUR-MOCK-ID.mock.pstmn.io"
+    },
+    {
+      "key": "dspBaseUrl",
+      "value": "https://YOUR-MOCK-ID.mock.pstmn.io"
+    },
+    {
+      "key": "erpBaseUrl",
+      "value": "https://YOUR-MOCK-ID.mock.pstmn.io"
+    },
+    {
+      "key": "buyerBaseUrl",
+      "value": "https://YOUR-MOCK-ID.mock.pstmn.io"
+    },
+    {
+      "key": "measurementBaseUrl",
+      "value": "https://YOUR-MOCK-ID.mock.pstmn.io"
+    },
+    {
+      "key": "adServerOrderId",
+      "value": "ADSRV-70010"
+    },
+    {
+      "key": "campaignId",
+      "value": "IO010"
+    },
+    {
+      "key": "dealId",
+      "value": "VIEW-PR-1001"
+    },
+    {
+      "key": "pmpDealId",
+      "value": "VIEW-PM-1005"
+    },
+    {
+      "key": "erpInvoiceId",
+      "value": "ERP-INV-20002"
+    }
+  ],
+  "item": [
+    {
+      "name": "Ad Server",
+      "description": "Google Ad Manager-shaped order, line item, forecast, and delivery.",
+      "item": [
+        {
+          "name": "Create order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 201\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(201);",
+                  "});",
+                  "pm.test(\"JSON body has adServerOrderId\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property(\"adServerOrderId\");",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({ key: \"x-mock-response-name\", value: \"Create order - success\" });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "x-mock-response-name",
+                "value": "Create order - success",
+                "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Create order - error\"."
+              }
+            ],
+            "url": {
+              "raw": "{{adServerBaseUrl}}/adserver/v1/orders",
+              "host": [
+                "{{adServerBaseUrl}}"
+              ],
+              "path": [
+                "adserver",
+                "v1",
+                "orders"
+              ]
+            },
+            "description": "Create order",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Example order\",\n  \"advertiserId\": \"ADV-5001\",\n  \"externalOrderId\": \"IO010\",\n  \"traffickerId\": \"U011\",\n  \"currencyCode\": \"USD\",\n  \"startDateTime\": \"2026-02-01T00:00:00Z\",\n  \"endDateTime\": \"2026-05-02T23:59:59Z\",\n  \"status\": \"DRAFT\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "Create order - success",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{adServerBaseUrl}}/adserver/v1/orders"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "x-mock-response-name",
+                    "value": "Create order - success",
+                    "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Create order - error\"."
+                  }
+                ]
+              },
+              "status": "OK",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"adServerOrderId\": \"ADSRV-70010\",\n  \"externalOrderId\": \"IO010\",\n  \"name\": \"Example order\",\n  \"status\": \"DRAFT\"\n}"
+            },
+            {
+              "name": "Create order - error",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{adServerBaseUrl}}/adserver/v1/orders"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "x-mock-response-name",
+                    "value": "Create order - success",
+                    "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Create order - error\"."
+                  }
+                ]
+              },
+              "status": "Bad Request",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"invalid_order\",\n    \"message\": \"externalOrderId is unknown or dates are invalid.\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create line item",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 201\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(201);",
+                  "});",
+                  "pm.test(\"JSON body has lineItemId\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property(\"lineItemId\");",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({ key: \"x-mock-response-name\", value: \"Create line item - success\" });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "x-mock-response-name",
+                "value": "Create line item - success",
+                "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Create line item - error\"."
+              }
+            ],
+            "url": {
+              "raw": "{{adServerBaseUrl}}/adserver/v1/orders/{{adServerOrderId}}/lineitems",
+              "host": [
+                "{{adServerBaseUrl}}"
+              ],
+              "path": [
+                "adserver",
+                "v1",
+                "orders",
+                "{{adServerOrderId}}",
+                "lineitems"
+              ]
+            },
+            "description": "Create line item",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"externalLineId\": \"FL0001\",\n  \"name\": \"CTV flight FL0001\",\n  \"productCode\": \"ADS_CTV_Impressions\",\n  \"lineItemType\": \"STANDARD\",\n  \"costType\": \"CPM\",\n  \"costPerUnit\": {\n    \"currencyCode\": \"USD\",\n    \"microAmount\": 35700000\n  },\n  \"primaryGoal\": {\n    \"goalType\": \"LIFETIME\",\n    \"unitType\": \"IMPRESSIONS\",\n    \"units\": 10000000\n  },\n  \"startDateTime\": \"2026-02-01T00:00:00Z\",\n  \"endDateTime\": \"2026-05-02T23:59:59Z\",\n  \"netCpm\": \"35.70\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "Create line item - success",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{adServerBaseUrl}}/adserver/v1/orders/{{adServerOrderId}}/lineitems"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "x-mock-response-name",
+                    "value": "Create line item - success",
+                    "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Create line item - error\"."
+                  }
+                ]
+              },
+              "status": "OK",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"lineItemId\": \"LI-80000\",\n  \"externalLineId\": \"FL0001\",\n  \"status\": \"READY\"\n}"
+            },
+            {
+              "name": "Create line item - error",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{adServerBaseUrl}}/adserver/v1/orders/{{adServerOrderId}}/lineitems"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "x-mock-response-name",
+                    "value": "Create line item - success",
+                    "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Create line item - error\"."
+                  }
+                ]
+              },
+              "status": "Bad Request",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"order_not_found\",\n    \"message\": \"adServerOrderId was not found.\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Availability forecast",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"JSON body has available\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property(\"available\");",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({ key: \"x-mock-response-name\", value: \"Availability forecast - success\" });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "x-mock-response-name",
+                "value": "Availability forecast - success",
+                "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Availability forecast - error\"."
+              }
+            ],
+            "url": {
+              "raw": "{{adServerBaseUrl}}/adserver/v1/forecast",
+              "host": [
+                "{{adServerBaseUrl}}"
+              ],
+              "path": [
+                "adserver",
+                "v1",
+                "forecast"
+              ]
+            },
+            "description": "Availability forecast",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productCode\": \"ADS_CTV_Impressions\",\n  \"startDate\": \"2027-01-01\",\n  \"endDate\": \"2027-01-31\",\n  \"impressions\": 2000000,\n  \"targeting\": {\n    \"geo\": [\n      \"US\"\n    ],\n    \"device\": [\n      \"CTV\"\n    ]\n  }\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "Availability forecast - success",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{adServerBaseUrl}}/adserver/v1/forecast"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "x-mock-response-name",
+                    "value": "Availability forecast - success",
+                    "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Availability forecast - error\"."
+                  }
+                ]
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"available\": 1650000,\n  \"contended\": 350000,\n  \"confidence\": 0.82,\n  \"feasible\": true,\n  \"unit\": \"impressions\"\n}"
+            },
+            {
+              "name": "Availability forecast - error",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{adServerBaseUrl}}/adserver/v1/forecast"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "x-mock-response-name",
+                    "value": "Availability forecast - success",
+                    "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Availability forecast - error\"."
+                  }
+                ]
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"invalid_product\",\n    \"message\": \"productCode ADS_UNKNOWN is not traffickable.\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Daily delivery report",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"JSON body has rows\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property(\"rows\");",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({ key: \"x-mock-response-name\", value: \"Daily delivery report - success\" });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "x-mock-response-name",
+                "value": "Daily delivery report - success",
+                "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Daily delivery report - error\"."
+              }
+            ],
+            "url": {
+              "raw": "{{adServerBaseUrl}}/adserver/v1/reports/delivery?date=2026-12-05",
+              "host": [
+                "{{adServerBaseUrl}}"
+              ],
+              "path": [
+                "adserver",
+                "v1",
+                "reports",
+                "delivery"
+              ],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "2026-12-05"
+                }
+              ]
+            },
+            "description": "Daily delivery report"
+          },
+          "response": [
+            {
+              "name": "Daily delivery report - success",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{adServerBaseUrl}}/adserver/v1/reports/delivery?date=2026-12-05"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "x-mock-response-name",
+                    "value": "Daily delivery report - success",
+                    "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Daily delivery report - error\"."
+                  }
+                ]
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"date\": \"2026-12-05\",\n  \"rows\": [\n    {\n      \"delivery_id\": \"FL0001-2026-02-01\",\n      \"flight_id\": \"FL0001\",\n      \"ad_server_line_item_id\": \"LI-80000\",\n      \"order_id\": \"IO010\",\n      \"product_code\": \"ADS_CTV_Impressions\",\n      \"delivery_date\": \"2026-02-01T00:00:00Z\",\n      \"impressions\": 96383,\n      \"clicks\": 210,\n      \"completed_views\": 65476,\n      \"viewable_impressions\": 55988,\n      \"spend\": 3440.87\n    }\n  ]\n}"
+            },
+            {
+              "name": "Daily delivery report - error",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{adServerBaseUrl}}/adserver/v1/reports/delivery?date=2026-12-05"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "x-mock-response-name",
+                    "value": "Daily delivery report - success",
+                    "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Daily delivery report - error\"."
+                  }
+                ]
+              },
+              "status": "Bad Request",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"report_not_ready\",\n    \"message\": \"No delivery rows for the requested date.\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delivery webhook (outbound sample)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"JSON body has received\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property(\"received\");",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({ key: \"x-mock-response-name\", value: \"Delivery webhook (outbound sample) - success\" });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "x-mock-response-name",
+                "value": "Delivery webhook (outbound sample) - success",
+                "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Delivery webhook (outbound sample) - error\"."
+              }
+            ],
+            "url": {
+              "raw": "{{adServerBaseUrl}}/adserver/v1/webhooks/delivery",
+              "host": [
+                "{{adServerBaseUrl}}"
+              ],
+              "path": [
+                "adserver",
+                "v1",
+                "webhooks",
+                "delivery"
+              ]
+            },
+            "description": "Delivery webhook (outbound sample)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event\": \"delivery.daily.ready\",\n  \"sentAt\": \"2026-12-06T06:00:00Z\",\n  \"source\": \"view-ad-server-mock\",\n  \"data\": {\n    \"delivery_id\": \"FL0001-2026-02-01\",\n    \"flight_id\": \"FL0001\",\n    \"ad_server_line_item_id\": \"LI-80000\",\n    \"order_id\": \"IO010\",\n    \"product_code\": \"ADS_CTV_Impressions\",\n    \"delivery_date\": \"2026-02-01T00:00:00Z\",\n    \"impressions\": 96383,\n    \"clicks\": 210,\n    \"completed_views\": 65476,\n    \"viewable_impressions\": 55988,\n    \"spend\": 3440.87\n  }\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "Delivery webhook (outbound sample) - success",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{adServerBaseUrl}}/adserver/v1/webhooks/delivery"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "x-mock-response-name",
+                    "value": "Delivery webhook (outbound sample) - success",
+                    "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Delivery webhook (outbound sample) - error\"."
+                  }
+                ]
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"received\": true\n}"
+            },
+            {
+              "name": "Delivery webhook (outbound sample) - error",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{adServerBaseUrl}}/adserver/v1/webhooks/delivery"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "x-mock-response-name",
+                    "value": "Delivery webhook (outbound sample) - success",
+                    "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Delivery webhook (outbound sample) - error\"."
+                  }
+                ]
+              },
+              "status": "Bad Request",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"unauthorized\",\n    \"message\": \"Webhook signature failed.\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SSP",
+      "description": "Programmatic deal IDs (PG/PMP), performance stats, activation webhook.",
+      "item": [
+        {
+          "name": "Create deal",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 201\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(201);",
+                  "});",
+                  "pm.test(\"JSON body has dealId\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property(\"dealId\");",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({ key: \"x-mock-response-name\", value: \"Create deal - success\" });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "x-mock-response-name",
+                "value": "Create deal - success",
+                "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Create deal - error\"."
+              }
+            ],
+            "url": {
+              "raw": "{{sspBaseUrl}}/ssp/v1/deals",
+              "host": [
+                "{{sspBaseUrl}}"
+              ],
+              "path": [
+                "ssp",
+                "v1",
+                "deals"
+              ]
+            },
+            "description": "Create deal",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dealId\": \"VIEW-PR-1001\",\n  \"name\": \"Example programmatic guaranteed deal\",\n  \"type\": \"Programmatic Guaranteed\",\n  \"auctionType\": \"FIXED_PRICE\",\n  \"floorCpm\": \"26.00\",\n  \"currencyCode\": \"USD\",\n  \"startDate\": \"2026-10-01\",\n  \"endDate\": \"2026-12-31\",\n  \"buyerSeats\": [\n    \"seat-123\"\n  ]\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "Create deal - success",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{sspBaseUrl}}/ssp/v1/deals"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "x-mock-response-name",
+                    "value": "Create deal - success",
+                    "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Create deal - error\"."
+                  }
+                ]
+              },
+              "status": "OK",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"dealId\": \"VIEW-PR-1001\",\n  \"status\": \"ACTIVE\"\n}"
+            },
+            {
+              "name": "Create deal - error",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{sspBaseUrl}}/ssp/v1/deals"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "x-mock-response-name",
+                    "value": "Create deal - success",
+                    "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Create deal - error\"."
+                  }
+                ]
+              },
+              "status": "Bad Request",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"deal_exists\",\n    \"message\": \"dealId VIEW-PR-1001 is already active.\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Deal performance",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"JSON body has bids\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property(\"bids\");",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({ key: \"x-mock-response-name\", value: \"Deal performance - success\" });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "x-mock-response-name",
+                "value": "Deal performance - success",
+                "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Deal performance - error\"."
+              }
+            ],
+            "url": {
+              "raw": "{{sspBaseUrl}}/ssp/v1/deals/{{dealId}}/stats",
+              "host": [
+                "{{sspBaseUrl}}"
+              ],
+              "path": [
+                "ssp",
+                "v1",
+                "deals",
+                "{{dealId}}",
+                "stats"
+              ]
+            },
+            "description": "Deal performance"
+          },
+          "response": [
+            {
+              "name": "Deal performance - success",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{sspBaseUrl}}/ssp/v1/deals/{{dealId}}/stats"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "x-mock-response-name",
+                    "value": "Deal performance - success",
+                    "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Deal performance - error\"."
+                  }
+                ]
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"dealId\": \"VIEW-PR-1001\",\n  \"bids\": 1200,\n  \"wins\": 610,\n  \"avgClearingCpm\": 19.4,\n  \"currencyCode\": \"USD\"\n}"
+            },
+            {
+              "name": "Deal performance - error",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{sspBaseUrl}}/ssp/v1/deals/{{dealId}}/stats"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "x-mock-response-name",
+                    "value": "Deal performance - success",
+                    "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Deal performance - error\"."
+                  }
+                ]
+              },
+              "status": "Bad Request",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"deal_not_found\",\n    \"message\": \"dealId was not found.\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Deal activated webhook (outbound sample)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"JSON body has received\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property(\"received\");",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({ key: \"x-mock-response-name\", value: \"Deal activated webhook (outbound sample) - success\" });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "x-mock-response-name",
+                "value": "Deal activated webhook (outbound sample) - success",
+                "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Deal activated webhook (outbound sample) - error\"."
+              }
+            ],
+            "url": {
+              "raw": "{{sspBaseUrl}}/ssp/v1/webhooks/deal-activated",
+              "host": [
+                "{{sspBaseUrl}}"
+              ],
+              "path": [
+                "ssp",
+                "v1",
+                "webhooks",
+                "deal-activated"
+              ]
+            },
+            "description": "Deal activated webhook (outbound sample)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event\": \"deal.activated\",\n  \"sentAt\": \"2026-12-06T06:00:00Z\",\n  \"source\": \"view-ssp-mock\",\n  \"data\": {\n    \"dealId\": \"VIEW-PR-1001\",\n    \"status\": \"ACTIVE\"\n  }\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "Deal activated webhook (outbound sample) - success",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{sspBaseUrl}}/ssp/v1/webhooks/deal-activated"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "x-mock-response-name",
+                    "value": "Deal activated webhook (outbound sample) - success",
+                    "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Deal activated webhook (outbound sample) - error\"."
+                  }
+                ]
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"received\": true\n}"
+            },
+            {
+              "name": "Deal activated webhook (outbound sample) - error",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{sspBaseUrl}}/ssp/v1/webhooks/deal-activated"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "x-mock-response-name",
+                    "value": "Deal activated webhook (outbound sample) - success",
+                    "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Deal activated webhook (outbound sample) - error\"."
+                  }
+                ]
+              },
+              "status": "Bad Request",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"unauthorized\",\n    \"message\": \"Webhook signature failed.\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "DSP",
+      "description": "Seat accept, bid log extract, bid-won webhook.",
+      "item": [
+        {
+          "name": "Accept deal",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"JSON body has accepted\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property(\"accepted\");",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({ key: \"x-mock-response-name\", value: \"Accept deal - success\" });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "x-mock-response-name",
+                "value": "Accept deal - success",
+                "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Accept deal - error\"."
+              }
+            ],
+            "url": {
+              "raw": "{{dspBaseUrl}}/dsp/v1/deals/{{dealId}}/accept",
+              "host": [
+                "{{dspBaseUrl}}"
+              ],
+              "path": [
+                "dsp",
+                "v1",
+                "deals",
+                "{{dealId}}",
+                "accept"
+              ]
+            },
+            "description": "Accept deal",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"buyerSeat\": \"seat-123\",\n  \"advertiserId\": \"ADV-5001\",\n  \"bidStrategy\": \"FIXED_CPM\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "Accept deal - success",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{dspBaseUrl}}/dsp/v1/deals/{{dealId}}/accept"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "x-mock-response-name",
+                    "value": "Accept deal - success",
+                    "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Accept deal - error\"."
+                  }
+                ]
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"accepted\": true,\n  \"dealId\": \"VIEW-PR-1001\",\n  \"seat\": \"seat-123\"\n}"
+            },
+            {
+              "name": "Accept deal - error",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{dspBaseUrl}}/dsp/v1/deals/{{dealId}}/accept"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "x-mock-response-name",
+                    "value": "Accept deal - success",
+                    "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Accept deal - error\"."
+                  }
+                ]
+              },
+              "status": "Bad Request",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"seat_forbidden\",\n    \"message\": \"buyerSeat is not entitled for this deal.\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Bid log extract",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"JSON body has rows\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property(\"rows\");",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({ key: \"x-mock-response-name\", value: \"Bid log extract - success\" });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "x-mock-response-name",
+                "value": "Bid log extract - success",
+                "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Bid log extract - error\"."
+              }
+            ],
+            "url": {
+              "raw": "{{dspBaseUrl}}/dsp/v1/bidlogs?dealId={{pmpDealId}}",
+              "host": [
+                "{{dspBaseUrl}}"
+              ],
+              "path": [
+                "dsp",
+                "v1",
+                "bidlogs"
+              ],
+              "query": [
+                {
+                  "key": "dealId",
+                  "value": "{{pmpDealId}}"
+                }
+              ]
+            },
+            "description": "Bid log extract"
+          },
+          "response": [
+            {
+              "name": "Bid log extract - success",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{dspBaseUrl}}/dsp/v1/bidlogs?dealId={{pmpDealId}}"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "x-mock-response-name",
+                    "value": "Bid log extract - success",
+                    "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Bid log extract - error\"."
+                  }
+                ]
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"dealId\": \"VIEW-PM-1005\",\n  \"rows\": [\n    {\n      \"bid_id\": \"BID00001\",\n      \"deal_id\": \"VIEW-PM-1005\",\n      \"timestamp\": \"2026-11-10T04:38:00Z\",\n      \"dsp\": \"Bidwise DSP\",\n      \"ssp\": \"Pixel Exchange\",\n      \"bid_cpm\": 23.05,\n      \"floor_cpm\": 18.0,\n      \"won\": false,\n      \"clearing_cpm\": null,\n      \"placement\": \"article_inline\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "Bid log extract - error",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{dspBaseUrl}}/dsp/v1/bidlogs?dealId={{pmpDealId}}"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "x-mock-response-name",
+                    "value": "Bid log extract - success",
+                    "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Bid log extract - error\"."
+                  }
+                ]
+              },
+              "status": "Bad Request",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"deal_not_found\",\n    \"message\": \"dealId has no bid rows in the extract window.\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Bid won webhook (outbound sample)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"JSON body has received\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property(\"received\");",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({ key: \"x-mock-response-name\", value: \"Bid won webhook (outbound sample) - success\" });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "x-mock-response-name",
+                "value": "Bid won webhook (outbound sample) - success",
+                "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Bid won webhook (outbound sample) - error\"."
+              }
+            ],
+            "url": {
+              "raw": "{{dspBaseUrl}}/dsp/v1/webhooks/bid-won",
+              "host": [
+                "{{dspBaseUrl}}"
+              ],
+              "path": [
+                "dsp",
+                "v1",
+                "webhooks",
+                "bid-won"
+              ]
+            },
+            "description": "Bid won webhook (outbound sample)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event\": \"bid.won\",\n  \"sentAt\": \"2026-12-06T06:00:00Z\",\n  \"source\": \"view-dsp-mock\",\n  \"data\": {\n    \"bid_id\": \"BID00001\",\n    \"deal_id\": \"VIEW-PM-1005\",\n    \"timestamp\": \"2026-11-10T04:38:00Z\",\n    \"dsp\": \"Bidwise DSP\",\n    \"ssp\": \"Pixel Exchange\",\n    \"bid_cpm\": 23.05,\n    \"floor_cpm\": 18.0,\n    \"won\": true,\n    \"clearing_cpm\": 22.1,\n    \"placement\": \"article_inline\"\n  }\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "Bid won webhook (outbound sample) - success",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{dspBaseUrl}}/dsp/v1/webhooks/bid-won"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "x-mock-response-name",
+                    "value": "Bid won webhook (outbound sample) - success",
+                    "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Bid won webhook (outbound sample) - error\"."
+                  }
+                ]
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"received\": true\n}"
+            },
+            {
+              "name": "Bid won webhook (outbound sample) - error",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{dspBaseUrl}}/dsp/v1/webhooks/bid-won"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "x-mock-response-name",
+                    "value": "Bid won webhook (outbound sample) - success",
+                    "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Bid won webhook (outbound sample) - error\"."
+                  }
+                ]
+              },
+              "status": "Bad Request",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"unauthorized\",\n    \"message\": \"Webhook signature failed.\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ERP",
+      "description": "NetSuite-like sales order, invoice from IO, status, payment webhook.",
+      "item": [
+        {
+          "name": "Create sales order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 201\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(201);",
+                  "});",
+                  "pm.test(\"JSON body has erpSalesOrderId\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property(\"erpSalesOrderId\");",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({ key: \"x-mock-response-name\", value: \"Create sales order - success\" });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "x-mock-response-name",
+                "value": "Create sales order - success",
+                "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Create sales order - error\"."
+              }
+            ],
+            "url": {
+              "raw": "{{erpBaseUrl}}/erp/v1/salesorders",
+              "host": [
+                "{{erpBaseUrl}}"
+              ],
+              "path": [
+                "erp",
+                "v1",
+                "salesorders"
+              ]
+            },
+            "description": "Create sales order",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"externalId\": \"IO010\",\n  \"entity\": {\n    \"externalId\": \"A022\",\n    \"type\": \"customer\"\n  },\n  \"tranDate\": \"2026-02-01\",\n  \"currency\": {\n    \"id\": \"USD\"\n  },\n  \"memo\": \"View insertion order IO010\",\n  \"item\": {\n    \"items\": [\n      {\n        \"item\": {\n          \"externalId\": \"ADS_CTV_Impressions\"\n        },\n        \"quantity\": 1,\n        \"rate\": 367200.0,\n        \"description\": \"Insertion order total\"\n      }\n    ]\n  }\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "Create sales order - success",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{erpBaseUrl}}/erp/v1/salesorders"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "x-mock-response-name",
+                    "value": "Create sales order - success",
+                    "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Create sales order - error\"."
+                  }
+                ]
+              },
+              "status": "OK",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"erpSalesOrderId\": \"ERP-SO-9010\",\n  \"externalId\": \"IO010\",\n  \"status\": \"Pending Fulfillment\"\n}"
+            },
+            {
+              "name": "Create sales order - error",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{erpBaseUrl}}/erp/v1/salesorders"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "x-mock-response-name",
+                    "value": "Create sales order - success",
+                    "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Create sales order - error\"."
+                  }
+                ]
+              },
+              "status": "Bad Request",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"invalid_entity\",\n    \"message\": \"Bill-to entity A022 was not found in ERP.\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create invoice from IO",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 201\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(201);",
+                  "});",
+                  "pm.test(\"JSON body has erpInvoiceId\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property(\"erpInvoiceId\");",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({ key: \"x-mock-response-name\", value: \"Create invoice from IO - success\" });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "x-mock-response-name",
+                "value": "Create invoice from IO - success",
+                "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Create invoice from IO - error\"."
+              }
+            ],
+            "url": {
+              "raw": "{{erpBaseUrl}}/erp/v1/invoices",
+              "host": [
+                "{{erpBaseUrl}}"
+              ],
+              "path": [
+                "erp",
+                "v1",
+                "invoices"
+              ]
+            },
+            "description": "Create invoice from IO",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"externalId\": \"INV0001\",\n  \"insertionOrderId\": \"IO010\",\n  \"entity\": {\n    \"externalId\": \"A022\",\n    \"type\": \"customer\"\n  },\n  \"tranDate\": \"2026-02-28\",\n  \"dueDate\": \"2026-04-29\",\n  \"currency\": {\n    \"id\": \"USD\"\n  },\n  \"amount\": 112316.15,\n  \"memo\": \"View invoice for IO010 broadcast month\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "Create invoice from IO - success",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{erpBaseUrl}}/erp/v1/invoices"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "x-mock-response-name",
+                    "value": "Create invoice from IO - success",
+                    "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Create invoice from IO - error\"."
+                  }
+                ]
+              },
+              "status": "OK",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"erpInvoiceId\": \"ERP-INV-20002\",\n  \"externalId\": \"INV0001\",\n  \"tranId\": \"ERP-INV-20002\",\n  \"status\": \"Open\"\n}"
+            },
+            {
+              "name": "Create invoice from IO - error",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{erpBaseUrl}}/erp/v1/invoices"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "x-mock-response-name",
+                    "value": "Create invoice from IO - success",
+                    "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Create invoice from IO - error\"."
+                  }
+                ]
+              },
+              "status": "Bad Request",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"io_not_billable\",\n    \"message\": \"insertionOrderId IO010 is not ready to invoice.\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Invoice status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"JSON body has erpInvoiceId\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property(\"erpInvoiceId\");",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({ key: \"x-mock-response-name\", value: \"Invoice status - success\" });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "x-mock-response-name",
+                "value": "Invoice status - success",
+                "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Invoice status - error\"."
+              }
+            ],
+            "url": {
+              "raw": "{{erpBaseUrl}}/erp/v1/invoices/{{erpInvoiceId}}",
+              "host": [
+                "{{erpBaseUrl}}"
+              ],
+              "path": [
+                "erp",
+                "v1",
+                "invoices",
+                "{{erpInvoiceId}}"
+              ]
+            },
+            "description": "Invoice status"
+          },
+          "response": [
+            {
+              "name": "Invoice status - success",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{erpBaseUrl}}/erp/v1/invoices/{{erpInvoiceId}}"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "x-mock-response-name",
+                    "value": "Invoice status - success",
+                    "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Invoice status - error\"."
+                  }
+                ]
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"erpInvoiceId\": \"ERP-INV-20002\",\n  \"externalId\": \"INV0001\",\n  \"tranId\": \"ERP-INV-20002\",\n  \"tranDate\": \"2026-02-28\",\n  \"dueDate\": \"2026-04-29\",\n  \"amount\": 112316.15,\n  \"amountRemaining\": 0,\n  \"status\": \"Paid\",\n  \"entity\": {\n    \"externalId\": \"A022\"\n  }\n}"
+            },
+            {
+              "name": "Invoice status - error",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{erpBaseUrl}}/erp/v1/invoices/{{erpInvoiceId}}"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "x-mock-response-name",
+                    "value": "Invoice status - success",
+                    "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Invoice status - error\"."
+                  }
+                ]
+              },
+              "status": "Bad Request",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"invoice_not_found\",\n    \"message\": \"erpInvoiceId was not found.\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Payment webhook (outbound sample)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"JSON body has received\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property(\"received\");",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({ key: \"x-mock-response-name\", value: \"Payment webhook (outbound sample) - success\" });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "x-mock-response-name",
+                "value": "Payment webhook (outbound sample) - success",
+                "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Payment webhook (outbound sample) - error\"."
+              }
+            ],
+            "url": {
+              "raw": "{{erpBaseUrl}}/erp/v1/webhooks/payment-applied",
+              "host": [
+                "{{erpBaseUrl}}"
+              ],
+              "path": [
+                "erp",
+                "v1",
+                "webhooks",
+                "payment-applied"
+              ]
+            },
+            "description": "Payment webhook (outbound sample)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event\": \"payment.applied\",\n  \"sentAt\": \"2026-12-06T06:00:00Z\",\n  \"source\": \"view-erp-mock\",\n  \"data\": {\n    \"externalId\": \"PAY0001\",\n    \"tranDate\": \"2026-04-06\",\n    \"payment\": 112316.15,\n    \"method\": \"ACH\",\n    \"apply\": {\n      \"items\": [\n        {\n          \"doc\": {\n            \"externalId\": \"INV0001\"\n          },\n          \"amount\": 112316.15\n        }\n      ]\n    }\n  }\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "Payment webhook (outbound sample) - success",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{erpBaseUrl}}/erp/v1/webhooks/payment-applied"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "x-mock-response-name",
+                    "value": "Payment webhook (outbound sample) - success",
+                    "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Payment webhook (outbound sample) - error\"."
+                  }
+                ]
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"received\": true\n}"
+            },
+            {
+              "name": "Payment webhook (outbound sample) - error",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{erpBaseUrl}}/erp/v1/webhooks/payment-applied"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "x-mock-response-name",
+                    "value": "Payment webhook (outbound sample) - success",
+                    "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Payment webhook (outbound sample) - error\"."
+                  }
+                ]
+              },
+              "status": "Bad Request",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"unauthorized\",\n    \"message\": \"Webhook signature failed.\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Outside buyer",
+      "description": "Agency AI HTTP shape. Live negotiation: `cd mcp && uv run view-buyer` (MCP negotiate_deal).",
+      "item": [
+        {
+          "name": "Submit offer (below floor)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"JSON body has decision\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property(\"decision\");",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({ key: \"x-mock-response-name\", value: \"Submit offer (below floor) - success\" });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "x-mock-response-name",
+                "value": "Submit offer (below floor) - success",
+                "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Submit offer (below floor) - error\"."
+              }
+            ],
+            "url": {
+              "raw": "{{buyerBaseUrl}}/buyer/v1/proposals",
+              "host": [
+                "{{buyerBaseUrl}}"
+              ],
+              "path": [
+                "buyer",
+                "v1",
+                "proposals"
+              ]
+            },
+            "description": "Submit offer (below floor)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"proposalId\": \"PROP-1001\",\n  \"buyerName\": \"Harbor & Pine Agency\",\n  \"productCode\": \"ADS_CTV_Impressions\",\n  \"impressions\": 2000000,\n  \"proposedCpm\": \"20.00\",\n  \"currencyCode\": \"USD\",\n  \"round\": 1,\n  \"flightStart\": \"2027-01-01\",\n  \"flightEnd\": \"2027-01-31\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "Submit offer (below floor) - success",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{buyerBaseUrl}}/buyer/v1/proposals"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "x-mock-response-name",
+                    "value": "Submit offer (below floor) - success",
+                    "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Submit offer (below floor) - error\"."
+                  }
+                ]
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"proposalId\": \"PROP-1001\",\n  \"decision\": \"reject\",\n  \"counterCpm\": \"33.60\",\n  \"floorCpm\": \"33.60\",\n  \"listCpm\": \"42.00\",\n  \"bookable\": false,\n  \"humanRequired\": false,\n  \"message\": \"Proposed CPM is below the floor.\"\n}"
+            },
+            {
+              "name": "Submit offer (below floor) - error",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{buyerBaseUrl}}/buyer/v1/proposals"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "x-mock-response-name",
+                    "value": "Submit offer (below floor) - success",
+                    "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Submit offer (below floor) - error\"."
+                  }
+                ]
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"invalid_proposal\",\n    \"message\": \"impressions must be greater than zero.\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Submit offer (at floor, escalates)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"JSON body has decision\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property(\"decision\");",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({ key: \"x-mock-response-name\", value: \"Submit offer (at floor, escalates) - success\" });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "x-mock-response-name",
+                "value": "Submit offer (at floor, escalates) - success",
+                "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Submit offer (at floor, escalates) - error\"."
+              }
+            ],
+            "url": {
+              "raw": "{{buyerBaseUrl}}/buyer/v1/proposals/rounds",
+              "host": [
+                "{{buyerBaseUrl}}"
+              ],
+              "path": [
+                "buyer",
+                "v1",
+                "proposals",
+                "rounds"
+              ]
+            },
+            "description": "Submit offer (at floor, escalates)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"proposalId\": \"PROP-1001\",\n  \"buyerName\": \"Harbor & Pine Agency\",\n  \"productCode\": \"ADS_CTV_Impressions\",\n  \"impressions\": 2000000,\n  \"proposedCpm\": \"33.60\",\n  \"currencyCode\": \"USD\",\n  \"round\": 2,\n  \"flightStart\": \"2027-01-01\",\n  \"flightEnd\": \"2027-01-31\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "Submit offer (at floor, escalates) - success",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{buyerBaseUrl}}/buyer/v1/proposals/rounds"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "x-mock-response-name",
+                    "value": "Submit offer (at floor, escalates) - success",
+                    "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Submit offer (at floor, escalates) - error\"."
+                  }
+                ]
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"proposalId\": \"PROP-1001\",\n  \"decision\": \"escalate\",\n  \"counterCpm\": \"33.60\",\n  \"floorCpm\": \"33.60\",\n  \"listCpm\": \"42.00\",\n  \"bookable\": false,\n  \"humanRequired\": true,\n  \"message\": \"Discount is at or above 15 percent; a person must approve.\"\n}"
+            },
+            {
+              "name": "Submit offer (at floor, escalates) - error",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{buyerBaseUrl}}/buyer/v1/proposals/rounds"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "x-mock-response-name",
+                    "value": "Submit offer (at floor, escalates) - success",
+                    "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Submit offer (at floor, escalates) - error\"."
+                  }
+                ]
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"invalid_proposal\",\n    \"message\": \"round must increment from the prior offer.\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Negotiation webhook (outbound sample)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"JSON body has received\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property(\"received\");",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({ key: \"x-mock-response-name\", value: \"Negotiation webhook (outbound sample) - success\" });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "x-mock-response-name",
+                "value": "Negotiation webhook (outbound sample) - success",
+                "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Negotiation webhook (outbound sample) - error\"."
+              }
+            ],
+            "url": {
+              "raw": "{{buyerBaseUrl}}/buyer/v1/webhooks/negotiation",
+              "host": [
+                "{{buyerBaseUrl}}"
+              ],
+              "path": [
+                "buyer",
+                "v1",
+                "webhooks",
+                "negotiation"
+              ]
+            },
+            "description": "Negotiation webhook (outbound sample)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event\": \"negotiation.round\",\n  \"sentAt\": \"2026-12-06T06:00:00Z\",\n  \"source\": \"view-buyer-mock\",\n  \"data\": {\n    \"proposalId\": \"PROP-1001\",\n    \"buyerName\": \"Harbor & Pine Agency\",\n    \"productCode\": \"ADS_CTV_Impressions\",\n    \"impressions\": 2000000,\n    \"proposedCpm\": \"20.00\",\n    \"currencyCode\": \"USD\",\n    \"round\": 1,\n    \"flightStart\": \"2027-01-01\",\n    \"flightEnd\": \"2027-01-31\"\n  }\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "Negotiation webhook (outbound sample) - success",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{buyerBaseUrl}}/buyer/v1/webhooks/negotiation"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "x-mock-response-name",
+                    "value": "Negotiation webhook (outbound sample) - success",
+                    "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Negotiation webhook (outbound sample) - error\"."
+                  }
+                ]
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"received\": true\n}"
+            },
+            {
+              "name": "Negotiation webhook (outbound sample) - error",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{buyerBaseUrl}}/buyer/v1/webhooks/negotiation"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "x-mock-response-name",
+                    "value": "Negotiation webhook (outbound sample) - success",
+                    "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Negotiation webhook (outbound sample) - error\"."
+                  }
+                ]
+              },
+              "status": "Bad Request",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"unauthorized\",\n    \"message\": \"Webhook signature failed.\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Measurement",
+      "description": "Reach, lift, and attribution for campaign IO010 / ADSRV-70010.",
+      "item": [
+        {
+          "name": "Campaign reach",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"JSON body has reach\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property(\"reach\");",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({ key: \"x-mock-response-name\", value: \"Campaign reach - success\" });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "x-mock-response-name",
+                "value": "Campaign reach - success",
+                "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Campaign reach - error\"."
+              }
+            ],
+            "url": {
+              "raw": "{{measurementBaseUrl}}/measurement/v1/campaigns/{{campaignId}}/reach",
+              "host": [
+                "{{measurementBaseUrl}}"
+              ],
+              "path": [
+                "measurement",
+                "v1",
+                "campaigns",
+                "{{campaignId}}",
+                "reach"
+              ]
+            },
+            "description": "Campaign reach"
+          },
+          "response": [
+            {
+              "name": "Campaign reach - success",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{measurementBaseUrl}}/measurement/v1/campaigns/{{campaignId}}/reach"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "x-mock-response-name",
+                    "value": "Campaign reach - success",
+                    "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Campaign reach - error\"."
+                  }
+                ]
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"campaignId\": \"IO010\",\n  \"adServerOrderId\": \"ADSRV-70010\",\n  \"reach\": 420000,\n  \"frequency\": 3.1,\n  \"onTargetPct\": 0.71,\n  \"note\": \"example data\"\n}"
+            },
+            {
+              "name": "Campaign reach - error",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{measurementBaseUrl}}/measurement/v1/campaigns/{{campaignId}}/reach"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "x-mock-response-name",
+                    "value": "Campaign reach - success",
+                    "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Campaign reach - error\"."
+                  }
+                ]
+              },
+              "status": "Bad Request",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"campaign_not_found\",\n    \"message\": \"campaignId was not found.\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Campaign lift",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"JSON body has liftPct\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property(\"liftPct\");",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({ key: \"x-mock-response-name\", value: \"Campaign lift - success\" });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "x-mock-response-name",
+                "value": "Campaign lift - success",
+                "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Campaign lift - error\"."
+              }
+            ],
+            "url": {
+              "raw": "{{measurementBaseUrl}}/measurement/v1/campaigns/{{campaignId}}/lift",
+              "host": [
+                "{{measurementBaseUrl}}"
+              ],
+              "path": [
+                "measurement",
+                "v1",
+                "campaigns",
+                "{{campaignId}}",
+                "lift"
+              ]
+            },
+            "description": "Campaign lift"
+          },
+          "response": [
+            {
+              "name": "Campaign lift - success",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{measurementBaseUrl}}/measurement/v1/campaigns/{{campaignId}}/lift"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "x-mock-response-name",
+                    "value": "Campaign lift - success",
+                    "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Campaign lift - error\"."
+                  }
+                ]
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"campaignId\": \"IO010\",\n  \"adServerOrderId\": \"ADSRV-70010\",\n  \"liftPct\": 0.12,\n  \"confidenceInterval\": [\n    0.08,\n    0.16\n  ],\n  \"exposedConversions\": 4500,\n  \"controlConversions\": 4018,\n  \"significant\": true,\n  \"note\": \"example study\"\n}"
+            },
+            {
+              "name": "Campaign lift - error",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{measurementBaseUrl}}/measurement/v1/campaigns/{{campaignId}}/lift"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "x-mock-response-name",
+                    "value": "Campaign lift - success",
+                    "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Campaign lift - error\"."
+                  }
+                ]
+              },
+              "status": "Bad Request",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"study_not_ready\",\n    \"message\": \"Lift study is still in field.\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Campaign attribution",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"JSON body has channels\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property(\"channels\");",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({ key: \"x-mock-response-name\", value: \"Campaign attribution - success\" });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "x-mock-response-name",
+                "value": "Campaign attribution - success",
+                "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Campaign attribution - error\"."
+              }
+            ],
+            "url": {
+              "raw": "{{measurementBaseUrl}}/measurement/v1/campaigns/{{campaignId}}/attribution",
+              "host": [
+                "{{measurementBaseUrl}}"
+              ],
+              "path": [
+                "measurement",
+                "v1",
+                "campaigns",
+                "{{campaignId}}",
+                "attribution"
+              ]
+            },
+            "description": "Campaign attribution"
+          },
+          "response": [
+            {
+              "name": "Campaign attribution - success",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{measurementBaseUrl}}/measurement/v1/campaigns/{{campaignId}}/attribution"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "x-mock-response-name",
+                    "value": "Campaign attribution - success",
+                    "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Campaign attribution - error\"."
+                  }
+                ]
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"campaignId\": \"IO010\",\n  \"adServerOrderId\": \"ADSRV-70010\",\n  \"attributionModel\": \"last_touch\",\n  \"channels\": [\n    {\n      \"channel\": \"CTV\",\n      \"attributedConversions\": 3200,\n      \"share\": 0.71\n    },\n    {\n      \"channel\": \"Display\",\n      \"attributedConversions\": 890,\n      \"share\": 0.2\n    },\n    {\n      \"channel\": \"Sponsorship\",\n      \"attributedConversions\": 410,\n      \"share\": 0.09\n    }\n  ],\n  \"note\": \"example data\"\n}"
+            },
+            {
+              "name": "Campaign attribution - error",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{measurementBaseUrl}}/measurement/v1/campaigns/{{campaignId}}/attribution"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "x-mock-response-name",
+                    "value": "Campaign attribution - success",
+                    "description": "Postman Mock Server: set to the error example name to return the error body, for example \"Campaign attribution - error\"."
+                  }
+                ]
+              },
+              "status": "Bad Request",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"attribution_unavailable\",\n    \"message\": \"Attribution model is not configured.\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
