@@ -79,10 +79,15 @@ public with sharing class ViewOpsForecast {
         return explainOne(r.repKey.trim(), r.quarter, asOf, res);
     }
 
+    /**
+     * Team scope: at most a few feed reads (quota + snapshots), aggregated in memory.
+     * Never call explainOne per rep — Data 360 SOQL counts as callouts and N×2 blew the limit.
+     */
     static Res summarizeTeam(Req r, Date asOf, Res res) {
         res.scopeApplied = 'team_default';
         String quarter = r != null && String.isNotBlank(r.quarter) ? r.quarter.trim() : DEFAULT_SHOWCASE_QUARTER;
         res.quarter = quarter;
+        Date asOfSafe = asOf == null ? Date.today() : asOf;
 
         Map<String, String> quotaFilters = new Map<String, String>{ 'quarter' => quarter, 'kind' => 'Quota' };
         List<ViewEngineData.Row> quotas = ViewEngineData.fetch(
@@ -91,7 +96,6 @@ public with sharing class ViewOpsForecast {
             quotaFilters,
             100
         );
-        // Some feeds store kind lower-case or omit it; fall back to quarter-only.
         if (quotas.isEmpty()) {
             quotas = ViewEngineData.fetch(
                 ViewEngineData.QUOTA,
@@ -99,6 +103,41 @@ public with sharing class ViewOpsForecast {
                 new Map<String, String>{ 'quarter' => quarter },
                 100
             );
+        }
+
+        Map<String, ViewEngineData.Row> quotaByRep = new Map<String, ViewEngineData.Row>();
+        for (ViewEngineData.Row q : quotas) {
+            String kind = q.str('kind');
+            if (String.isNotBlank(kind) && kind.toLowerCase() == 'territory') {
+                continue;
+            }
+            String rk = q.str('rep_key');
+            if (String.isBlank(rk) || quotaByRep.containsKey(rk)) {
+                continue;
+            }
+            quotaByRep.put(rk, q);
+        }
+
+        // One snapshot feed read for the whole team (not one per rep).
+        List<ViewEngineData.Row> snapshots = ViewEngineData.fetch(
+            ViewEngineData.FORECAST_SNAPSHOT,
+            new List<String>{ 'RepKey', 'Week', 'Commit', 'BestCase', 'Actual' },
+            new Map<String, String>(),
+            500
+        );
+        Map<String, ViewEngineData.Row> latestByRep = new Map<String, ViewEngineData.Row>();
+        Map<String, Date> weekByRep = new Map<String, Date>();
+        for (ViewEngineData.Row row : snapshots) {
+            String rk = row.str('RepKey');
+            Date week = row.dt('Week');
+            if (String.isBlank(rk) || (week != null && week > asOfSafe)) {
+                continue;
+            }
+            Date prior = weekByRep.get(rk);
+            if (!latestByRep.containsKey(rk) || prior == null || (week != null && week >= prior)) {
+                weekByRep.put(rk, week);
+                latestByRep.put(rk, row);
+            }
         }
 
         List<String> lines = new List<String>();
@@ -109,67 +148,55 @@ public with sharing class ViewOpsForecast {
         Integer repsFound = 0;
         Date latestWeek = null;
 
-        Set<String> repKeys = new Set<String>();
-        for (ViewEngineData.Row q : quotas) {
-            String kind = q.str('kind');
-            if (String.isNotBlank(kind) && kind.toLowerCase() == 'territory') {
-                continue;
-            }
-            String rk = q.str('rep_key');
-            if (String.isBlank(rk) || repKeys.contains(rk)) {
-                continue;
-            }
-            repKeys.add(rk);
-            Res one = newBlankRes(res);
-            explainOne(rk, quarter, asOf, one);
-            if (one.found != true) {
-                continue;
-            }
-            repsFound++;
-            teamCommit += one.commitAmount == null ? 0 : one.commitAmount;
-            teamBest += one.bestCaseAmount == null ? 0 : one.bestCaseAmount;
-            teamActual += one.actualAmount == null ? 0 : one.actualAmount;
-            teamQuota += one.quotaAmount == null ? 0 : one.quotaAmount;
-            if (one.snapshotWeek != null && (latestWeek == null || one.snapshotWeek > latestWeek)) {
-                latestWeek = one.snapshotWeek;
-            }
-            lines.add(
-                (String.isBlank(one.repName) ? rk : one.repName + ' (' + rk + ')') +
-                ': commit ' +
-                amount(one.commitAmount) +
-                ', best ' +
-                amount(one.bestCaseAmount) +
-                ', actual ' +
-                amount(one.actualAmount) +
-                ', quota ' +
-                amount(one.quotaAmount) +
-                ' (' +
-                humanForecast(one.forecastState) +
-                ')'
-            );
+        Set<String> ordered = new Set<String>();
+        ordered.addAll(quotaByRep.keySet());
+        ordered.addAll(latestByRep.keySet());
+        if (ordered.isEmpty()) {
+            ordered.add(DEFAULT_SHOWCASE_REP);
         }
 
-        // Showcase fallback: if the quarter feed is empty, still try the default demo rep.
-        if (repsFound == 0) {
-            Res demo = newBlankRes(res);
-            explainOne(DEFAULT_SHOWCASE_REP, quarter, asOf, demo);
-            if (demo.found == true) {
-                repsFound = 1;
-                teamCommit = demo.commitAmount == null ? 0 : demo.commitAmount;
-                teamBest = demo.bestCaseAmount == null ? 0 : demo.bestCaseAmount;
-                teamActual = demo.actualAmount == null ? 0 : demo.actualAmount;
-                teamQuota = demo.quotaAmount == null ? 0 : demo.quotaAmount;
-                latestWeek = demo.snapshotWeek;
-                lines.add(
-                    (String.isBlank(demo.repName) ? DEFAULT_SHOWCASE_REP : demo.repName) +
-                    ' (' +
-                    DEFAULT_SHOWCASE_REP +
-                    '): commit ' +
-                    amount(demo.commitAmount) +
-                    ', quota ' +
-                    amount(demo.quotaAmount)
-                );
+        for (String rk : ordered) {
+            ViewEngineData.Row snap = latestByRep.get(rk);
+            ViewEngineData.Row quota = quotaByRep.get(rk);
+            if (snap == null && quota == null) {
+                continue;
             }
+            Decimal commitAmt = snap == null ? null : snap.dec('Commit');
+            Decimal bestAmt = snap == null ? null : snap.dec('BestCase');
+            Decimal actualAmt = snap == null ? null : snap.dec('Actual');
+            Decimal quotaAmt = quota == null ? null : quota.dec('quota');
+            String repName = quota == null ? null : quota.str('rep_name');
+            Date week = weekByRep.get(rk);
+
+            Decimal coverage = null;
+            String state = 'unknown';
+            if (quotaAmt != null && quotaAmt > 0 && commitAmt != null) {
+                coverage = (commitAmt / quotaAmt * 100).setScale(1, RoundingMode.HALF_UP);
+                state = coverage < AT_RISK_BELOW_PCT ? 'at risk' : 'on track';
+            }
+
+            repsFound++;
+            teamCommit += commitAmt == null ? 0 : commitAmt;
+            teamBest += bestAmt == null ? 0 : bestAmt;
+            teamActual += actualAmt == null ? 0 : actualAmt;
+            teamQuota += quotaAmt == null ? 0 : quotaAmt;
+            if (week != null && (latestWeek == null || week > latestWeek)) {
+                latestWeek = week;
+            }
+            lines.add(
+                (String.isBlank(repName) ? rk : repName + ' (' + rk + ')') +
+                ': commit ' +
+                amount(commitAmt) +
+                ', best ' +
+                amount(bestAmt) +
+                ', actual ' +
+                amount(actualAmt) +
+                ', quota ' +
+                amount(quotaAmt) +
+                ' (' +
+                humanForecast(state) +
+                ')'
+            );
         }
 
         res.teamSummaries = lines.isEmpty() ? '' : String.join(lines, '\n');
@@ -214,7 +241,7 @@ public with sharing class ViewOpsForecast {
             '; commit covers ' +
             (res.commitCoveragePct == null ? 'n/a' : String.valueOf(res.commitCoveragePct) + '%') +
             ' of quota (' +
-            safe(res.forecastState) +
+            humanForecast(res.forecastState) +
             '). Pipeline summary:\n' +
             safe(res.teamSummaries) +
             ' ' +
@@ -374,8 +401,7 @@ public with sharing class ViewOpsForecast {
             return sign + '$' + (abs / 1000000).setScale(2, RoundingMode.HALF_UP) + 'M';
         }
         if (abs >= 1000) {
-            Long whole = abs.setScale(0, RoundingMode.HALF_UP).longValue();
-            return sign + '$' + String.valueOf(whole);
+            return sign + '$' + (abs / 1000).setScale(0, RoundingMode.HALF_UP) + 'K';
         }
         return sign + '$' + String.valueOf(abs.setScale(2, RoundingMode.HALF_UP));
     }

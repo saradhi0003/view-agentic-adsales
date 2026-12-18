@@ -18,6 +18,7 @@ public with sharing class ViewShowcaseController {
         @AuraEnabled public List<QuoteRow> quotes;
         @AuraEnabled public List<HandoffRow> handoffs;
         @AuraEnabled public String pacingSummary;
+        @AuraEnabled public String pacingAggregate;
         @AuraEnabled public String pacingFlights;
         @AuraEnabled public Decimal pacingPct;
         @AuraEnabled public String pacingPctLabel;
@@ -269,6 +270,7 @@ public with sharing class ViewShowcaseController {
         state.paceLabel = pacing.paceLabel;
         state.paceLabelHuman = humanStatus(pacing.paceLabel);
         state.pacingFlights = formatFlightBlock(pacing.flightSummaries);
+        state.pacingAggregate = showcasePacingAggregate(pacing);
         state.pacingSummary = showcasePacingReply(pacing);
     }
 
@@ -289,7 +291,24 @@ public with sharing class ViewShowcaseController {
         state.forecastSummary = showcaseForecastReply(forecast);
     }
 
-    /** Crisp Ad Ops chat + card copy: overall % and a short flight list. */
+    /** Short aggregate line for the right-hand pacing card (no flight dump). */
+    static String showcasePacingAggregate(ViewOpsPacing.Res res) {
+        if (res == null || res.found != true) {
+            return 'No active CTV/Display delivery rows on file yet.';
+        }
+        String line =
+            'Delivered ' +
+            intLabel(res.deliveredImpressions) +
+            ' of ' +
+            intLabel(res.expectedImpressions) +
+            ' expected impressions';
+        if (res.shortfallImpressions != null && res.shortfallImpressions > 0) {
+            line += ' · ' + intLabel(res.shortfallImpressions) + ' shortfall';
+        }
+        return line;
+    }
+
+    /** Crisp Ad Ops chat copy: overall % plus a short flight list. */
     static String showcasePacingReply(ViewOpsPacing.Res res) {
         if (res == null || res.found != true) {
             return 'No active CTV/Display delivery rows are on file yet for this showcase account.';
@@ -300,22 +319,16 @@ public with sharing class ViewShowcaseController {
             pctLabel(res.pacingPct) +
             ' (' +
             humanStatus(res.paceLabel) +
-            '). Delivered ' +
-            intLabel(res.deliveredImpressions) +
-            ' of ' +
-            intLabel(res.expectedImpressions) +
-            ' expected impressions.'
+            '). ' +
+            showcasePacingAggregate(res) +
+            '.'
         );
         String flights = formatFlightBlock(res.flightSummaries);
         if (String.isNotBlank(flights)) {
             parts.add('Flights:\n' + flights);
         }
         if (res.shortfallImpressions != null && res.shortfallImpressions > 0) {
-            parts.add(
-                'Combined shortfall ' +
-                intLabel(res.shortfallImpressions) +
-                ' impressions. Offer in-kind bonus impressions only; no credit amount.'
-            );
+            parts.add('Offer in-kind bonus impressions only; no credit amount.');
         } else {
             parts.add('No combined make-good needed on this read.');
         }
@@ -525,7 +538,7 @@ public with sharing class ViewShowcaseController {
             return sign + '$' + (abs / 1000000).setScale(2, RoundingMode.HALF_UP) + 'M';
         }
         if (abs >= 1000) {
-            return sign + '$' + formatWithCommas(abs.setScale(0, RoundingMode.HALF_UP));
+            return sign + '$' + (abs / 1000).setScale(0, RoundingMode.HALF_UP) + 'K';
         }
         return sign + '$' + String.valueOf(abs.setScale(2, RoundingMode.HALF_UP));
     }
@@ -575,7 +588,7 @@ public with sharing class ViewShowcaseController {
                 rows.add(row);
             }
         } catch (Exception e) {
-            rows.add(demoQuote());
+            // Quotes object may be unavailable; fall through to the demo row.
         }
         if (rows.isEmpty()) {
             rows.add(demoQuote());
@@ -585,7 +598,7 @@ public with sharing class ViewShowcaseController {
 
     static QuoteRow demoQuote() {
         QuoteRow demo = new QuoteRow();
-        demo.name = 'Acura CTV Q2 (example)';
+        demo.name = 'Acura CTV Q2';
         demo.status = 'Draft';
         demo.amount = 84000;
         demo.amountLabel = moneyLabel(demo.amount);
