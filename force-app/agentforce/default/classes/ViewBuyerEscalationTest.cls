@@ -141,7 +141,12 @@ private class ViewBuyerEscalationTest {
         System.assertEquals(true, res.escalated, 'the row is still written');
         System.assertEquals(false, res.slackPosted);
         System.assertEquals('New', res.status);
-        System.assertEquals('A View seller is reviewing this and will reply here.', res.buyerMessage, 'the buyer sees no transport detail');
+        System.assertNotEquals(null, res.escalationKey);
+        System.assert(
+            res.buyerMessage.contains('Handoff Reference ID: ' + res.escalationKey),
+            'buyer must see the Handoff Reference ID even when Slack is down: ' + res.buyerMessage
+        );
+        System.assert(res.buyerMessage.startsWith('A View seller is reviewing this and will reply here.'));
         System.assert(res.internalNote.contains('channel_not_found'), res.internalNote);
 
         View_Escalation__c row = [
@@ -268,7 +273,14 @@ private class ViewBuyerEscalationTest {
         ViewEscalationStatus.Res pending = ViewEscalationStatus.one(byKey);
         System.assertEquals(true, pending.found);
         System.assertEquals(false, pending.answered);
-        System.assertEquals(ViewEscalationStatus.WAITING_MESSAGE, pending.buyerMessage);
+        System.assert(
+            pending.buyerMessage.startsWith(ViewEscalationStatus.WAITING_MESSAGE),
+            pending.buyerMessage
+        );
+        System.assert(
+            pending.buyerMessage.contains('Handoff Reference ID: ESC-1'),
+            'waiting status must keep the Handoff Reference ID visible: ' + pending.buyerMessage
+        );
         System.assertEquals(null, pending.replyText);
 
         ViewEscalationStatus.Req latest = new ViewEscalationStatus.Req();

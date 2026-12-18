@@ -21,6 +21,7 @@
         <members>ViewOrchestrator</members>
         <members>ViewOrchestratorTest</members>
         <members>ViewEngineData</members>
+        <members>ViewEngineDataTest</members>
         <members>ViewShowcaseController</members>
         <members>ViewShowcaseControllerTest</members>
         <name>ApexClass</name>

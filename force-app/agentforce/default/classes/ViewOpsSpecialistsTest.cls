@@ -192,7 +192,8 @@ private class ViewOpsSpecialistsTest {
         System.assertEquals('active_ctv_display', res.scopeApplied);
         System.assert(res.flightSummaries.contains('FL_ACURA_CTV'), res.flightSummaries);
         System.assert(res.flightSummaries.contains('FL_ACURA_DISP'), res.flightSummaries);
-        System.assertEquals(120000, res.expectedImpressions);
+        // Stub Expected is 100000 + 50000; Delivered is 72000 + 48000.
+        System.assertEquals(150000, res.expectedImpressions);
         System.assertEquals(72000 + 48000, res.deliveredImpressions);
         System.assert(res.summary.contains('Active CTV & Display'), res.summary);
         ViewEngineData.clearStubs();
