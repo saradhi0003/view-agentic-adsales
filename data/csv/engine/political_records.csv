@@ -1,0 +1,43 @@
+RecordKey,OrderKey,SponsorType,Window,Disclosure,RateCheck,Status
+PR001,IO025,Candidate,Within 60 days of general,Present,At or above lowest unit rate,Approved
+PR002,IO025,Candidate,Within 60 days of general,Present,At or above lowest unit rate,Approved
+PR003,IO025,Candidate,Outside window,Present,At or above lowest unit rate,Approved
+PR004,IO033,Issue (PAC),Within 60 days of general,Present,Needs review,Approved
+PR005,IO033,Candidate,Within 45 days of primary,Present,Needs review,Approved
+PR006,IO033,Issue (PAC),Within 60 days of general,Present,At or above lowest unit rate,Approved
+PR007,IO050,Party,Within 60 days of general,Present,At or above lowest unit rate,Held
+PR008,IO050,Candidate,Outside window,Present,At or above lowest unit rate,Approved
+PR009,IO050,Issue (PAC),Within 45 days of primary,Present,At or above lowest unit rate,Approved
+PR010,IO062,Candidate,Within 45 days of primary,Missing,At or above lowest unit rate,Held
+PR011,IO062,Party,Within 60 days of general,Present,Needs review,Held
+PR012,IO062,Issue (PAC),Outside window,Present,At or above lowest unit rate,Held
+PR013,IO082,Party,Within 60 days of general,Present,At or above lowest unit rate,Approved
+PR014,IO082,Candidate,Within 45 days of primary,Present,Needs review,Held
+PR015,IO082,Party,Outside window,Missing,At or above lowest unit rate,Held
+PR016,IO097,Issue (PAC),Outside window,Present,At or above lowest unit rate,Approved
+PR017,IO097,Issue (PAC),Within 45 days of primary,Present,At or above lowest unit rate,Approved
+PR018,IO097,Issue (PAC),Within 60 days of general,Present,Needs review,Approved
+PR019,IO148,Issue (PAC),Within 60 days of general,Present,Needs review,Held
+PR020,IO148,Party,Outside window,Present,Needs review,Held
+PR021,IO148,Issue (PAC),Within 60 days of general,Present,At or above lowest unit rate,Approved
+PR022,IO166,Candidate,Within 45 days of primary,Present,At or above lowest unit rate,Approved
+PR023,IO166,Candidate,Outside window,Present,At or above lowest unit rate,Approved
+PR024,IO166,Candidate,Within 60 days of general,Present,Needs review,Approved
+PR025,IO182,Candidate,Within 60 days of general,Present,Needs review,Held
+PR026,IO182,Candidate,Within 45 days of primary,Present,At or above lowest unit rate,Approved
+PR027,IO182,Candidate,Within 60 days of general,Present,At or above lowest unit rate,Approved
+PR028,IO187,Candidate,Within 45 days of primary,Present,At or above lowest unit rate,Held
+PR029,IO187,Issue (PAC),Within 60 days of general,Present,At or above lowest unit rate,Approved
+PR030,IO187,Issue (PAC),Outside window,Present,At or above lowest unit rate,Approved
+PR031,IO207,Party,Outside window,Present,At or above lowest unit rate,Approved
+PR032,IO207,Party,Within 45 days of primary,Missing,At or above lowest unit rate,Held
+PR033,IO207,Issue (PAC),Within 60 days of general,Present,At or above lowest unit rate,Held
+PR034,IO261,Party,Within 45 days of primary,Present,At or above lowest unit rate,Approved
+PR035,IO261,Issue (PAC),Outside window,Present,Needs review,Held
+PR036,IO261,Issue (PAC),Within 45 days of primary,Present,Needs review,Approved
+PR037,IO271,Candidate,Within 60 days of general,Present,Needs review,Approved
+PR038,IO271,Candidate,Within 60 days of general,Present,Needs review,Approved
+PR039,IO278,Issue (PAC),Within 45 days of primary,Present,At or above lowest unit rate,Held
+PR040,IO278,Party,Within 60 days of general,Present,Needs review,Approved
+PR041,IO293,Candidate,Within 45 days of primary,Present,At or above lowest unit rate,Held
+PR042,IO293,Candidate,Within 60 days of general,Missing,At or above lowest unit rate,Held

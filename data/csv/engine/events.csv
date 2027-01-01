@@ -1,0 +1,41 @@
+EventId,Date,Name,Type,ExpectedLift
+EV001,2026-02-01,Budget day,Budget day,1.2
+EV002,2026-03-20,Ugadi,Festival,1.2
+EV003,2026-04-14,IPL opening week,Cricket,1.06
+EV004,2026-05-25,IPL final,Cricket,1.48
+EV005,2026-08-15,Independence Day,Festival,1.35
+EV006,2026-08-27,Vinayaka Chavithi,Festival,1.52
+EV007,2026-10-20,Dussehra,Festival,1.39
+EV008,2026-11-08,Diwali,Festival,1.07
+EV009,2026-11-29,Telugu film awards,Awards,1.51
+EV010,2027-01-14,Sankranti,Festival,1.29
+EV011,2026-05-20,Festival event 11,Festival,1.39
+EV012,2026-06-02,Awards event 12,Awards,1.33
+EV013,2026-06-15,Municipal election phase 3,Election,1.29
+EV014,2026-06-28,Cricket event 14,Cricket,1.52
+EV015,2026-07-11,Festival event 15,Festival,1.35
+EV016,2026-07-24,Awards event 16,Awards,1.37
+EV017,2026-08-06,Municipal election phase 2,Election,1.38
+EV018,2026-08-19,Cricket event 18,Cricket,1.36
+EV019,2026-09-01,Festival event 19,Festival,1.21
+EV020,2026-09-14,Awards event 20,Awards,1.33
+EV021,2026-09-27,Municipal election phase 1,Election,1.43
+EV022,2026-10-10,Cricket event 22,Cricket,1.09
+EV023,2026-10-23,Festival event 23,Festival,1.21
+EV024,2026-11-05,Awards event 24,Awards,1.15
+EV025,2026-11-18,Municipal election phase 5,Election,1.21
+EV026,2026-12-01,Cricket event 26,Cricket,1.31
+EV027,2026-12-14,Festival event 27,Festival,1.55
+EV028,2026-12-27,Awards event 28,Awards,1.2
+EV029,2027-01-09,Municipal election phase 4,Election,1.52
+EV030,2027-01-22,Cricket event 30,Cricket,1.28
+EV031,2027-02-04,Festival event 31,Festival,1.59
+EV032,2027-02-17,Awards event 32,Awards,1.37
+EV033,2027-03-02,Municipal election phase 3,Election,1.34
+EV034,2027-03-15,Cricket event 34,Cricket,1.44
+EV035,2026-01-12,Festival event 35,Festival,1.43
+EV036,2026-01-25,Awards event 36,Awards,1.18
+EV037,2026-02-07,Municipal election phase 2,Election,1.56
+EV038,2026-02-20,Cricket event 38,Cricket,1.44
+EV039,2026-03-05,Festival event 39,Festival,1.4
+EV040,2026-03-18,Awards event 40,Awards,1.06

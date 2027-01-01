@@ -1,0 +1,151 @@
+CampaignKey,OrderKey,Goal,KPI,Objective
+CMP001,IO010,Conversion,Conversions,Conversion for Halo Health Clinics
+CMP002,IO012,Awareness,Reach,Awareness for Halo Health Clinics
+CMP003,IO013,Consideration,Completed views,Consideration for Kestrel Audio
+CMP004,IO014,Conversion,Conversions,Conversion for Verde Beverages
+CMP005,IO017,Conversion,Conversions,Conversion for Sparrow Streaming
+CMP006,IO018,Conversion,Conversions,Conversion for Atlas Home Improvement
+CMP007,IO019,Consideration,Completed views,Consideration for Verde Beverages
+CMP008,IO020,Conversion,Conversions,Conversion for Kestrel Audio
+CMP009,IO025,Conversion,Conversions,Conversion for Kestrel Electronics
+CMP010,IO033,Awareness,Reach,Awareness for Nimbus Software
+CMP011,IO042,Consideration,Completed views,Consideration for Sparrow Streaming
+CMP012,IO043,Conversion,Conversions,Conversion for Tidewater Cruises
+CMP013,IO044,Consideration,Completed views,Consideration for Polar Outdoor Gear
+CMP014,IO047,Conversion,Conversions,Conversion for Juniper Cosmetics
+CMP015,IO050,Conversion,Conversions,Conversion for Fresh Basket Grocers
+CMP016,IO051,Awareness,Reach,Awareness for Polar Outdoor Gear
+CMP017,IO054,Consideration,Completed views,Consideration for Kestrel Electronics
+CMP018,IO055,Awareness,Reach,Awareness for Kestrel Audio
+CMP019,IO057,Awareness,Reach,Awareness for Verde Beverages
+CMP020,IO059,Conversion,Conversions,Conversion for Verde Sparkling
+CMP021,IO061,Conversion,Conversions,Conversion for Sparrow Streaming
+CMP022,IO062,Conversion,Conversions,Conversion for Kestrel Audio
+CMP023,IO063,Awareness,Reach,Awareness for Orbit Airlines
+CMP024,IO066,Awareness,Reach,Awareness for Orbit Airlines
+CMP025,IO068,Consideration,Completed views,Consideration for Coastal Cement
+CMP026,IO071,Awareness,Reach,Awareness for Crestline Bank
+CMP027,IO074,Consideration,Completed views,Consideration for Juniper Cosmetics
+CMP028,IO076,Consideration,Completed views,Consideration for Nimbus Software
+CMP029,IO077,Consideration,Completed views,Consideration for Coastal Cement
+CMP030,IO078,Consideration,Completed views,Consideration for Acme EV
+CMP031,IO080,Conversion,Conversions,Conversion for Acme EV
+CMP032,IO081,Awareness,Reach,Awareness for Brightside Insurance
+CMP033,IO082,Conversion,Conversions,Conversion for Juniper Skin
+CMP034,IO083,Consideration,Completed views,Consideration for Capricorn Coffee
+CMP035,IO085,Awareness,Reach,Awareness for Verde Beverages
+CMP036,IO086,Conversion,Conversions,Conversion for Nizam Spices
+CMP037,IO087,Consideration,Completed views,Consideration for Banjara Fashion
+CMP038,IO088,Consideration,Completed views,Consideration for Brightside Insurance
+CMP039,IO089,Awareness,Reach,Awareness for Crestline Bank
+CMP040,IO091,Consideration,Completed views,Consideration for Atlas Home Improvement
+CMP041,IO092,Consideration,Completed views,Consideration for Nizam Spices
+CMP042,IO093,Consideration,Completed views,Consideration for Coastal Cement
+CMP043,IO094,Conversion,Conversions,Conversion for Vizag Ports Logistics
+CMP044,IO096,Conversion,Conversions,Conversion for Acme EV
+CMP045,IO097,Awareness,Reach,Awareness for Verde Beverages
+CMP046,IO098,Conversion,Conversions,Conversion for Sparrow Streaming
+CMP047,IO100,Conversion,Conversions,Conversion for Godavari Silks
+CMP048,IO102,Consideration,Completed views,Consideration for Golconda Jewels
+CMP049,IO104,Conversion,Conversions,Conversion for Pearl City Realty
+CMP050,IO108,Conversion,Conversions,Conversion for Saffron Restaurants
+CMP051,IO109,Awareness,Reach,Awareness for Pearl City Realty
+CMP052,IO110,Consideration,Completed views,Consideration for Acme Motors
+CMP053,IO113,Consideration,Completed views,Consideration for Vizag Ports Logistics
+CMP054,IO115,Conversion,Conversions,Conversion for Lumen Telecom
+CMP055,IO117,Awareness,Reach,Awareness for Charminar Foods
+CMP056,IO119,Awareness,Reach,Awareness for Charminar Foods
+CMP057,IO121,Awareness,Reach,Awareness for Sparrow Streaming
+CMP058,IO123,Conversion,Conversions,Conversion for Monsoon Travels
+CMP059,IO124,Consideration,Completed views,Consideration for Tidewater Cruises
+CMP060,IO126,Awareness,Reach,Awareness for Verde Sparkling
+CMP061,IO130,Consideration,Completed views,Consideration for Tank Bund Fitness
+CMP062,IO132,Consideration,Completed views,Consideration for Kestrel Electronics
+CMP063,IO136,Awareness,Reach,Awareness for Banjara Fashion
+CMP064,IO137,Awareness,Reach,Awareness for Nizam Spices
+CMP065,IO139,Awareness,Reach,Awareness for Acme EV
+CMP066,IO148,Awareness,Reach,Awareness for Acme Motors
+CMP067,IO149,Conversion,Conversions,Conversion for Nizam Spices
+CMP068,IO150,Consideration,Completed views,Consideration for Krishna Motors
+CMP069,IO151,Conversion,Conversions,Conversion for Crestline Bank
+CMP070,IO153,Awareness,Reach,Awareness for Juniper Skin
+CMP071,IO155,Consideration,Completed views,Consideration for Capricorn Coffee
+CMP072,IO156,Awareness,Reach,Awareness for Kestrel Audio
+CMP073,IO158,Conversion,Conversions,Conversion for Monsoon Travels
+CMP074,IO159,Awareness,Reach,Awareness for Tidewater Cruises
+CMP075,IO160,Awareness,Reach,Awareness for Juniper Skin
+CMP076,IO161,Consideration,Completed views,Consideration for Vizag Ports Logistics
+CMP077,IO162,Conversion,Conversions,Conversion for Juniper Skin
+CMP078,IO166,Awareness,Reach,Awareness for Halo Health Clinics
+CMP079,IO168,Consideration,Completed views,Consideration for Nimbus Software
+CMP080,IO169,Consideration,Completed views,Consideration for Banjara Fashion
+CMP081,IO170,Awareness,Reach,Awareness for Godavari Silks
+CMP082,IO171,Consideration,Completed views,Consideration for Juniper Cosmetics
+CMP083,IO172,Consideration,Completed views,Consideration for Kestrel Electronics
+CMP084,IO173,Awareness,Reach,Awareness for Sparrow Streaming
+CMP085,IO179,Awareness,Reach,Awareness for Golconda Jewels
+CMP086,IO182,Conversion,Conversions,Conversion for Kestrel Electronics
+CMP087,IO183,Awareness,Reach,Awareness for Coastal Cement
+CMP088,IO184,Consideration,Completed views,Consideration for Orbit Airlines
+CMP089,IO185,Consideration,Completed views,Consideration for Juniper Cosmetics
+CMP090,IO186,Awareness,Reach,Awareness for Tank Bund Fitness
+CMP091,IO187,Conversion,Conversions,Conversion for Tank Bund Fitness
+CMP092,IO189,Awareness,Reach,Awareness for Capricorn Coffee
+CMP093,IO190,Awareness,Reach,Awareness for Banjara Fashion
+CMP094,IO193,Conversion,Conversions,Conversion for Acme EV
+CMP095,IO194,Awareness,Reach,Awareness for Verde Sparkling
+CMP096,IO195,Awareness,Reach,Awareness for Golconda Jewels
+CMP097,IO199,Conversion,Conversions,Conversion for Verde Sparkling
+CMP098,IO201,Awareness,Reach,Awareness for Nimbus Software
+CMP099,IO203,Awareness,Reach,Awareness for Deccan Telecom
+CMP100,IO204,Awareness,Reach,Awareness for Halo Health Clinics
+CMP101,IO205,Consideration,Completed views,Consideration for Monsoon Travels
+CMP102,IO206,Awareness,Reach,Awareness for Godavari Silks
+CMP103,IO207,Consideration,Completed views,Consideration for Tank Bund Fitness
+CMP104,IO209,Awareness,Reach,Awareness for Monsoon Travels
+CMP105,IO212,Awareness,Reach,Awareness for Charminar Foods
+CMP106,IO213,Consideration,Completed views,Consideration for Deccan Telecom
+CMP107,IO215,Conversion,Conversions,Conversion for Kestrel Electronics
+CMP108,IO218,Consideration,Completed views,Consideration for Fresh Basket Grocers
+CMP109,IO219,Awareness,Reach,Awareness for Godavari Silks
+CMP110,IO221,Conversion,Conversions,Conversion for Brightside Insurance
+CMP111,IO223,Consideration,Completed views,Consideration for Lotus Pharma
+CMP112,IO226,Awareness,Reach,Awareness for Tank Bund Fitness
+CMP113,IO229,Awareness,Reach,Awareness for Halo Health Clinics
+CMP114,IO230,Consideration,Completed views,Consideration for Capricorn Coffee
+CMP115,IO232,Consideration,Completed views,Consideration for Monsoon Travels
+CMP116,IO233,Awareness,Reach,Awareness for Nimbus Software
+CMP117,IO234,Consideration,Completed views,Consideration for Fresh Basket Grocers
+CMP118,IO235,Awareness,Reach,Awareness for Orbit Airlines
+CMP119,IO236,Awareness,Reach,Awareness for Kestrel Electronics
+CMP120,IO240,Consideration,Completed views,Consideration for Sparrow Streaming
+CMP121,IO243,Consideration,Completed views,Consideration for Halo Health Clinics
+CMP122,IO248,Awareness,Reach,Awareness for Fresh Basket Grocers
+CMP123,IO249,Consideration,Completed views,Consideration for Deccan Telecom
+CMP124,IO250,Awareness,Reach,Awareness for Quill Education
+CMP125,IO251,Conversion,Conversions,Conversion for Juniper Cosmetics
+CMP126,IO252,Consideration,Completed views,Consideration for Juniper Skin
+CMP127,IO254,Consideration,Completed views,Consideration for Lumen Telecom
+CMP128,IO255,Awareness,Reach,Awareness for Nizam Spices
+CMP129,IO261,Awareness,Reach,Awareness for Tank Bund Fitness
+CMP130,IO262,Awareness,Reach,Awareness for Pearl City Realty
+CMP131,IO264,Consideration,Completed views,Consideration for Hitech Learning
+CMP132,IO265,Consideration,Completed views,Consideration for Pearl City Realty
+CMP133,IO266,Awareness,Reach,Awareness for Verde Sparkling
+CMP134,IO267,Awareness,Reach,Awareness for Juniper Cosmetics
+CMP135,IO268,Awareness,Reach,Awareness for Verde Sparkling
+CMP136,IO271,Awareness,Reach,Awareness for Fresh Basket Grocers
+CMP137,IO273,Conversion,Conversions,Conversion for Golconda Jewels
+CMP138,IO277,Awareness,Reach,Awareness for Acme Motors
+CMP139,IO278,Awareness,Reach,Awareness for Quill Education
+CMP140,IO279,Consideration,Completed views,Consideration for Juniper Cosmetics
+CMP141,IO281,Consideration,Completed views,Consideration for Hitech Learning
+CMP142,IO284,Awareness,Reach,Awareness for Kestrel Audio
+CMP143,IO287,Consideration,Completed views,Consideration for Vizag Ports Logistics
+CMP144,IO291,Conversion,Conversions,Conversion for Verde Sparkling
+CMP145,IO293,Consideration,Completed views,Consideration for Polar Outdoor Gear
+CMP146,IO294,Awareness,Reach,Awareness for Capricorn Coffee
+CMP147,IO295,Consideration,Completed views,Consideration for Nizam Spices
+CMP148,IO296,Consideration,Completed views,Consideration for Quill Education
+CMP149,IO297,Conversion,Conversions,Conversion for Hitech Learning
+CMP150,IO300,Conversion,Conversions,Conversion for Quill Education
