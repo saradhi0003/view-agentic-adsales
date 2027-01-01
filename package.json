@@ -1,0 +1,16 @@
+{
+  "name": "view-agentic-adsales-lwc",
+  "private": true,
+  "version": "1.0.0",
+  "description": "LWC unit tests and lint for the View Buyers site components",
+  "scripts": {
+    "test:unit": "sfdx-lwc-jest",
+    "lint": "eslint force-app/main/default/lwc"
+  },
+  "devDependencies": {
+    "@salesforce/eslint-config-lwc": "^3.6.0",
+    "@salesforce/sfdx-lwc-jest": "^7.0.1",
+    "eslint": "^8.57.0",
+    "eslint-plugin-jest": "^28.8.0"
+  }
+}

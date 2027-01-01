@@ -1,0 +1,37 @@
+<template>
+    <header class="bar">
+        <div class="vb-wrap inner">
+            <a class="brand" href="#top" onclick={handleHome}>
+                <span class="logo" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" width="16" height="16" focusable="false">
+                        <path d="M10 6v20l17-10z" fill="#FFFFFF"></path>
+                    </svg>
+                </span>
+                <span class="wordmark">View Ad Sales</span>
+            </a>
+            <button
+                class="menu"
+                type="button"
+                aria-label={menuLabel}
+                aria-expanded={menuExpandedText}
+                aria-controls="vb-main-nav"
+                onclick={toggleMenu}
+            >
+                <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+                    <path lwc:if={menuOpen} d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                    <path lwc:else d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                </svg>
+            </button>
+            <nav id="vb-main-nav" class={navClass} aria-label="Main">
+                <ul class="links">
+                    <template for:each={links} for:item="link">
+                        <li key={link.section}>
+                            <a href={link.href} data-section={link.section} onclick={handleNav}>{link.label}</a>
+                        </li>
+                    </template>
+                </ul>
+                <button class="vb-btn vb-btn--primary quote" type="button" onclick={handleChat}>Get a quote</button>
+            </nav>
+        </div>
+    </header>
+</template>
