@@ -67,6 +67,10 @@ public with sharing class ViewOpsPacing {
         return out;
     }
 
+    /** Transaction cache: showcase chat + getLiveState both call default scope in one request. */
+    @TestVisible
+    static Map<String, Res> activeScopeCache = new Map<String, Res>();
+
     public static Res one(Req r) {
         Res res = new Res();
         res.lineKey = r == null ? null : r.lineKey;
@@ -80,39 +84,84 @@ public with sharing class ViewOpsPacing {
             new List<String>{ ViewEngineData.DELIVERY_LOG, ViewEngineData.MEASUREMENT, ViewEngineData.MAKEGOOD }
         );
         res.moneyNote =
-            'In-kind impressions only. Credit and refund amounts are not computed here: the credit action ' +
-            'is not built and needs Raghu OK. Any dollar figure must come from price_lines or an invoice already issued.';
+            'In-kind impressions only. Credit and refund amounts are not computed here; ' +
+            'any dollar figure must come from a priced invoice already on file.';
         Date asOf = r == null || r.asOfDate == null ? Date.today() : r.asOfDate;
         if (r == null || String.isBlank(r.lineKey)) {
-            return summarizeActive(r, asOf, res);
+            String family = r == null || String.isBlank(r.productFamily) ? 'all' : r.productFamily.trim().toLowerCase();
+            String cacheKey = family + '|' + String.valueOf(asOf);
+            if (activeScopeCache.containsKey(cacheKey)) {
+                return activeScopeCache.get(cacheKey);
+            }
+            Res active = summarizeActive(r, asOf, res);
+            activeScopeCache.put(cacheKey, active);
+            return active;
         }
         return explainOne(r.lineKey.trim(), asOf, res);
     }
 
+    /**
+     * Default scope: ONE delivery-log read (+ optional bulk measurement/makegood), aggregated in memory.
+     * Never call explainOne per flight — Data 360/external SOQL counts toward the callout limit, and a
+     * per-line loop blew past 100 callouts on view-af when paired with getLiveState.
+     */
     static Res summarizeActive(Req r, Date asOf, Res res) {
         res.scopeApplied = 'active_ctv_display';
         String family = r == null || String.isBlank(r.productFamily) ? 'all' : r.productFamily.trim().toLowerCase();
-        List<String> keys = new List<String>();
+        Set<String> preferred = new Set<String>();
         if (family == 'ctv' || family == 'all') {
-            keys.addAll(DEFAULT_CTV_LINES);
+            preferred.addAll(DEFAULT_CTV_LINES);
         }
         if (family == 'display' || family == 'all') {
-            keys.addAll(DEFAULT_DISPLAY_LINES);
+            preferred.addAll(DEFAULT_DISPLAY_LINES);
         }
-        // Also pick up other recent lines from the feed so a live org without the seed keys still answers.
-        for (ViewEngineData.Row row : ViewEngineData.fetch(
+
+        // Single feed read for the whole active scope (Data 360 SOQL = callout).
+        List<ViewEngineData.Row> deliveryRows = ViewEngineData.fetch(
             ViewEngineData.DELIVERY_LOG,
-            new List<String>{ 'LineKey', 'Date', 'Expected', 'Delivered' },
+            new List<String>{ 'LineKey', 'Date', 'Expected', 'Delivered', 'AvgFrequency' },
             new Map<String, String>(),
             500
-        )) {
+        );
+
+        Map<String, Decimal> expectedByKey = new Map<String, Decimal>();
+        Map<String, Decimal> deliveredByKey = new Map<String, Decimal>();
+        List<String> discovered = new List<String>();
+        for (ViewEngineData.Row row : deliveryRows) {
             String lk = row.str('LineKey');
             Date day = row.dt('Date');
             if (String.isBlank(lk) || (day != null && day > asOf)) {
                 continue;
             }
-            if (!keys.contains(lk) && keys.size() < 12) {
-                keys.add(lk);
+            // Prefer showcase keys; otherwise keep lines that match the requested product family.
+            if (!preferred.contains(lk) && !familyMatches(lk, family)) {
+                continue;
+            }
+            if (!expectedByKey.containsKey(lk)) {
+                expectedByKey.put(lk, 0);
+                deliveredByKey.put(lk, 0);
+                if (!preferred.contains(lk)) {
+                    discovered.add(lk);
+                }
+            }
+            Decimal e = row.dec('Expected');
+            Decimal d = row.dec('Delivered');
+            expectedByKey.put(lk, expectedByKey.get(lk) + (e == null ? 0 : e));
+            deliveredByKey.put(lk, deliveredByKey.get(lk) + (d == null ? 0 : d));
+        }
+
+        List<String> keys = new List<String>();
+        for (String k : preferred) {
+            if (expectedByKey.containsKey(k)) {
+                keys.add(k);
+            }
+        }
+        for (String k : discovered) {
+            if (keys.size() >= 12) {
+                break;
+            }
+            if (!keys.contains(k)) {
+                keys.add(k);
             }
         }
 
@@ -121,36 +170,36 @@ public with sharing class ViewOpsPacing {
         Decimal totalExpected = 0;
         Decimal totalDelivered = 0;
         for (String key : keys) {
-            Res one = new Res();
-            one.found = false;
-            one.expectedImpressions = 0;
-            one.deliveredImpressions = 0;
-            one.shortfallImpressions = 0;
-            one.paceLabel = 'not_started';
-            one.moneyNote = res.moneyNote;
-            one.sources = res.sources;
-            explainOne(key, asOf, one);
-            if (!one.found) {
+            Decimal expected = expectedByKey.containsKey(key) ? expectedByKey.get(key) : 0;
+            Decimal delivered = deliveredByKey.containsKey(key) ? deliveredByKey.get(key) : 0;
+            if (expected == 0 && delivered == 0) {
                 continue;
             }
             foundCount++;
-            totalExpected += one.expectedImpressions == null ? 0 : one.expectedImpressions;
-            totalDelivered += one.deliveredImpressions == null ? 0 : one.deliveredImpressions;
-            String familyLabel = familyFor(key);
+            totalExpected += expected;
+            totalDelivered += delivered;
+            Decimal pct = expected > 0 ? (delivered / expected * 100).setScale(1, RoundingMode.HALF_UP) : null;
+            String pace = pct == null
+                ? 'not_started'
+                : (pct < BEHIND_BELOW ? 'behind' : (pct > AHEAD_ABOVE ? 'ahead' : 'on_track'));
             lines.add(
-                familyLabel +
+                familyFor(key) +
                 ' ' +
                 key +
                 ': ' +
-                (one.pacingPct == null ? 'unknown' : String.valueOf(one.pacingPct) + '%') +
+                (pct == null ? 'unknown' : String.valueOf(pct) + '%') +
                 ' (' +
-                one.paceLabel +
+                humanPace(pace) +
                 '), delivered ' +
-                one.deliveredImpressions +
+                formatInt(delivered.intValue()) +
                 ' / expected ' +
-                one.expectedImpressions
+                formatInt(expected.intValue())
             );
         }
+
+        // Default scope skips per-line measurement/makegood reads on purpose: those were 2×N
+        // Data 360 callouts. Single-line explainOne still loads them when a lineKey is named.
+
         res.flightSummaries = lines.isEmpty() ? '' : String.join(lines, '\n');
         res.found = foundCount > 0;
         res.expectedImpressions = totalExpected.intValue();
@@ -166,7 +215,7 @@ public with sharing class ViewOpsPacing {
             res.cause =
                 'No delivery rows for active CTV/Display flights as of ' +
                 asOf.format() +
-                '. Seed showcase delivery with scripts/demo/seed_showcase.py or name a line key.';
+                '. Name a line key or wait for delivery to land in Data 360.';
             res.makegoodProposal = 'No make-good needed until delivery is on file.';
             res.summary = res.cause + ' ' + res.moneyNote;
             return res;
@@ -175,7 +224,7 @@ public with sharing class ViewOpsPacing {
         res.makegoodProposal =
             res.shortfallImpressions != null && res.shortfallImpressions > 0
                 ? 'Combined shortfall ' +
-                  res.shortfallImpressions +
+                  formatInt(res.shortfallImpressions) +
                   ' impressions across active lines. Offer in-kind bonus impressions only; no credit amount.'
                 : 'No combined make-good needed on the active-scope read.';
         res.summary =
@@ -184,16 +233,42 @@ public with sharing class ViewOpsPacing {
             ': overall ' +
             (res.pacingPct == null ? 'unknown' : String.valueOf(res.pacingPct) + '%') +
             ' (' +
-            res.paceLabel +
+            humanPace(res.paceLabel) +
             '), delivered ' +
-            res.deliveredImpressions +
+            formatInt(res.deliveredImpressions) +
             ' against ' +
-            res.expectedImpressions +
+            formatInt(res.expectedImpressions) +
             ' expected. Flights:\n' +
             res.flightSummaries +
             ' ' +
             res.makegoodProposal;
         return res;
+    }
+
+    static Boolean familyMatches(String lineKey, String family) {
+        if (family == 'all') {
+            return true;
+        }
+        String label = familyFor(lineKey).toLowerCase();
+        return label == family;
+    }
+
+    static String formatInt(Integer value) {
+        if (value == null) {
+            return '0';
+        }
+        String digits = String.valueOf(value);
+        String out = '';
+        Integer count = 0;
+        for (Integer i = digits.length() - 1; i >= 0; i--) {
+            out = digits.substring(i, i + 1) + out;
+            count++;
+            if (count == 3 && i > 0) {
+                out = ',' + out;
+                count = 0;
+            }
+        }
+        return out;
     }
 
     static String familyFor(String lineKey) {
@@ -204,6 +279,22 @@ public with sharing class ViewOpsPacing {
             return 'Display';
         }
         return 'Flight';
+    }
+
+    static String humanPace(String paceLabel) {
+        if (paceLabel == 'behind') {
+            return 'Behind';
+        }
+        if (paceLabel == 'ahead') {
+            return 'Ahead';
+        }
+        if (paceLabel == 'on_track') {
+            return 'On Track';
+        }
+        if (paceLabel == 'not_started') {
+            return 'Not Started';
+        }
+        return String.isBlank(paceLabel) ? 'Unknown' : paceLabel;
     }
 
     static Res explainOne(String lineKey, Date asOf, Res res) {

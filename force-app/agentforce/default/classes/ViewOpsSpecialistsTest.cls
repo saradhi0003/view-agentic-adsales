@@ -57,6 +57,8 @@ private class ViewOpsSpecialistsTest {
         System.assert(res.makegoodProposal.contains('bonus impressions'), 'in-kind remedy');
         System.assert(res.makegoodProposal.contains('No credit or refund amount'), 'never proposes money');
         System.assert(res.moneyNote.contains('not computed here'));
+        System.assert(!res.moneyNote.contains('Raghu OK'), res.moneyNote);
+        System.assert(!res.moneyNote.contains('price_lines'), res.moneyNote);
         System.assert(res.summary.contains('70'));
         ViewEngineData.clearStubs();
     }
@@ -166,6 +168,8 @@ private class ViewOpsSpecialistsTest {
 
     @IsTest
     static void pacingDefaultScopeSummarizesActiveCtvAndDisplay() {
+        ViewEngineData.clearStubs();
+        ViewOpsPacing.activeScopeCache.clear();
         ViewEngineData.stub(
             ViewEngineData.DELIVERY_LOG,
             new List<Map<String, Object>>{
@@ -185,17 +189,36 @@ private class ViewOpsSpecialistsTest {
                 }
             }
         );
+        ViewEngineData.queryInvocations = 0;
+        Integer calloutsBefore = Limits.getCallouts();
         ViewOpsPacing.Req r = new ViewOpsPacing.Req();
         r.asOfDate = AS_OF;
         ViewOpsPacing.Res res = ViewOpsPacing.one(r);
+        // Showcase chat then getLiveState must not re-query the feed.
+        ViewOpsPacing.Res again = ViewOpsPacing.one(r);
         System.assertEquals(true, res.found);
         System.assertEquals('active_ctv_display', res.scopeApplied);
         System.assert(res.flightSummaries.contains('FL_ACURA_CTV'), res.flightSummaries);
         System.assert(res.flightSummaries.contains('FL_ACURA_DISP'), res.flightSummaries);
-        System.assertEquals(120000, res.expectedImpressions);
+        System.assert(res.flightSummaries.contains('72,000') || res.flightSummaries.contains('72000'), res.flightSummaries);
+        // Stub Expected is 100000 + 50000; Delivered is 72000 + 48000.
+        System.assertEquals(150000, res.expectedImpressions);
         System.assertEquals(72000 + 48000, res.deliveredImpressions);
         System.assert(res.summary.contains('Active CTV & Display'), res.summary);
+        System.assertEquals(
+            true,
+            ViewEngineData.queryInvocations <= 3,
+            'default pacing must bulk-read, not query per flight; got ' + ViewEngineData.queryInvocations
+        );
+        System.assertEquals(
+            true,
+            Limits.getCallouts() - calloutsBefore <= 10,
+            'Ad Ops default pacing must stay well under the callout limit; used ' +
+            (Limits.getCallouts() - calloutsBefore)
+        );
+        System.assertEquals(res.pacingPct, again.pacingPct, 'transaction cache should reuse the active-scope result');
         ViewEngineData.clearStubs();
+        ViewOpsPacing.activeScopeCache.clear();
     }
 
     @IsTest

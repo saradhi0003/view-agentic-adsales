@@ -106,6 +106,10 @@ public with sharing class ViewEngineData {
     @TestVisible
     static Map<String, List<Row>> stubbed = new Map<String, List<Row>>();
 
+    /** Counts every query()/fetch path in the transaction (stub or live). Used to guard against per-row loops. */
+    @TestVisible
+    static Integer queryInvocations = 0;
+
     @TestVisible
     static void stub(String table, List<Map<String, Object>> rows) {
         List<Row> out = new List<Row>();
@@ -118,6 +122,7 @@ public with sharing class ViewEngineData {
     @TestVisible
     static void clearStubs() {
         stubbed.clear();
+        queryInvocations = 0;
     }
 
     // One entry per logical table per transaction. Nulls are cached too, so a stream that is not
@@ -326,6 +331,7 @@ public with sharing class ViewEngineData {
         Map<String, Set<String>> inFilters,
         Integer rowLimit
     ) {
+        queryInvocations++;
         if (stubbed.containsKey(String.isBlank(table) ? '' : table.toLowerCase())) {
             return filterStub(stubbed.get(table.toLowerCase()), equalFilters, inFilters, rowLimit);
         }

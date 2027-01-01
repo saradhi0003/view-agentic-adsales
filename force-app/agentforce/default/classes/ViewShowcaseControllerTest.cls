@@ -12,9 +12,7 @@ private class ViewShowcaseControllerTest {
         }
     }
 
-    @IsTest
-    static void buyerHandoffSellerApproveAndOpsRevops() {
-        Test.setMock(HttpCalloutMock.class, new SlackMock());
+    static void stubLiveFeeds() {
         ViewEngineData.stub(
             ViewEngineData.DELIVERY_LOG,
             new List<Map<String, Object>>{
@@ -59,6 +57,12 @@ private class ViewShowcaseControllerTest {
                 }
             }
         );
+    }
+
+    @IsTest
+    static void buyerHandoffSellerApproveAndOpsRevops() {
+        Test.setMock(HttpCalloutMock.class, new SlackMock());
+        stubLiveFeeds();
 
         Test.startTest();
         ViewShowcaseController.LiveState state = ViewShowcaseController.getLiveState();
@@ -83,7 +87,9 @@ private class ViewShowcaseControllerTest {
             'seller',
             'Approve handoff ' + buyer.handoffKey
         );
-        System.assert(sellerApprove.reply.contains('Seller Approved') || sellerApprove.reply.contains('check_seller_reply'), sellerApprove.reply);
+        System.assert(sellerApprove.reply.contains('Seller Approved'), sellerApprove.reply);
+        System.assert(!sellerApprove.reply.contains('check_seller_reply'), sellerApprove.reply);
+        System.assert(!sellerList.reply.contains('reply_to_handoff'), sellerList.reply);
 
         ViewShowcaseController.ChatResult buyerStatus = ViewShowcaseController.sendMessage(
             'buyer',
@@ -91,17 +97,38 @@ private class ViewShowcaseControllerTest {
         );
         System.assertEquals(true, buyerStatus.state.handoffs.size() > 0);
 
+        ViewOpsPacing.activeScopeCache.clear();
+        ViewEngineData.queryInvocations = 0;
+        Integer calloutsBefore = Limits.getCallouts();
         ViewShowcaseController.ChatResult ops = ViewShowcaseController.sendMessage(
             'ops',
-            'Summarize CTV and Display flight inventory and pacing'
+            'How is CTV and Display pacing for active flights?'
         );
-        System.assert(ops.reply.contains('CTV') || ops.reply.contains('Active'), ops.reply);
+        System.assert(String.isNotBlank(ops.reply), 'Ad Ops must always return a chat reply');
+        System.assert(ops.reply.contains('CTV') || ops.reply.contains('Active') || ops.reply.contains('pacing'), ops.reply);
+        System.assert(!ops.reply.contains('seed_showcase'), ops.reply);
+        System.assert(!ops.reply.contains('price_lines'), ops.reply);
+        System.assertNotEquals(null, ops.state.pacingPctLabel);
+        System.assertEquals(true, String.isNotBlank(ops.state.paceLabelHuman));
+        System.assertEquals(true, String.isNotBlank(ops.state.pacingAggregate), ops.state.pacingAggregate);
+        System.assert(
+            Limits.getCallouts() - calloutsBefore <= 10,
+            'Ad Ops showcase turn must stay under 10 callouts; used ' + (Limits.getCallouts() - calloutsBefore)
+        );
+        System.assert(
+            ViewEngineData.queryInvocations <= 8,
+            'Ad Ops + live-state refresh must not query per flight; got ' + ViewEngineData.queryInvocations
+        );
 
         ViewShowcaseController.ChatResult revops = ViewShowcaseController.sendMessage(
             'revops',
             'What is the Q2 forecast and CPM margin outlook?'
         );
         System.assert(revops.reply.contains('2026-Q2') || revops.reply.contains('Team'), revops.reply);
+        System.assert(!revops.reply.contains('price_lines'), revops.reply);
+        System.assert(!revops.reply.contains('7005513.830000'), revops.reply);
+        System.assert(revops.state.commitLabel != null && revops.state.commitLabel.startsWith('$'), revops.state.commitLabel);
+        System.assertEquals(true, String.isNotBlank(revops.state.forecastStateHuman));
 
         ViewShowcaseController.LiveState reset = ViewShowcaseController.resetDemo();
         System.assertEquals('Holding Company Acura', reset.accountLabel);
@@ -111,9 +138,57 @@ private class ViewShowcaseControllerTest {
 
     @IsTest
     static void blankMessageAndUnknownPersona() {
+        stubLiveFeeds();
         ViewShowcaseController.ChatResult blank = ViewShowcaseController.sendMessage('buyer', '  ');
         System.assert(blank.reply.contains('Type a message'));
+        System.assertNotEquals(null, blank.state);
         ViewShowcaseController.ChatResult unknown = ViewShowcaseController.sendMessage('ghost', 'hello');
         System.assert(unknown.reply.contains('Unknown persona'));
+        ViewEngineData.clearStubs();
+    }
+
+    @IsTest
+    static void buyerListPriceAndHelpPaths() {
+        stubLiveFeeds();
+        ViewShowcaseController.ChatResult listPrice = ViewShowcaseController.sendMessage(
+            'buyer',
+            'What is the list price for CTV?'
+        );
+        System.assert(listPrice.reply.contains('42.00'), listPrice.reply);
+
+        ViewShowcaseController.ChatResult help = ViewShowcaseController.sendMessage('buyer', 'hello there');
+        System.assert(help.reply.contains('custom package') || help.reply.contains('handoff'), help.reply);
+        ViewEngineData.clearStubs();
+    }
+
+    @IsTest
+    static void sellerApproveWithoutOpenHandoffAndOpsFamilies() {
+        stubLiveFeeds();
+        ViewShowcaseController.ChatResult noOpen = ViewShowcaseController.sendMessage('seller', 'Approve the handoff');
+        System.assert(noOpen.reply.contains('No open handoff') || noOpen.reply.contains('open'), noOpen.reply);
+
+        ViewShowcaseController.ChatResult displayOnly = ViewShowcaseController.sendMessage(
+            'ops',
+            'How is Display pacing looking?'
+        );
+        System.assertNotEquals(null, displayOnly.reply);
+
+        ViewShowcaseController.ChatResult ctvOnly = ViewShowcaseController.sendMessage(
+            'ops',
+            'How is CTV pacing looking?'
+        );
+        System.assertNotEquals(null, ctvOnly.reply);
+        ViewEngineData.clearStubs();
+    }
+
+    @IsTest
+    static void getLiveStateWithoutFeedsStillReturnsAccountShell() {
+        ViewEngineData.clearStubs();
+        ViewShowcaseController.LiveState state = ViewShowcaseController.getLiveState();
+        System.assertEquals('Holding Company Acura', state.accountLabel);
+        System.assertEquals('A_ACURA', state.accountKey);
+        System.assertNotEquals(null, state.quotes);
+        System.assertNotEquals(null, state.handoffs);
+        System.assertNotEquals(null, state.refreshedAt);
     }
 }

@@ -57,6 +57,7 @@
                     <textarea
                         value={draft}
                         onchange={handleDraftChange}
+                        oninput={handleDraftChange}
                         onkeydown={handleKeydown}
                         rows="3"
                         placeholder="Type a live showcase message"
@@ -74,64 +75,67 @@
                     <h2>Live state</h2>
                     <p class="meta">Auto-refreshes as chat actions run · Data 360</p>
                 </div>
-
-                <div class="card">
-                    <h3>Account &amp; active quotes</h3>
-                    <p class="account">{state.accountLabel}</p>
-                    <template if:true={hasQuotes}>
-                        <ul>
-                            <template for:each={state.quotes} for:item="q">
-                                <li key={q.name}>
-                                    <span>{q.name}</span>
-                                    <span class="muted">{q.status} · {q.amount}</span>
-                                </li>
-                            </template>
-                        </ul>
-                    </template>
-                </div>
-
-                <div class="card">
-                    <h3>Buyer → Seller handoffs</h3>
-                    <template if:true={hasHandoffs}>
-                        <ul class="handoffs">
-                            <template for:each={handoffRows} for:item="h">
-                                <li key={h.escalationKey}>
-                                    <div class="row">
-                                        <strong>{h.escalationKey}</strong>
-                                        <span class={h.pillClass}>{h.status}</span>
-                                    </div>
-                                    <div class="muted">{h.requestType}</div>
-                                    <div class="summary">{h.summary}</div>
-                                </li>
-                            </template>
-                        </ul>
-                    </template>
-                    <template if:false={hasHandoffs}>
-                        <p class="muted">No handoffs yet. Buyer: ask for a custom CTV package at $20 CPM.</p>
-                    </template>
-                </div>
-
-                <div class="card">
-                    <h3>CTV &amp; Display flight pacing</h3>
-                    <div class="metric-row">
-                        <span class="metric">{state.pacingPct}%</span>
-                        <span class="pill">{state.paceLabel}</span>
+                <div class="state-scroll">
+                    <div class="card">
+                        <h3>Account &amp; active quotes</h3>
+                        <p class="account">{state.accountLabel}</p>
+                        <template if:true={hasQuotes}>
+                            <ul>
+                                <template for:each={quoteRows} for:item="q">
+                                    <li key={q.name}>
+                                        <span class="quote-line">{q.displayLine}</span>
+                                    </li>
+                                </template>
+                            </ul>
+                        </template>
                     </div>
-                    <pre class="block">{state.pacingFlights}</pre>
-                    <p class="muted">{state.pacingSummary}</p>
-                </div>
 
-                <div class="card">
-                    <h3>Q2 RevOps forecast &amp; margin</h3>
-                    <div class="metric-row">
-                        <span class="metric">{state.forecastQuarter}</span>
-                        <span class="pill">{state.forecastState}</span>
+                    <div class="card">
+                        <h3>Buyer → Seller handoffs</h3>
+                        <template if:true={hasHandoffs}>
+                            <ul class="handoffs">
+                                <template for:each={handoffRows} for:item="h">
+                                    <li key={h.escalationKey}>
+                                        <div class="row">
+                                            <strong>{h.escalationKey}</strong>
+                                            <span class={h.pillClass}>{h.status}</span>
+                                        </div>
+                                        <div class="muted">{h.requestType}</div>
+                                        <div class="summary">{h.summary}</div>
+                                    </li>
+                                </template>
+                            </ul>
+                        </template>
+                        <template if:false={hasHandoffs}>
+                            <p class="muted">No handoffs yet. Buyer: ask for a custom CTV package at $20 CPM.</p>
+                        </template>
                     </div>
-                    <p>Commit {state.commitAmount} · Quota {state.quotaAmount} · Attainment {state.attainmentPct}%</p>
-                    <p class="muted">{state.cpmMarginOutlook}</p>
-                </div>
 
-                <p class="footnote">{state.note}</p>
+                    <div class="card">
+                        <h3>CTV &amp; Display flight pacing</h3>
+                        <div class="metric-row">
+                            <span class="metric">{pacingPctDisplay}</span>
+                            <span class={pacePillClass}>{paceLabelDisplay}</span>
+                        </div>
+                        <pre class="block">{pacingFlightsDisplay}</pre>
+                        <p class="muted">{pacingAggregateDisplay}</p>
+                    </div>
+
+                    <div class="card">
+                        <h3>Q2 RevOps forecast &amp; margin</h3>
+                        <div class="metric-row">
+                            <span class="metric">{forecastQuarterDisplay}</span>
+                            <span class={forecastPillClass}>{forecastStateDisplay}</span>
+                        </div>
+                        <p>
+                            Commit {commitDisplay} · Quota {quotaDisplay} · Attainment
+                            {attainmentDisplay}
+                        </p>
+                        <p class="muted">{cpmOutlookDisplay}</p>
+                    </div>
+
+                    <p class="footnote">{state.note}</p>
+                </div>
             </aside>
         </div>
     </div>

@@ -84,6 +84,39 @@ private class ViewEngineDataTest {
     }
 
     @IsTest
+    static void fetchInFiltersBySetAndIgnoresBlank() {
+        ViewEngineData.stub(
+            ViewEngineData.DELIVERY_LOG,
+            new List<Map<String, Object>>{
+                new Map<String, Object>{ 'LineKey' => 'FL_ACURA_CTV', 'Expected' => 10 },
+                new Map<String, Object>{ 'LineKey' => 'FL_ACURA_DISP', 'Expected' => 20 },
+                new Map<String, Object>{ 'LineKey' => 'FL0999', 'Expected' => 30 }
+            }
+        );
+        List<ViewEngineData.Row> rows = ViewEngineData.fetchIn(
+            ViewEngineData.DELIVERY_LOG,
+            new List<String>{ 'LineKey', 'Expected' },
+            'LineKey',
+            new Set<String>{ 'FL_ACURA_CTV', 'FL_ACURA_DISP' },
+            10
+        );
+        System.assertEquals(2, rows.size());
+        System.assertEquals(
+            0,
+            ViewEngineData.fetchIn(ViewEngineData.DELIVERY_LOG, new List<String>{ 'LineKey' }, 'LineKey', new Set<String>(), 10)
+                .size(),
+            'empty value set returns no rows'
+        );
+        System.assertEquals(
+            0,
+            ViewEngineData.fetchIn(ViewEngineData.DELIVERY_LOG, new List<String>{ 'LineKey' }, null, new Set<String>{ 'x' }, 10)
+                .size(),
+            'blank column returns no rows'
+        );
+        ViewEngineData.clearStubs();
+    }
+
+    @IsTest
     static void unmappedStreamDegradesToEmpty() {
         System.assertEquals(null, ViewEngineData.resolveObject(MISSING_TABLE));
         System.assertEquals(null, ViewEngineData.resolveObject(null));
