@@ -1,0 +1,15 @@
+title = "view-agentic-adsales"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = """
+Salesforce Experience Cloud CMS contentKey values and exported Data 360
+semantic-model snapshots. These are metadata identifiers and API names, not
+credentials.
+"""
+paths = [
+  '''force-app/experience-cloud-buyer/.*/_meta\.json$''',
+  '''data360/semantic/View_Ad_Sales_Semantic\.(before|after)\.json$''',
+]

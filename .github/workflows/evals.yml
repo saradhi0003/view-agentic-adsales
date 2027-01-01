@@ -8,6 +8,26 @@ permissions:
   contents: read
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Syntax-check Python sources
+        run: python3 -m compileall -q data scripts evals mcp/view_mcp mcp/tests
+      - name: Check community files
+        run: |
+          test -f README.md
+          test -f LICENSE
+          test -f SECURITY.md
+          test -f CONTRIBUTING.md
+          test -f docs/ONE-PAGER.md
+          test -f .github/CODEOWNERS
+          grep -q "eval-badge:start" README.md
+          grep -q "walkthrough: pending real-app recording" README.md
+
   pytest:
     runs-on: ubuntu-latest
     steps:
