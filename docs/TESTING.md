@@ -56,7 +56,7 @@ On the Salesforce side, in Setup > External Client App Manager > **View_Claude_M
 
 On the Claude side, under Settings > Connectors > **Add custom connector**:
 
-- URL: `https://api.salesforce.com/platform/mcp/v1/d/orgfarm-70c7b7d620-dev-ed/develop/custom/viewseller`
+- URL: `https://api.salesforce.com/platform/mcp/v1/d/<your-org-domain>/develop/custom/viewseller`
 - Under Advanced settings, the OAuth client ID and secret from step 5.
 - Connect, sign in as your view-af user, and confirm that both tools are listed: `negotiate_with_view_seller` and `ask_view_sales_assistant`.
 
@@ -75,7 +75,7 @@ On the Claude side, under Settings > Connectors > **Add custom connector**:
 
 The AdSales connector (`https://view-buyer-connector.vercel.app/mcp`) now also serves internal View users. Which tools you get depends on the email you sign in with: buyers get `ask_view_seller`, team users in `public.team_users` get `ask_view_sales_assistant`, and an email that is both gets both. Needs the deploy checklist done first (migration applied, `SF_SALES_AGENT_ID` set, Agent API connection for View_Sales_Assistant, Vercel redeployed).
 
-1. In Claude, disconnect and reconnect the AdSales connector. Sign in as **ramaraju.saradhi@gmail.com** (the Bluepeak buyer and the "Raghu (Seller test)" team user) with the emailed code.
+1. In Claude, disconnect and reconnect the AdSales connector. Sign in as **seller@example.test** (the Bluepeak buyer and the "Jordan Hale (Seller test)" team user) with the emailed code.
 2. Confirm **both** tools are listed: `ask_view_seller` and `ask_view_sales_assistant`.
 3. Run these in one chat:
 
@@ -107,10 +107,9 @@ sf project deploy start -o view-af -m AiEvaluationDefinition:View_Sales_Assistan
 sf agent test run --api-name View_Sales_Assistant_Replay -o view-af --wait 20
 ```
 
-## Still to do (Raghu)
+## Still to do in a live org
 
-1. **Slack:** add the bot token to External Credential **View_Slack_Auth**, and give the escalating users read access to the User External Credential object. Today's post failed with "You don't have read permissions on the User External Credential object".
+1. **Slack:** add the bot token to External Credential **View_Slack_Auth**, and give the escalating users read access to the User External Credential object.
 2. **viewseller connector:** the `View_Claude_MCP` scope and policy changes above.
-3. **view-rc:** run `sf org login web -a view-rc` and complete the sign-in. Then deploy `View_Rate_Card__mdt` and its records there (metadata only), and add the read-only Data 360 streams for the view-rc CRM objects.
-4. **Data 360:** map the ViewAdEngine DLOs to DMOs, build the 48 audience segments, and add `View_Key__c` to the `Account_ViewRC` stream (fixes B4). The steps are in the PR #13 comment.
-5. **Merge PR #13** when you're happy. Nothing here merges it.
+3. **view-rc:** sign in with `sf org login web -a view-rc`. Then deploy `View_Rate_Card__mdt` and its records there (metadata only), and add the read-only Data 360 streams for the view-rc CRM objects.
+4. **Data 360:** map the ViewAdEngine DLOs to DMOs, build the 48 audience segments, and add `View_Key__c` to the `Account_ViewRC` stream (fixes B4).

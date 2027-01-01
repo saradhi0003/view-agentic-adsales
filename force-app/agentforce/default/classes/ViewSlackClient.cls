@@ -10,8 +10,8 @@
 public with sharing class ViewSlackClient {
     public static final String NAMED_CREDENTIAL = 'View_Slack';
     public static final String POST_MESSAGE_PATH = '/api/chat.postMessage';
-    /** Slack workspace the View connection points at. Not a secret. */
-    public static final String WORKSPACE_ID = 'T0CSPJBNSMN';
+    /** Placeholder workspace id for the fictional View Slack connection. Not a secret. */
+    public static final String WORKSPACE_ID = 'T000VIEWDEMO';
     /** Fallback channel when the account has no seller or CSM we can resolve. */
     public static final String DEFAULT_CHANNEL = '#view-buyer-desk';
     public static final String INTERNAL_MARKER = 'internal:';

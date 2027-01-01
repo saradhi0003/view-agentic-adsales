@@ -1,5 +1,5 @@
 /**
- * Seller context for one account, read only from Data 360 (Epitec CRM connector data lake objects).
+ * Seller context for one account, read only from Data 360 (Revenue Cloud CRM connector data lake objects).
  * No CRM records are copied into this org. Dynamic SOQL so a missing stream degrades to "not found".
  */
 public with sharing class ViewSellerContext {

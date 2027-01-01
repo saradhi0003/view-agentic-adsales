@@ -7,7 +7,7 @@ description: Use when a View internal team member asks which flights, lines or a
 
 ## Tools
 - View connector (MCP): `ask_view_metrics` with `metric: "pacing_pct"`.
-- Atlassian connector: Confluence site saradhiramaraju.atlassian.net, space MFS, under "View Company Knowledge".
+- Policy pages: "View Company Knowledge" → "Make-Good Policy".
 
 ## Steps
 1. Read the request. Note account, flight, product and date range or as-of date. If an account name is ambiguous, list the matches and ask which one before querying.

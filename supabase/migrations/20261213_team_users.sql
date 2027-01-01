@@ -16,9 +16,9 @@ alter table public.team_users enable row level security;
 -- Belt and braces: no table privileges for client roles either (the service role bypasses RLS and keeps access).
 revoke all on table public.team_users from anon, authenticated;
 
--- Test identities (fictional demo). ramaraju.saradhi@gmail.com is also the Bluepeak buyer in buyer_users on purpose:
+-- Test identities (fictional demo). seller@example.test is also the Bluepeak buyer in buyer_users on purpose:
 -- one sign-in may hold a buyer identity and a team identity, and then sees both tools.
 insert into public.team_users (email, display_name, persona, business_unit) values
-  ('saradhi.0003@gmail.com', 'Raghu (Executive test)', 'executive', 'Leadership'),
-  ('ramaraju.saradhi@gmail.com', 'Raghu (Seller test)', 'seller', 'Sales')
+  ('executive@example.test', 'Alex Rivera (Executive test)', 'executive', 'Leadership'),
+  ('seller@example.test', 'Jordan Hale (Seller test)', 'seller', 'Sales')
   on conflict (email) do nothing;
