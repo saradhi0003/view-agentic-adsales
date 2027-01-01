@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>View Buyer Chat Session</label>
+    <description>Lets the View Buyer Desk agent user read the server-set allowed accounts on its Enhanced Chat session. Read only.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>MessagingSession.View_Allowed_Accounts__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+</PermissionSet>
