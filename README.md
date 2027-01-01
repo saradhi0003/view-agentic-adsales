@@ -62,7 +62,9 @@ Ad Context Protocol (AdCP) is an open effort for buyer and seller agents to exch
 | `data/` | Seeded generator and the 21 CSVs. |
 | `scripts/load/` | Map, bulk upsert, and reset. One load script per org. |
 | `cpq/slice/` | MDQ CTV product, one nested bundle, block prices, floor rule, approval condition. |
-| `external/` | JSON Schemas, samples, webhooks, Postman collection, local mock. |
+| `external/` | JSON Schemas, samples, webhooks, local mock (`mock_server.py`). |
+| `postman/` | Postman collection v2.1 and local/mock environments. |
+| `scripts/postman/` | Upload collection and create a Postman Mock Server (`POSTMAN_API_KEY`). |
 | `data360/` | Ingestion API YAML. |
 | `mcp/` | MCP server, buyer agent, pytest. |
 | `evals/` | Pass rate from pytest, and the `sf agent test` spec. |

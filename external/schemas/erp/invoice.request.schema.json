@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "description": "Create an invoice from an insertion order.",
+  "properties": {
+    "externalId": {
+      "type": "string",
+      "description": "View invoice key."
+    },
+    "insertionOrderId": {
+      "type": "string",
+      "description": "View insertion order key."
+    },
+    "entity": {
+      "type": "object"
+    },
+    "tranDate": {
+      "type": "string",
+      "description": "Invoice date.",
+      "format": "date"
+    },
+    "dueDate": {
+      "type": "string",
+      "description": "Due date.",
+      "format": "date"
+    },
+    "currency": {
+      "type": "object"
+    },
+    "amount": {
+      "type": "number",
+      "description": "Amount."
+    },
+    "memo": {
+      "type": "string",
+      "description": "Memo."
+    }
+  },
+  "required": [
+    "externalId",
+    "insertionOrderId",
+    "entity",
+    "amount"
+  ]
+}

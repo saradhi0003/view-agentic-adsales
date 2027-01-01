@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "description": "View escalation at the 33.60 floor (20 percent off list).",
+  "properties": {
+    "proposalId": {
+      "type": "string",
+      "description": "Proposal id."
+    },
+    "decision": {
+      "type": "string",
+      "description": "escalate when discount threshold hit."
+    },
+    "counterCpm": {
+      "type": "string",
+      "description": "Decimal string with two places, such as 35.70."
+    },
+    "floorCpm": {
+      "type": "string",
+      "description": "Decimal string with two places, such as 35.70."
+    },
+    "listCpm": {
+      "type": "string",
+      "description": "Decimal string with two places, such as 35.70."
+    },
+    "bookable": {
+      "type": "boolean",
+      "description": "False while waiting on approval."
+    },
+    "humanRequired": {
+      "type": "boolean",
+      "description": "True for 15 percent discount rule."
+    },
+    "message": {
+      "type": "string",
+      "description": "Short reason."
+    }
+  },
+  "required": [
+    "decision",
+    "humanRequired",
+    "floorCpm"
+  ]
+}

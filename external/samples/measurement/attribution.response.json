@@ -1,0 +1,23 @@
+{
+  "campaignId": "IO010",
+  "adServerOrderId": "ADSRV-70010",
+  "attributionModel": "last_touch",
+  "channels": [
+    {
+      "channel": "CTV",
+      "attributedConversions": 3200,
+      "share": 0.71
+    },
+    {
+      "channel": "Display",
+      "attributedConversions": 890,
+      "share": 0.2
+    },
+    {
+      "channel": "Sponsorship",
+      "attributedConversions": 410,
+      "share": 0.09
+    }
+  ],
+  "note": "example data"
+}

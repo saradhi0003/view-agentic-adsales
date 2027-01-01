@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "description": "Invoice, created.",
+  "properties": {
+    "erpInvoiceId": {
+      "type": "string",
+      "description": "ERP invoice id."
+    },
+    "externalId": {
+      "type": "string",
+      "description": "View invoice key."
+    },
+    "tranId": {
+      "type": "string",
+      "description": "NetSuite tranId."
+    },
+    "status": {
+      "type": "string",
+      "description": "Open or Paid."
+    }
+  },
+  "required": [
+    "erpInvoiceId",
+    "status"
+  ]
+}

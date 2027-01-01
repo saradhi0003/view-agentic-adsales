@@ -20,5 +20,5 @@
  "invoices.csv": 58,
  "payments.csv": 29,
  "cases.csv": 30,
- "postman/view_external_systems.postman_collection.json": "generated separately; see external/postman/"
+ "postman/View_External_Systems.postman_collection.json": "generated separately; see postman/"
 }
