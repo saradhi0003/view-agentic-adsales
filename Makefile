@@ -6,6 +6,7 @@ data:
 test:
 	cd mcp && uv run pytest
 	cd buyer-connector && npm test
+	cd demo && npm test
 
 demo:
 	cd mcp && uv run view-buyer

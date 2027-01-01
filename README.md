@@ -122,9 +122,23 @@ make test
 python3 scripts/validate_metadata.py
 ```
 
-`make test` runs the MCP pytest suite and the buyer-connector Node tests. CI (`.github/workflows/evals.yml`) runs pytest, checks that the committed eval badge still matches, validates Salesforce metadata XML, regenerates the CSVs, and runs the connector tests. Apex tests run in a Salesforce org, not in this GitHub workflow.
+`make test` runs the MCP pytest suite, the buyer-connector Node tests, and the static demo tests. CI (`.github/workflows/evals.yml`) runs pytest, checks that the committed eval badge still matches, validates Salesforce metadata XML, regenerates the CSVs, runs the connector tests, and builds the static demo. Apex tests run in a Salesforce org, not in this GitHub workflow.
 
 The eval badge and [evals/results.md](evals/results.md) are written by `evals/write_results.py` from pytest. CI fails if a run disagrees with the committed numbers.
+
+## Live demo
+
+A static, no-keys walkthrough of the seller quote, buyer desk, and architecture lives in [`demo/`](demo/). It uses canned replies and fictional accounts such as Bluepeak Media.
+
+Live demo: pending publish
+
+```bash
+cd demo
+npm install
+npm test
+npm run build
+npm run dev
+```
 
 ## Demo
 

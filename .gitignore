@@ -13,3 +13,5 @@ data/logs/
 evals/junit.xml
 .DS_Store
 .superpowers/
+demo/node_modules/
+demo/dist/
