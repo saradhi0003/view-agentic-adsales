@@ -130,7 +130,7 @@ The eval badge and [evals/results.md](evals/results.md) are written by `evals/wr
 
 A static, no-keys walkthrough of the seller quote, buyer desk, and architecture lives in [`demo/`](demo/). It uses canned replies and fictional accounts such as Bluepeak Media.
 
-Live demo: pending publish
+Live demo: https://view-adsales.apps.grok.bot
 
 ```bash
 cd demo
