@@ -210,6 +210,30 @@ async function compare(run, label) {
   return bad === 0;
 }
 
+// Billed measures queried ALONE (no order filter), the way a skill or dashboard would: must match the SQL split of
+// invoices with and without a matching insertion order.
+async function billedLinkCheck(run, label) {
+  const sql = sfRest(`/services/data/${V}/ssot/query-sql`, 'POST', {
+    sql:
+      'SELECT SUM(CASE WHEN o."View_Key_c__c" IS NOT NULL THEN i.amount__c END) AS linked, ' +
+      'SUM(CASE WHEN o."View_Key_c__c" IS NULL THEN i.amount__c END) AS unlinked ' +
+      'FROM "ViewAdEngine_invoice_B990B332__dll" i LEFT JOIN "Insertion_Order_c_devsaradhi__dlm" o ON i.insertion_order_key__c = o."View_Key_c__c"',
+  });
+  const [linked, unlinked] = sql.json?.data?.[0] || [];
+  const f = (name, alias) => ({ expression: { semanticField: { name } }, alias, semanticAggregationMethod: 'SEMANTIC_AGGREGATION_METHOD_USER_AGG' });
+  let sem;
+  let err;
+  try {
+    const [r] = await run({ fields: [f('Billed_On_Orders_clc', 'linked'), f('Billed_Amount_clc', 'all')] });
+    sem = { linked: Number(r.linked), unlinked: Number(r.all) - Number(r.linked) };
+  } catch (e) {
+    err = e.message;
+  }
+  const ok = !err && same(Number(sem.linked), Number(linked)) && Math.abs(sem.unlinked - Number(unlinked)) < 0.01;
+  console.log(JSON.stringify({ check: label + ' / billed link split', ok, sql: { linked, unlinked }, semantic: sem ?? null, ...(err ? { error: err.slice(0, 300) } : {}) }));
+  return ok;
+}
+
 function inlineRunner(model) {
   return async (structuredSemanticQuery) => {
     const r = sfRest(`/services/data/${V}/semantic-engine/gateway`, 'POST', { semanticModel: model, structuredSemanticQuery });
@@ -222,7 +246,10 @@ async function dryRun() {
   const live = liveModel();
   const add = missing(live);
   console.log(JSON.stringify({ dry_run: ADD.model, to_add: Object.fromEntries(Object.entries(add).map(([k, v]) => [k, v.map((x) => x.apiName)])) }));
-  return compare(inlineRunner(withAdditions(live)), 'dry-run (inline model, not saved)');
+  const run = inlineRunner(withAdditions(live));
+  const a = await compare(run, 'dry-run (inline model, not saved)');
+  const b = await billedLinkCheck(run, 'dry-run');
+  return a && b;
 }
 
 async function apply() {
@@ -249,7 +276,7 @@ async function verify() {
   const left = missing(liveModel());
   const pending = Object.values(left).flat().map((x) => x.apiName);
   if (pending.length) console.log(JSON.stringify({ not_yet_in_saved_model: pending }));
-  const ok = await compare(gatewayRunner(CTX), 'verify (saved model)');
+  const ok = (await compare(gatewayRunner(CTX), 'verify (saved model)')) & (await billedLinkCheck(gatewayRunner(CTX), 'verify'));
   if (!v.ok || !ok || pending.length) process.exit(1);
 }
 
