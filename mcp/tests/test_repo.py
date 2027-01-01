@@ -145,6 +145,22 @@ def test_engine_rc_mapping_keeps_seeds(tmp_path):
     assert mapper.map_org("agentforce", tmp_path / "af", False, True, False, True)["engine"] == []
 
 
+def test_sample_user_ids_are_placeholders():
+    playbooks = (REPO / "data" / "csv" / "seller_playbooks.csv").read_text(encoding="utf-8")
+    assert "005PLACEHOLDER0001" in playbooks
+    assert "Sample seller playbook (demo)" in playbooks
+    assert "Sample CSM playbook (demo)" in playbooks
+    assert "005fj" not in playbooks
+    assert "Raghu" not in playbooks
+    for name in (
+        "data360/semantic/View_Ad_Sales_Semantic.before.json",
+        "data360/semantic/View_Ad_Sales_Semantic.after.json",
+    ):
+        text = (REPO / name).read_text(encoding="utf-8")
+        assert "005PLACEHOLDER0002" in text
+        assert "005g5" not in text
+
+
 def test_env_example_has_no_secrets():
     text = (REPO / ".env.example").read_text(encoding="utf-8")
     assert "AdSales Rate Card – Always-On 2026" in text

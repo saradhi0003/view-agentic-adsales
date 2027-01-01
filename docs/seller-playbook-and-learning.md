@@ -15,7 +15,7 @@ In the View Ad Sales app, open **My Selling Playbook** in the utility bar. Pick 
 
 1. Every negotiation round is logged in `Agent_Run_Log__c` (flow `View_Record_Agent_Run`), and the seller gets a Task.
 2. Weekly job `ViewWeeklyLearning` (scheduled Mondays at 06:00) creates a "Playbook suggestion" Task with a concrete change, plus an "Agent knowledge gaps" Task listing escalated or unanswered questions for the admin.
-3. Replay: the Testing Center suite `View_Sales_Assistant_Replay` (`specs/View_Sales_Assistant-testSpec.yaml`) replays real Slack questions and the 2M CTV buyer rounds at $20.00, $33.60 and $36.12. Rerun it after every change:
+3. Replay: an agent test spec that replays scripted sample questions (`specs/View_Sales_Assistant-testSpec.yaml`, suite `View_Sales_Assistant_Replay`) covers the 2M CTV buyer rounds at $20.00, $33.60 and $36.12. Rerun it after every change:
    `sf agent test run --api-name View_Sales_Assistant_Replay -o view-af --wait 12`
    Add new real questions to the spec, then run `sf agent test create --spec specs/View_Sales_Assistant-testSpec.yaml --api-name View_Sales_Assistant_Replay -o view-af --force-overwrite`.
 
