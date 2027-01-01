@@ -8,7 +8,7 @@
 // One sign-in may hold both identities and then sees all of them.
 // Stateless: client ids, auth codes and tokens are HMAC-signed JWTs. Env: PUBLIC_BASE, JWT_SECRET, SUPABASE_URL,
 // SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY, SF_DOMAIN, SF_CLIENT_ID, SF_CLIENT_SECRET, SF_AGENT_ID (View_Buyer_Desk),
-// SF_SALES_AGENT_ID (View_Sales_Assistant), VIEW_CONNECTOR_KEY, GMAIL_SMTP_USER, GMAIL_APP_PASSWORD.
+// SF_SALES_AGENT_ID (View_Sales_Assistant), VIEW_CONNECTOR_KEY, VIEW_TESTER_ACCOUNTS, GMAIL_SMTP_USER, GMAIL_APP_PASSWORD.
 import crypto from 'node:crypto';
 import { METRICS_TOOL, askViewMetrics } from '../lib/metrics.js';
 
@@ -329,20 +329,33 @@ export function askViewSalesAssistant(message, handle, who) {
 }
 
 // ---------- identity for /mcp ----------
-const TESTER = {
-  type: 'agency',
-  org: 'View tester (shared key)',
-  accounts: [
-    { id: '001VIEW000000001AAA', label: 'Bluepeak Media' },
-    { id: '001VIEW000000002AAA', label: 'Bluepeak Social' },
-    { id: '001VIEW000000003AAA', label: 'Brightside Insurance' },
-    { id: '001VIEW000000004AAA', label: 'Capricorn Coffee' },
-  ],
-};
+const DEMO_TESTER_ACCOUNTS = [
+  { id: '001VIEW000000001AAA', label: 'Bluepeak Media' },
+  { id: '001VIEW000000002AAA', label: 'Bluepeak Social' },
+  { id: '001VIEW000000003AAA', label: 'Brightside Insurance' },
+  { id: '001VIEW000000004AAA', label: 'Capricorn Coffee' },
+];
+export function testerAccounts() {
+  const raw = process.env.VIEW_TESTER_ACCOUNTS;
+  if (!raw || !String(raw).trim()) return DEMO_TESTER_ACCOUNTS;
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed) || !parsed.length) return DEMO_TESTER_ACCOUNTS;
+    const accounts = parsed
+      .map((row) => ({ id: String(row && row.id ? row.id : ''), label: String((row && (row.label || row.id)) || '') }))
+      .filter((row) => row.id);
+    return accounts.length ? accounts : DEMO_TESTER_ACCOUNTS;
+  } catch {
+    return DEMO_TESTER_ACCOUNTS;
+  }
+}
+function testerBuyer() {
+  return { type: 'agency', org: 'View tester (shared key)', accounts: testerAccounts() };
+}
 async function identify(req, url) {
   const h = req.headers['authorization'] || '';
   const key = process.env.VIEW_CONNECTOR_KEY;
-  if (key && (h === 'Bearer ' + key || url.searchParams.get('key') === key)) return { subject: 'shared-key', email: null, buyer: TESTER, team: null };
+  if (key && (h === 'Bearer ' + key || url.searchParams.get('key') === key)) return { subject: 'shared-key', email: null, buyer: testerBuyer(), team: null };
   if (h.startsWith('Bearer ')) {
     const t = verify(h.slice(7), 'at');
     if (t) {

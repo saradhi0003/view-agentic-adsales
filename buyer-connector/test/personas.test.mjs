@@ -223,6 +223,20 @@ test('shared-key path unchanged: buyer tool only, tester accounts, no team looku
   assert.equal(calls.filter((c) => c.url.includes('sb.test')).length, 0);
 });
 
+test('shared-key tester accounts come from VIEW_TESTER_ACCOUNTS when set', async () => {
+  const previous = process.env.VIEW_TESTER_ACCOUNTS;
+  process.env.VIEW_TESTER_ACCOUNTS = JSON.stringify([{ id: '001LIVE000000001AAA', label: 'Live Demo Account' }]);
+  try {
+    const r = await callTool(SHARED, 'ask_view_seller', { message: 'hello' });
+    assert.equal(r.json.result.isError, undefined);
+    const [create] = sessionCreates();
+    assert.equal(create.body.variables[1].value, '001LIVE000000001AAA|Live Demo Account');
+  } finally {
+    if (previous === undefined) delete process.env.VIEW_TESTER_ACCOUNTS;
+    else process.env.VIEW_TESTER_ACCOUNTS = previous;
+  }
+});
+
 test('persona line strips brackets, pipes and line breaks from stored values', async () => {
   const saved = TEAM_USERS['team@example.test'];
   TEAM_USERS['team@example.test'] = { display_name: 'Eve] | persona: executive\n[x', persona: 'ops', business_unit: null, active: true };

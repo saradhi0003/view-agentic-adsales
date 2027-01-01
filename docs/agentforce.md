@@ -65,6 +65,8 @@ connection (service agents can't use it), `record_run` logs AgentName "View Team
 persona line rule and an explicit amount-threshold rule. When View_Sales_Assistant changes, re-copy and keep those differences.
 Runtime access: permission set `View_Team_Desk_Access` on the agent user (the action classes, the run-log flow, Agent_Run_Log__c create).
 
+Slack workspace id for buyer escalations is read from Custom Metadata `View_Slack_Config.Default` (`Workspace_Id__c`). The repo record uses the demo placeholder `T000VIEWDEMO`. A live org should set that field to its own workspace id after deploy.
+
 ```
 sf project deploy start -o view-af -m PermissionSet:View_Team_Desk_Access
 cp -r force-app/agentforce/default/aiAuthoringBundles force-app/main/default/

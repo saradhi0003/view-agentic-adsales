@@ -190,9 +190,10 @@ def main() -> None:
     print("  DIRECT:", reply[:170].replace("\n", " "))
     check("Capricorn quote $84,000", "84,000" in reply and "unavailable" not in reply.lower())
 
-    seller = full_oauth("seller@example.test")
+    seller_email = os.environ.get("VIEW_E2E_SELLER_EMAIL", "seller@example.test")
+    seller = full_oauth(seller_email)
     reply, _ = ask(seller, "Quote 2M CTV impressions for Bluepeak Media.")
-    print("  seller@example.test (agency):", reply[:170].replace("\n", " "))
+    print("  " + seller_email + " (agency):", reply[:170].replace("\n", " "))
     check("example seller buyer works", "84,000" in reply)
     print("SUMMARY", sum(RESULTS), "/", len(RESULTS))
     sys.exit(0 if RESULTS and all(RESULTS) else 1)

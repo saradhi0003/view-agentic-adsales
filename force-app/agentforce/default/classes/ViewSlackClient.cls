@@ -10,8 +10,10 @@
 public with sharing class ViewSlackClient {
     public static final String NAMED_CREDENTIAL = 'View_Slack';
     public static final String POST_MESSAGE_PATH = '/api/chat.postMessage';
-    /** Placeholder workspace id for the fictional View Slack connection. Not a secret. */
-    public static final String WORKSPACE_ID = 'T000VIEWDEMO';
+    /** Demo fallback when View_Slack_Config__mdt.Default has no workspace id. Not a secret. */
+    public static final String DEMO_WORKSPACE_ID = 'T000VIEWDEMO';
+    @TestVisible
+    static String workspaceOverride;
     /** Fallback channel when the account has no seller or CSM we can resolve. */
     public static final String DEFAULT_CHANNEL = '#view-buyer-desk';
     public static final String INTERNAL_MARKER = 'internal:';
@@ -29,6 +31,18 @@ public with sharing class ViewSlackClient {
 
     public static String channelOrDefault(String channel) {
         return String.isBlank(channel) ? DEFAULT_CHANNEL : channel.trim();
+    }
+
+    /** Slack workspace id from Custom Metadata, or the demo placeholder. */
+    public static String workspaceId() {
+        if (String.isNotBlank(workspaceOverride)) {
+            return workspaceOverride;
+        }
+        View_Slack_Config__mdt row = View_Slack_Config__mdt.getInstance('Default');
+        if (row != null && String.isNotBlank(row.Workspace_Id__c)) {
+            return row.Workspace_Id__c.trim();
+        }
+        return DEMO_WORKSPACE_ID;
     }
 
     /** Posts one message. Never throws: a transport problem comes back as posted = false. */

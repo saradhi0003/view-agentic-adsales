@@ -188,6 +188,14 @@ private class ViewBuyerEscalationTest {
     }
 
     @IsTest
+    static void workspaceIdReadsMetadataThenFallsBackToTheDemoPlaceholder() {
+        System.assertEquals('T000VIEWDEMO', ViewSlackClient.workspaceId(), 'demo metadata or the Apex fallback');
+        ViewSlackClient.workspaceOverride = 'T000OVERRIDE';
+        System.assertEquals('T000OVERRIDE', ViewSlackClient.workspaceId());
+        ViewSlackClient.workspaceOverride = null;
+    }
+
+    @IsTest
     static void escalationRefusesWithoutASummary() {
         ViewBuyerEscalation.Req blank = new ViewBuyerEscalation.Req();
         blank.requestType = 'human';
