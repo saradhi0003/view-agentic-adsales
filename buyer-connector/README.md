@@ -81,4 +81,4 @@ If `SF_SALES_AGENT_ID` is missing, `ask_view_sales_assistant` returns the error 
 
 ## Local
 - Tests (no network, mocked fetch): `cd buyer-connector && npm test` (same as `node --test test/*.test.mjs`).
-- Dev server: `node dev-server.mjs` (reads env from the shell). End-to-end OAuth checks against a deployment: `python3 e2e_oauth.py`.
+- Dev server: `node dev-server.mjs` (reads env from the shell). End-to-end OAuth checks against a deployment: set `VIEW_CONNECTOR_URL`, `VIEW_CONNECTOR_KEY`, `SUPABASE_URL`, and `SUPABASE_SECRET_KEY`, then run `python3 e2e_oauth.py`.

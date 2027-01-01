@@ -9,8 +9,9 @@ Nothing is sent unless --push is given.
     python3 scripts/load/ingest_push.py --push [--tables a,b] # send (trimmed plan by default)
 
 Source: build/supabase/<table>.csv (headerless, column order = Supabase view_engine table order,
-record_id first). Credentials: /home/box/.config/view/ingest.env (SF_DOMAIN, SF_CLIENT_ID,
-SF_CLIENT_SECRET for External Client App View_Data_Ingest). Secrets are never printed.
+record_id first). Credentials come from the environment: SF_DOMAIN, SF_CLIENT_ID, SF_CLIENT_SECRET
+for External Client App View_Data_Ingest. Optional VIEW_INGEST_ENV points at a local env file.
+Secrets are never printed.
 
 Streaming endpoint: POST https://<a360 host>/api/v1/ingest/sources/ViewAdEngine/<object>,
 body {"data": [...]}, at most 200 rows per request. Upsert by record_id, so re-sending the
@@ -34,6 +35,7 @@ import argparse
 import csv
 import datetime as dt
 import json
+import os
 import sys
 import urllib.error
 import urllib.parse
@@ -42,7 +44,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "build" / "supabase"
-ENV = Path("/home/box/.config/view/ingest.env")
 SOURCE = "ViewAdEngine"
 BATCH = 200
 
@@ -153,12 +154,22 @@ def post(url, data, headers=None, js=False):
         return e.code, e.read().decode()
 
 
+def load_credentials() -> dict[str, str]:
+    env = {k: os.environ[k] for k in ("SF_DOMAIN", "SF_CLIENT_ID", "SF_CLIENT_SECRET") if os.environ.get(k)}
+    path = os.environ.get("VIEW_INGEST_ENV")
+    if path:
+        for line in Path(path).read_text().splitlines():
+            if "=" in line and not line.lstrip().startswith("#"):
+                k, v = line.split("=", 1)
+                env.setdefault(k.replace("export ", "").strip(), v.strip().strip("\"'"))
+    missing = [k for k in ("SF_DOMAIN", "SF_CLIENT_ID", "SF_CLIENT_SECRET") if not env.get(k)]
+    if missing:
+        sys.exit("missing credentials: " + ", ".join(missing) + " (set them in the environment or VIEW_INGEST_ENV)")
+    return env
+
+
 def token() -> tuple[str, str]:
-    env = {}
-    for line in ENV.read_text().splitlines():
-        if "=" in line and not line.lstrip().startswith("#"):
-            k, v = line.split("=", 1)
-            env[k.replace("export ", "").strip()] = v.strip().strip("\"'")
+    env = load_credentials()
     dom = env["SF_DOMAIN"].replace("https://", "").rstrip("/")
     s, b = post(f"https://{dom}/services/oauth2/token", {"grant_type": "client_credentials", "client_id": env["SF_CLIENT_ID"], "client_secret": env["SF_CLIENT_SECRET"]})
     if s != 200:

@@ -57,7 +57,7 @@ The agent also has the knowledge retriever in Proposal_Pricing, Negotiation and 
 
 ## View_Team_Desk (service-agent copy for the View connector)
 
-`View_Team_Desk` (Bot REDACTED_SF_ID, ExternalCopilot / EinsteinServiceAgent) is a copy of View_Sales_Assistant v15 for the
+`View_Team_Desk` (ExternalCopilot / EinsteinServiceAgent) is a copy of View_Sales_Assistant v15 for the
 connector's `ask_view_sales_assistant` tool: the client-credentials Agent API can't run an employee agent (412 "No access to
 Einstein Copilot"). Source: `force-app/agentforce/default/aiAuthoringBundles/View_Team_Desk/`. Same subagents, actions and Apex
 classes; differences: runs as the View Buyer Desk Einstein Agent User, standard messaging-linked variables, no Slack

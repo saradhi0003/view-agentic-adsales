@@ -28,7 +28,7 @@ TAKEOVER = "ADS_Homepage_Takeover"
 MONTHLY_MODEL = "Term Based - Monthly"
 ONE_TIME_MODEL = "One Time"
 SCHEDULE = "View Homepage Takeover Block Prices"
-APPROVER = "REDACTED_EMAIL"
+APPROVER = "approver@example.test"
 
 manual: list[str] = []
 

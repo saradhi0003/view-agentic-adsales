@@ -217,7 +217,7 @@ test('shared-key path unchanged: buyer tool only, tester accounts, no team looku
   const [create] = sessionCreates();
   assert.ok(create.url.endsWith('/agents/BUYER_DESK_AGENT/sessions'));
   assert.equal(create.body.variables[0].value, 'agency');
-  assert.match(create.body.variables[1].value, /^REDACTED_SF_ID\|Bluepeak Media;/);
+  assert.match(create.body.variables[1].value, /^001VIEW000000001AAA\|Bluepeak Media;/);
   const denied = await callTool(SHARED, 'ask_view_sales_assistant', { message: 'hi' });
   assert.equal(denied.json.error.message, 'Not allowed for this sign-in');
   assert.equal(calls.filter((c) => c.url.includes('sb.test')).length, 0);

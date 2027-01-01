@@ -333,10 +333,10 @@ const TESTER = {
   type: 'agency',
   org: 'View tester (shared key)',
   accounts: [
-    { id: 'REDACTED_SF_ID', label: 'Bluepeak Media' },
-    { id: 'REDACTED_SF_ID', label: 'Bluepeak Social' },
-    { id: 'REDACTED_SF_ID', label: 'Brightside Insurance' },
-    { id: 'REDACTED_SF_ID', label: 'Capricorn Coffee' },
+    { id: '001VIEW000000001AAA', label: 'Bluepeak Media' },
+    { id: '001VIEW000000002AAA', label: 'Bluepeak Social' },
+    { id: '001VIEW000000003AAA', label: 'Brightside Insurance' },
+    { id: '001VIEW000000004AAA', label: 'Capricorn Coffee' },
   ],
 };
 async function identify(req, url) {

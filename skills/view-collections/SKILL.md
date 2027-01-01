@@ -7,7 +7,7 @@ description: Use when a View internal team member (usually finance or a seller) 
 
 ## Tools
 - View connector (MCP): `ask_view_metrics` with `metric: "overdue_ar"`.
-- Atlassian connector: Confluence site saradhiramaraju.atlassian.net, space MFS, under "View Company Knowledge".
+- Policy pages: "View Company Knowledge" → "Collections and Overdue AR Policy".
 
 ## Steps
 1. Read the request. Note account, minimum amount (for example "over $50k"), aging bucket and date range. If an account name is ambiguous, list the matches and ask which one.

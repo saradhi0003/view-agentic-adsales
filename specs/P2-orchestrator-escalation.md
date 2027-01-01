@@ -5,8 +5,8 @@ Approved by Raghu on 2026-12-12 (1:14 PM PT): Claude Code builds this in **Apex,
 ## Design (Raghu's own words)
 "For internal having one agent is where all the business communicate and it should orchestrate and communicate with all necessary based on the context. Buyers are independently communicate to a agent and that agent should interact with sellers and csms if necessary."
 
-- **Internal = ONE agent.** `View_Sales_Assistant` (view-af, Bot REDACTED_SF_ID) is the single front door for every employee. Do **not** create `View_Ops_Agent`. The planned Ops jobs become subagents plus Apex actions inside `View_Sales_Assistant`.
-- **Buyer = separate agent.** `View_Buyer_Desk` (REDACTED_SF_ID) stays behind the single AdSales Vercel connector. It gets one new action: escalate to a human (seller/CSM) via Slack.
+- **Internal = ONE agent.** `View_Sales_Assistant` (view-af) is the single front door for every employee. Do **not** create `View_Ops_Agent`. The planned Ops jobs become subagents plus Apex actions inside `View_Sales_Assistant`.
+- **Buyer = separate agent.** `View_Buyer_Desk` stays behind the single AdSales Vercel connector. It gets one new action: escalate to a human (seller/CSM) via Slack.
 - **Money math only in existing fixed Apex:** `ViewGetRateCard`/`ViewRateCardLookup` (get_rate_card), `ViewPricingService` (price_lines), `ViewBuyerQuote`. Do **not** build `ViewMakegoodCredit`, `ViewBillingCommission` or `ViewRevShare` (pending Raghu OK). New actions may read money already computed, never compute new money.
 
 ## 1. Orchestrator (View_Sales_Assistant)
@@ -33,7 +33,7 @@ Edit `force-app/agentforce/default/aiAuthoringBundles/View_Sales_Assistant/View_
 ## 2. Buyer Desk escalation (View_Buyer_Desk)
 - New Apex invocable `ViewBuyerEscalation` + agent action `escalate_to_human` in `View_Buyer_Desk.agent`.
 - Trigger: price below what `buyer_quote` allows or off rate card, a custom package not on the rate card, a delivery or creative complaint, or the buyer asks for a person.
-- Steps: (1) resolve the account's seller (Account owner) and CSM from the read-only view-rc CRM streams in Data 360 (Account_ViewRC / User_ViewRC), else a configured default channel; (2) post to Slack workspace REDACTED_SLACK_ID through the existing connection (Named Credential / External Credential to Slack `chat.postMessage`, or the standard Slack invocable action if available; no tokens in code or repo); (3) insert a log row in new view-af object `View_Escalation__c` (account key, buyer id, request type, summary, requested price, status New/Answered, Slack ts, reply text, replied by); (4) return a buyer-safe message: "A View seller is reviewing this and will reply here."
+- Steps: (1) resolve the account's seller (Account owner) and CSM from the read-only view-rc CRM streams in Data 360 (Account_ViewRC / User_ViewRC), else a configured default channel; (2) post to the configured Slack workspace through the existing connection (Named Credential / External Credential to Slack `chat.postMessage`, or the standard Slack invocable action if available; no tokens in code or repo); (3) insert a log row in new view-af object `View_Escalation__c` (account key, buyer id, request type, summary, requested price, status New/Answered, Slack ts, reply text, replied by); (4) return a buyer-safe message: "A View seller is reviewing this and will reply here."
 - Reply capture: Apex REST or Slack event handler `ViewEscalationReply` stores the seller/CSM reply on `View_Escalation__c` (match by Slack thread ts), status Answered. Buyer Desk gets read action `escalation_status` so it can answer later. Buyers never see internal notes, floors or more than the seller's first name.
 - No buyer ever gets a Salesforce login.
 - If the Slack connection cannot be reached from Apex without new secrets, build everything else, mock the callout in tests, leave the Named Credential as a placeholder and say exactly what Raghu must connect in the PR.
