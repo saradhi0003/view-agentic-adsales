@@ -57,13 +57,15 @@ The agent also has the knowledge retriever in Proposal_Pricing, Negotiation and 
 
 ## View_Team_Desk (service-agent copy for the View connector)
 
-`View_Team_Desk` (Bot REDACTED_SF_ID, ExternalCopilot / EinsteinServiceAgent) is a copy of View_Sales_Assistant v15 for the
+`View_Team_Desk` (ExternalCopilot / EinsteinServiceAgent) is a copy of View_Sales_Assistant v15 for the
 connector's `ask_view_sales_assistant` tool: the client-credentials Agent API can't run an employee agent (412 "No access to
 Einstein Copilot"). Source: `force-app/agentforce/default/aiAuthoringBundles/View_Team_Desk/`. Same subagents, actions and Apex
 classes; differences: runs as the View Buyer Desk Einstein Agent User, standard messaging-linked variables, no Slack
 connection (service agents can't use it), `record_run` logs AgentName "View Team Desk", and system instructions add the
 persona line rule and an explicit amount-threshold rule. When View_Sales_Assistant changes, re-copy and keep those differences.
 Runtime access: permission set `View_Team_Desk_Access` on the agent user (the action classes, the run-log flow, Agent_Run_Log__c create).
+
+Slack workspace id for buyer escalations is read from Custom Metadata `View_Slack_Config.Default` (`Workspace_Id__c`). The repo record uses the demo placeholder `T000VIEWDEMO`. A live org should set that field to its own workspace id after deploy.
 
 ```
 sf project deploy start -o view-af -m PermissionSet:View_Team_Desk_Access

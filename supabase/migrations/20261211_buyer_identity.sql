@@ -1,4 +1,4 @@
--- View buyer identity (Supabase project redacted-project-ref). Only Salesforce Account Ids and a display label are stored,
+-- View buyer identity. Only Salesforce Account Ids and a display label are stored,
 -- no CRM data. RLS is on with no policies: only the connector's secret (service) key reads these tables.
 create table if not exists buyer_orgs (
   id uuid primary key default gen_random_uuid(),
@@ -29,4 +29,5 @@ alter table buyer_users enable row level security;
 insert into buyer_orgs (name, buyer_type) values
   ('Brightside Insurance','advertiser'),('Bluepeak Holdings','agency'),('Capricorn Coffee','direct_client')
   on conflict do nothing;
--- Seed accounts and users: see buyer-connector/scripts (Account Ids REDACTED_SF_ID; REDACTED_SF_ID, REDACTED_SF_ID; REDACTED_SF_ID).
+-- Seed accounts and users with fictional Account Ids from the demo catalog (see buyer-connector).
+-- Editing this file does not change Account Ids or buyer emails already stored in a live Supabase project.

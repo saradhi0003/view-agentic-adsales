@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -28,7 +29,7 @@ TAKEOVER = "ADS_Homepage_Takeover"
 MONTHLY_MODEL = "Term Based - Monthly"
 ONE_TIME_MODEL = "One Time"
 SCHEDULE = "View Homepage Takeover Block Prices"
-APPROVER = "REDACTED_EMAIL"
+APPROVER = os.environ.get("VIEW_APPROVER_EMAIL", "approver@example.test")
 
 manual: list[str] = []
 

@@ -70,6 +70,7 @@ Remove access: `update public.team_users set active = false where email = 'new.p
 ## Env (Vercel, sensitive)
 `PUBLIC_BASE`, `JWT_SECRET`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `SF_DOMAIN`, `SF_CLIENT_ID`,
 `SF_CLIENT_SECRET`, `SF_AGENT_ID` (View_Buyer_Desk), `SF_SALES_AGENT_ID` (View_Sales_Assistant), `VIEW_CONNECTOR_KEY`,
+`VIEW_TESTER_ACCOUNTS` (JSON array of `{id,label}` for the shared-key tester; empty uses the fictional demo Account Ids),
 `GMAIL_SMTP_USER`, `GMAIL_APP_PASSWORD`.
 If `SF_SALES_AGENT_ID` is missing, `ask_view_sales_assistant` returns the error text "Sales assistant not configured".
 
@@ -81,4 +82,4 @@ If `SF_SALES_AGENT_ID` is missing, `ask_view_sales_assistant` returns the error 
 
 ## Local
 - Tests (no network, mocked fetch): `cd buyer-connector && npm test` (same as `node --test test/*.test.mjs`).
-- Dev server: `node dev-server.mjs` (reads env from the shell). End-to-end OAuth checks against a deployment: `python3 e2e_oauth.py`.
+- Dev server: `node dev-server.mjs` (reads env from the shell). End-to-end OAuth checks against a deployment: set `VIEW_CONNECTOR_URL`, `VIEW_CONNECTOR_KEY`, `SUPABASE_URL`, and `SUPABASE_SECRET_KEY`, then run `python3 e2e_oauth.py`.
