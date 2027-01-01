@@ -139,7 +139,7 @@ public with sharing class ViewBuyerEscalation {
             res.slackChannel = post.channel;
             res.status = post.posted == true ? STATUS_NOTIFIED : STATUS_NEW;
             res.internalNote = post.posted == true
-                ? 'Posted to ' + post.channel + ' in workspace ' + ViewSlackClient.WORKSPACE_ID + '.'
+                ? 'Posted to ' + post.channel + ' in workspace ' + ViewSlackClient.workspaceId() + '.'
                 : 'Slack post failed (' + post.error + '). The escalation is logged; tell the seller another way until the Slack connection is in place.';
             rows.add(toRow(key, r, people, post, res.status));
             rowIndexes.add(out.size() - 1);

@@ -18,6 +18,8 @@ revoke all on table public.team_users from anon, authenticated;
 
 -- Test identities (fictional demo). seller@example.test is also the Bluepeak buyer in buyer_users on purpose:
 -- one sign-in may hold a buyer identity and a team identity, and then sees both tools.
+-- Editing this file does not change rows already stored in a live Supabase project.
+-- Re-applying it only inserts these emails when they are missing (`on conflict do nothing`).
 insert into public.team_users (email, display_name, persona, business_unit) values
   ('executive@example.test', 'Alex Rivera (Executive test)', 'executive', 'Leadership'),
   ('seller@example.test', 'Jordan Hale (Seller test)', 'seller', 'Sales')

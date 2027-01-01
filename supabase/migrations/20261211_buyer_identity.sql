@@ -30,3 +30,4 @@ insert into buyer_orgs (name, buyer_type) values
   ('Brightside Insurance','advertiser'),('Bluepeak Holdings','agency'),('Capricorn Coffee','direct_client')
   on conflict do nothing;
 -- Seed accounts and users with fictional Account Ids from the demo catalog (see buyer-connector).
+-- Editing this file does not change Account Ids or buyer emails already stored in a live Supabase project.

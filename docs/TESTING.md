@@ -75,7 +75,7 @@ On the Claude side, under Settings > Connectors > **Add custom connector**:
 
 The AdSales connector (`https://view-buyer-connector.vercel.app/mcp`) now also serves internal View users. Which tools you get depends on the email you sign in with: buyers get `ask_view_seller`, team users in `public.team_users` get `ask_view_sales_assistant`, and an email that is both gets both. Needs the deploy checklist done first (migration applied, `SF_SALES_AGENT_ID` set, Agent API connection for View_Sales_Assistant, Vercel redeployed).
 
-1. In Claude, disconnect and reconnect the AdSales connector. Sign in as **seller@example.test** (the Bluepeak buyer and the "Jordan Hale (Seller test)" team user) with the emailed code.
+1. In Claude, disconnect and reconnect the AdSales connector. Sign in as **seller@example.test** (the Bluepeak buyer and the "Jordan Hale (Seller test)" team user) with the emailed code. A live project keeps whatever buyer and team emails are already in Supabase; changing the public migration files does not rewrite those rows.
 2. Confirm **both** tools are listed: `ask_view_seller` and `ask_view_sales_assistant`.
 3. Run these in one chat:
 

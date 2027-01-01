@@ -159,6 +159,7 @@ The Agentforce Showcase Lightning app (`docs/SHOWCASE.md`) is the org UI for Buy
 
 - Secrets live in the environment or the host secret store. `.env` is gitignored. `.env.example` and `buyer-connector/.env.example` list names only.
 - Named Credential and External Credential metadata in this repo are placeholders. No token is stored in Apex.
+- Shared-key tester Account Ids come from `VIEW_TESTER_ACCOUNTS`. The Slack workspace id comes from `View_Slack_Config__mdt`. Demo placeholders are used only when those values are empty.
 - Floor, discount escalation, buyer account scope, and persona tool lists are deterministic. A buyer cannot call internal team tools. A seller playbook can only be stricter than the company floor.
 - CTV list price in the sample card is 42.00 per thousand impressions. Floor is 33.60 (80 percent of list).
 
