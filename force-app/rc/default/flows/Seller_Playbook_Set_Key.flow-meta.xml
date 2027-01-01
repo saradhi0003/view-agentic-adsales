@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>64.0</apiVersion>
+    <assignments>
+        <name>Set_Key</name>
+        <label>Set Key</label>
+        <locationX>176</locationX>
+        <locationY>287</locationY>
+        <assignmentItems><assignToReference>$Record.Unique_Key__c</assignToReference><operator>Assign</operator><value><elementReference>KeyFormula</elementReference></value></assignmentItems>
+    </assignments>
+    <description>One active playbook per user and role: sets Unique_Key__c = UserId-Role (templates use TEMPLATE-Style).</description>
+    <environments>Default</environments>
+    <formulas>
+        <name>KeyFormula</name>
+        <dataType>String</dataType>
+        <expression>IF({!$Record.Is_Template__c}, "TEMPLATE-" &amp; TEXT({!$Record.Style__c}), {!$Record.User__c} &amp; "-" &amp; TEXT({!$Record.Role__c}))</expression>
+    </formulas>
+    <interviewLabel>Seller Playbook Set Key {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Seller Playbook Set Key</label>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector><targetReference>Set_Key</targetReference></connector>
+        <object>Seller_Playbook__c</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>

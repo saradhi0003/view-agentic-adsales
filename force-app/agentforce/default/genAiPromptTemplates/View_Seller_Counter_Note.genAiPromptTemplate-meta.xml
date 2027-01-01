@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenAiPromptTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <activeVersionIdentifier>MC45MjEyNjEwNTgzNjYxNDEx=_1</activeVersionIdentifier>
+    <description>Drafts the next negotiation message in the owning seller's own style (playbook from Data 360), inside View's guardrails.</description>
+    <developerName>View_Seller_Counter_Note</developerName>
+    <masterLabel>View Seller Counter Note</masterLabel>
+    <templateVersions>
+        <content>You are writing the next negotiation message to a buyer on behalf of the account's seller. Write it in the seller's own style from their playbook below: their opening anchor, how much they concede per round, their tone and their preferred bundles or add-ons.
+
+Hard rules that always win over the playbook: never go below the effective floor, which is the higher of the rate-card floor (CTV Impressions 33.60 net CPM) and the playbook walk-away CPM; a discount of 15 percent or more needs Sales Director approval and must never be described as approved; use only the facts given and do not invent prices, products or dates.
+
+Seller context and playbook: {!$Input:sellerContext}
+Pricing result for this round (from the pricing action): {!$Input:pricingResult}
+Buyer's latest ask: {!$Input:buyerAsk}
+
+If the playbook has no settings, use a neutral consultative tone. Keep it under 120 words and end with one clear next step.</content>
+        <inputs>
+            <apiName>sellerContext</apiName>
+            <definition>primitive://String</definition>
+            <masterLabel>Seller context</masterLabel>
+            <referenceName>Input:sellerContext</referenceName>
+            <required>true</required>
+        </inputs>
+        <inputs>
+            <apiName>pricingResult</apiName>
+            <definition>primitive://String</definition>
+            <masterLabel>Pricing result</masterLabel>
+            <referenceName>Input:pricingResult</referenceName>
+            <required>true</required>
+        </inputs>
+        <inputs>
+            <apiName>buyerAsk</apiName>
+            <definition>primitive://String</definition>
+            <masterLabel>Buyer ask</masterLabel>
+            <referenceName>Input:buyerAsk</referenceName>
+            <required>true</required>
+        </inputs>
+        <primaryModel>sfdc_ai__DefaultGPT4OmniMini</primaryModel>
+        <status>Published</status>
+        <versionIdentifier>MC45MjEyNjEwNTgzNjYxNDEx=_1</versionIdentifier>
+    </templateVersions>
+    <type>einstein_gpt__flex</type>
+    <visibility>Global</visibility>
+</GenAiPromptTemplate>
