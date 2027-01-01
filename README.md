@@ -1,5 +1,7 @@
 # View agentic ad sales
 
+[![One-page overview](docs/one-pager.png)](docs/one-pager.png)
+
 Buyer and seller agents can negotiate CTV and display deals for a fictional ad-sales company, with floor prices, discount escalation, and a run log enforced in code.
 
 <!-- eval-badge:start -->
