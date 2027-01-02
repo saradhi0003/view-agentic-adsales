@@ -13,7 +13,17 @@ Buyer and seller agents quote CTV and display deals for a fictional ad-sales com
 
 ![Buyer negotiation rounds](docs/demo/buyer-negotiation.gif)
 
-<!-- walkthrough: pending real-app recording -->
+## Walkthrough
+
+[![Walkthrough poster](docs/demo/walkthrough-poster.png)](https://github.com/saradhi0003/view-agentic-adsales/blob/main/docs/demo/walkthrough.mp4)
+
+Recorded from the public demo (synthetic data). It shows the seller quote priced from the rate card, guardrails deciding on the offered CPM, the buyer desk limiting what each buyer can see, and the architecture.
+
+**Real app: live Agentforce buyer agent on Experience Cloud**
+
+[![View Buyers walkthrough poster](docs/demo/view-buyers-poster.png)](https://github.com/saradhi0003/view-agentic-adsales/blob/main/docs/demo/view-buyers-walkthrough.mp4)
+
+Recorded from the live public Experience Cloud site https://orgfarm-70c7b7d620-dev-ed.develop.my.site.com/viewbuyers/ (fictional company, no sign-in). It shows the View Buyers homepage, a live chat with the buyer agent about rate-card pricing and an invoice question, and the Agent Evals page.
 
 View is a **fictional** ad-sales company. Agencies, advertisers, and brand clients buy CTV, display, linear, sponsorship, and programmatic inventory. The companies, people, prices, and delivery numbers in this repo are invented examples. This is a personal learning build modeled on Salesforce CPQ, Revenue Cloud, Data 360, and Agentforce, with a Python MCP server, a remote buyer connector, and a static no-keys demo.
 

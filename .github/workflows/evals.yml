@@ -26,7 +26,7 @@ jobs:
           test -f docs/ONE-PAGER.md
           test -f .github/CODEOWNERS
           grep -q "eval-badge:start" README.md
-          grep -q "walkthrough: pending real-app recording" README.md
+          grep -q "docs/demo/walkthrough.mp4" README.md
 
   pytest:
     runs-on: ubuntu-latest
